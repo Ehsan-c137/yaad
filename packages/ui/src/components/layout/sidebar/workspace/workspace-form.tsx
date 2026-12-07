@@ -48,7 +48,7 @@ export function WorkspaceForm() {
             placeholder={t("sidebar:workspaceName")}
             aria-label={t("sidebar:workspaceName")}
             autoFocus
-            className={cn(styles.menuInput)}
+            className={cn(styles.menuInput, "rounded-lg")}
           />
           <div className="flex justify-end gap-1">
             <Button
@@ -56,7 +56,7 @@ export function WorkspaceForm() {
               variant="ghost"
               size="xs"
               onClick={handleCancel}
-              className="text-white/60 hover:bg-white/8 hover:text-white"
+              className="rounded-lg text-white/60 hover:bg-white/8 hover:text-white"
             >
               {t("common:cancel")}
             </Button>
@@ -74,7 +74,7 @@ export function WorkspaceForm() {
         <button
           type="button"
           onClick={() => setIsCreating(true)}
-          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-white/[0.07] hover:text-foreground"
+          className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-white/[0.07] hover:text-foreground"
         >
           <Plus className="size-3.5" />
           <span>{t("sidebar:newWorkspace")}</span>

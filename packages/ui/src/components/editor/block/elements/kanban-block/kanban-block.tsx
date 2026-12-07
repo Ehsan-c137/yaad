@@ -65,8 +65,13 @@ export function KanbanBlock({ block }: KanbanBlockProps) {
   return (
     <KanbanActionsProvider value={actionsValue}>
       <div className="max-w-[100%] mx-auto min-h-68">
-        <div className="group/kanban overflow-x-auto my-4 select-none rounded-xl border border-border bg-card/40 p-4 shadow-sm gap-2 space-y-2 mx-auto ">
-          <Button variant="outline" size="sm" onClick={addColumn}>
+        <div className="group/kanban overflow-x-auto my-4 select-none rounded-4xl border border-border bg-card/40 p-2 shadow-sm gap-2 space-y-2 mx-auto ">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={addColumn}
+            className="rounded-2xl"
+          >
             <Plus className="size-3.5" />
             {t("kanbanAddColumn")}
           </Button>

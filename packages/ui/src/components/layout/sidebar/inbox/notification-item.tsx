@@ -146,7 +146,7 @@ export function NotificationItem({ notification }: NotificationItemProps) {
       {/* Hover Action Buttons */}
       <div
         className={cn(
-          "absolute top-2 end-2 hidden items-center gap-0.5 rounded-lg border border-border/50 bg-background/90 p-0.5 shadow-xs backdrop-blur-xs group-hover:flex",
+          "absolute top-2 end-2 hidden items-center gap-0.5 rounded-sm border border-border/50 bg-background/90 p-0.5 shadow-xs backdrop-blur-xs group-hover:flex",
         )}
       >
         <Button
@@ -164,7 +164,7 @@ export function NotificationItem({ notification }: NotificationItemProps) {
               ? t("sidebar:markAsUnread")
               : t("sidebar:markAsRead")
           }
-          className="size-5 rounded-md text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
+          className="size-5 rounded-[4px] text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
         >
           {notification.read ? (
             <Dot className="size-3.5 text-muted-foreground" />
@@ -179,7 +179,7 @@ export function NotificationItem({ notification }: NotificationItemProps) {
           onClick={handleDelete}
           title={t("sidebar:deleteNotification")}
           aria-label={t("sidebar:deleteNotification")}
-          className="size-5 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          className="size-5 rounded-[4px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
         >
           <Trash2 className="size-3" />
         </Button>

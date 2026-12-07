@@ -48,7 +48,7 @@ export function CoverUploadTab({ onSelectCover, onClose }: CoverTabProps) {
         onDrop={handleDrop}
         onClick={openFileDialog}
         className={cn(
-          "relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary",
+          "relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary",
           isDragging
             ? "border-primary bg-primary/10 scale-[1.01]"
             : "border-border/80 bg-muted/30 hover:bg-muted/60 hover:border-foreground/30",
@@ -79,7 +79,7 @@ export function CoverUploadTab({ onSelectCover, onClose }: CoverTabProps) {
               type="button"
               variant="secondary"
               size="sm"
-              className="mt-2 text-xs"
+              className="mt-2 rounded-full text-xs"
               onClick={(e) => {
                 e.stopPropagation();
                 openFileDialog();

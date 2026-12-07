@@ -17,7 +17,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ShareModal } from "@/components/workspace/share-modal";
-import { styles } from "@/lib/design-token";
 import { cn } from "@/lib/utils";
 
 import { ManageWorkspacesModal } from "./manage-workspaces/manage-workspaces-modal";
@@ -81,13 +80,13 @@ export function WorkspaceSwitcher() {
             <Button
               variant="ghost"
               className={cn(
-                "w-auto max-w-50 justify-between gap-2 p-1.5 text-start",
-                "rounded-lg hover:bg-foreground/5",
+                "w-auto max-w-50 justify-between gap-2 p-1 text-start",
+                "rounded-md hover:bg-foreground/5",
               )}
             />
           }
         >
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-(--accent-blue-subtle) text-lg leading-none">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-[4px] bg-(--accent-blue-subtle) text-lg leading-none">
             {activeWorkspace.icon}
           </span>
           <span className="truncate text-sm font-semibold text-foreground">
@@ -96,8 +95,8 @@ export function WorkspaceSwitcher() {
           <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
         </PopoverTrigger>
 
-        <PopoverContent className="w-52 p-0">
-          <div className={cn(styles.menu, "rounded-2xl p-1")}>
+        <PopoverContent className="w-52 gap-0 rounded-2xl p-1">
+          <div>
             <p
               className={cn(
                 "px-2 py-1 text-[10px] font-semibold tracking-widest text-foreground uppercase",
@@ -145,7 +144,7 @@ export function WorkspaceSwitcher() {
                   setIsOpen(false);
                   setIsShareOpen(true);
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-white/[0.07] hover:text-foreground"
+                className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-white/[0.07] hover:text-foreground"
               >
                 <Share2 className="size-3.5" />
                 <span>{t("sidebar:shareWorkspace")}</span>
@@ -158,7 +157,7 @@ export function WorkspaceSwitcher() {
                 setIsOpen(false);
                 setIsManageOpen(true);
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-white/[0.07] hover:text-foreground"
+              className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-white/[0.07] hover:text-foreground"
             >
               <Settings2 className="size-3.5" />
               <span>{t("sidebar:manageWorkspaces")}</span>
@@ -210,7 +209,7 @@ function WorkspaceSwitcherItem({
       tabIndex={0}
       aria-selected={isActive}
       className={cn(
-        "group flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 transition-colors",
+        "group flex cursor-pointer items-center justify-between rounded-xl px-2 py-1.5 transition-colors",
         "duration-(--press-duration) ease-(--spring)",
         isActive
           ? "bg-white/10 text-foreground"

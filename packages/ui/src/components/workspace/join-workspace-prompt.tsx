@@ -58,7 +58,7 @@ export function JoinWorkspacePrompt({
 
   return (
     <div className="mx-auto my-16 max-w-md px-4">
-      <div className="flex flex-col items-center rounded-2xl border border-border/40 bg-card/60 p-8 text-center shadow-xl backdrop-blur-md">
+      <div className="flex flex-col items-center rounded-4xl border border-border/40 bg-card/60 p-5 text-center shadow-xl backdrop-blur-md">
         <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner">
           <Users className="size-7" />
         </div>
@@ -81,7 +81,7 @@ export function JoinWorkspacePrompt({
               type="button"
               onClick={() => void handleJoin()}
               disabled={isJoining}
-              className="w-full gap-2 rounded-xl h-10 font-medium transition-all"
+              className="w-full gap-2 rounded-sm h-10 font-medium transition-all"
             >
               {isJoining ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -96,7 +96,7 @@ export function JoinWorkspacePrompt({
             <Button
               type="button"
               onClick={() => setIsAuthOpen(true)}
-              className="w-full gap-2 rounded-xl h-10 font-medium transition-all"
+              className="w-full gap-2 rounded-sm h-10 font-medium transition-all"
             >
               <LogIn className="size-4" />
               <span>{t("signInToJoin")}</span>

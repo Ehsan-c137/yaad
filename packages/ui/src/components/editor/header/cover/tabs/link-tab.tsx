@@ -41,6 +41,7 @@ export function CoverLinkTab({ onSelectCover, onClose }: CoverTabProps) {
         value={customUrl}
         onChange={(e) => setCustomUrl(e.target.value)}
         placeholder={t("pasteImageLink")}
+        className="rounded-lg"
         autoFocus
       />
 

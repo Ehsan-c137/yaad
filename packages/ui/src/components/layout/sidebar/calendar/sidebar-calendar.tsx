@@ -140,11 +140,11 @@ export const SidebarCalendar: React.FC = () => {
                   key={category.id}
                   type="button"
                   onClick={() => toggleCategory(category.id)}
-                  className="group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 transition-colors hover:bg-muted/70 text-left"
+                  className="group flex items-center justify-between rounded-lg px-1.5 py-1.5 text-[13px] font-medium text-foreground/90 transition-colors hover:bg-muted/70 text-left"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className="flex size-3.5 shrink-0 items-center justify-center rounded-[3.5px] transition-all"
+                      className="flex size-3.5 shrink-0 items-center justify-center rounded-[4px] transition-all"
                       style={{
                         backgroundColor: category.checked
                           ? category.dotColor

@@ -97,7 +97,7 @@ export function MobileBlockDrawer({
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <MobileBlockDrawerTrigger trigger={trigger} typeName={currentTypeName} />
 
-      <DrawerContent className="max-h-[85vh] overflow-y-auto px-4 pb-8 safe-area-pb">
+      <DrawerContent className="max-h-[85vh] overflow-y-auto px-2.5 pb-8 safe-area-pb">
         <DrawerSwipeHandle className="my-2" />
 
         <MobileBlockDrawerHeader

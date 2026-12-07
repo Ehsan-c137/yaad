@@ -64,7 +64,7 @@ export function LinkPreviewBlock({ block }: LinkPreviewBlockProps) {
   // 1. Initial State: URL Input form (when no link has been set yet)
   if (!linkData) {
     return (
-      <div className="my-2 w-full rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="my-2 w-full rounded-2xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900">
         <form
           onSubmit={(e) => {
             void handleFetchPreview(e);
@@ -102,7 +102,7 @@ export function LinkPreviewBlock({ block }: LinkPreviewBlockProps) {
         href={linkData.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex max-h-32 items-stretch overflow-hidden rounded-lg border border-neutral-200 text-start transition-colors duration-150 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-800/50"
+        className="flex max-h-32 items-stretch overflow-hidden rounded-2xl border border-neutral-200 text-start transition-colors duration-150 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-800/50"
       >
         {/* Left Side: Title, Description, Favicon & Domain */}
         <div className="flex min-w-0 flex-1 flex-col justify-between overflow-hidden p-3">

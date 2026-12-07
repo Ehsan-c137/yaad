@@ -53,7 +53,7 @@ export function KanbanColumnItem({
       onDragOver={handleDragOver}
       onDrop={(e) => handleDrop(e, column.id)}
       className={cn(
-        "flex w-72 flex-shrink-0 flex-col rounded-lg border p-3 transition-colors",
+        "flex w-72 flex-shrink-0 flex-col rounded-2xl border p-2 transition-colors",
         colStyles.container,
       )}
     >
@@ -77,7 +77,7 @@ export function KanbanColumnItem({
             <Button
               variant="ghost"
               size="icon"
-              className="size-6 text-emerald-500 hover:text-emerald-400"
+              className="size-6 rounded-lg text-emerald-500 hover:text-emerald-400"
               onClick={handleSaveTitle}
             >
               <Check className="size-3.5" />
@@ -85,7 +85,7 @@ export function KanbanColumnItem({
             <Button
               variant="ghost"
               size="icon"
-              className="size-6 text-muted-foreground"
+              className="size-6 rounded-lg text-muted-foreground"
               onClick={handleCancelTitle}
             >
               <X className="size-3.5" />
@@ -126,7 +126,7 @@ export function KanbanColumnItem({
           <Button
             variant="ghost"
             size="icon"
-            className="size-6 text-muted-foreground hover:text-foreground"
+            className="size-6 rounded-lg text-muted-foreground hover:text-foreground"
             onClick={handleStartEditingTitle}
             title={t("kanbanRenameColumn")}
           >
@@ -137,7 +137,7 @@ export function KanbanColumnItem({
             <Button
               variant="ghost"
               size="icon"
-              className="size-6 text-muted-foreground hover:text-destructive"
+              className="size-6 rounded-lg text-muted-foreground hover:text-destructive"
               onClick={() => deleteColumn(column.id)}
               title={t("kanbanDeleteColumn")}
             >

@@ -63,7 +63,7 @@ export const CalendarMobileDock: React.FC<CalendarMobileDockProps> = ({
             variant="ghost"
             onClick={() => onTabClick(id)}
             className={cn(
-              "flex h-auto flex-col items-center justify-center gap-1 rounded-xl px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+              "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
               isActive
                 ? "font-bold text-foreground"
                 : "font-normal text-muted-foreground hover:text-foreground",

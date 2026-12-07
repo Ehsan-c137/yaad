@@ -203,7 +203,7 @@ export function SlashMenu({
       style={style}
       className={cn(
         styles.menu,
-        "z-50 w-72 overflow-y-auto p-1 text-sm select-none rounded-xl",
+        "z-50 w-72 overflow-y-auto p-1 text-sm select-none rounded-2xl",
         "animate-in fade-in-0 zoom-in-95 duration-150",
       )}
       onMouseMove={() => {
@@ -223,7 +223,7 @@ export function SlashMenu({
 
       <span
         ref={pillRef}
-        className="pointer-events-none absolute left-0 top-0 z-0 rounded-lg bg-accent/50 transition-all duration-150 ease-out will-change-transform motion-reduce:transition-none"
+        className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-accent/50 transition-all duration-150 ease-out will-change-transform motion-reduce:transition-none"
         aria-hidden="true"
       />
 
@@ -269,7 +269,7 @@ function SlashMenuItem({
       ref={itemRef}
       className={cn(
         styles.listRow,
-        "relative z-10 h-auto w-full justify-start gap-2.5 rounded-lg py-1.5 text-start",
+        "relative z-10 h-auto w-full justify-start gap-2.5 rounded-xl p-1.5 text-start",
         "hover:bg-transparent dark:hover:bg-transparent",
         isSelected && "text-accent-foreground",
         isKeyboardNav && !isSelected && "pointer-events-none",

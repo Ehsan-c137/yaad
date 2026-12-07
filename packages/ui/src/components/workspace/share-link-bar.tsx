@@ -24,7 +24,7 @@ export function ShareLinkBar({ shareUrl }: ShareLinkBarProps) {
   };
 
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-border/50 bg-muted/40 p-1.5">
+    <div className="flex items-center gap-2 rounded-lg border border-border/50 bg-muted/40 p-1">
       <div className="flex min-w-0 flex-1 items-center gap-2 px-2 text-xs text-muted-foreground">
         <Globe className="size-3.5 shrink-0 text-muted-foreground/70" />
         <span className="truncate select-all">{shareUrl}</span>
@@ -34,7 +34,7 @@ export function ShareLinkBar({ shareUrl }: ShareLinkBarProps) {
         variant="outline"
         size="xs"
         onClick={() => void handleCopy()}
-        className="shrink-0 gap-1 rounded-lg"
+        className="shrink-0 gap-1 rounded-sm"
       >
         {copied ? (
           <>

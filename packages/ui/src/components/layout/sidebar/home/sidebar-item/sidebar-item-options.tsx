@@ -38,9 +38,13 @@ import { SidebarActions } from "./sidebar-item-actions";
 
 interface SidebarItemOptionsProps {
   pageId: string;
+  triggerClassName?: string;
 }
 
-export function SidebarItemOptions({ pageId }: SidebarItemOptionsProps) {
+export function SidebarItemOptions({
+  pageId,
+  triggerClassName,
+}: SidebarItemOptionsProps) {
   const { t } = useTranslation(["sidebar", "common"]);
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -88,6 +92,7 @@ export function SidebarItemOptions({ pageId }: SidebarItemOptionsProps) {
         isOpen={isOpen}
         setIsOpen={setIsOpen}
         sharedActionsProps={sharedActionsProps}
+        triggerClassName={triggerClassName}
       />
       <AlertDialog
         open={isDeleteDialogOpen}
@@ -123,6 +128,7 @@ function OptionsMenu({
   isOpen,
   setIsOpen,
   sharedActionsProps,
+  triggerClassName,
 }: Record<string, any>) {
   const { t } = useTranslation("common");
   const isMobile = useMediaQuery("(max-width: 640px)");
@@ -142,9 +148,14 @@ function OptionsMenu({
       >
         <DrawerTrigger
           onClick={(e) => e.stopPropagation()}
-          render={<OptionsButton onClick={handleTriggerClick} />}
+          render={
+            <OptionsButton
+              onClick={handleTriggerClick}
+              className={triggerClassName}
+            />
+          }
         />
-        <DrawerContent className="p-3" aria-labelledby="page-options-title">
+        <DrawerContent className="p-2.5" aria-labelledby="page-options-title">
           <DrawerHeader className="p-0 pb-2">
             <DrawerTitle
               id="page-options-title"
@@ -172,13 +183,18 @@ function OptionsMenu({
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger
         onClick={(e) => e.stopPropagation()}
-        render={<OptionsButton onClick={handleTriggerClick} />}
+        render={
+          <OptionsButton
+            onClick={handleTriggerClick}
+            className={triggerClassName}
+          />
+        }
       />
       <PopoverContent
         align="start"
         side="bottom"
         sideOffset={4}
-        className={cn(styles.menu, "w-56 p-1.5 text-xs shadow-xl")}
+        className={cn(styles.menu, "w-56 rounded-2xl p-1 text-xs shadow-xl")}
       >
         <SidebarActions {...sharedActionsProps} />
       </PopoverContent>
@@ -188,8 +204,10 @@ function OptionsMenu({
 
 function OptionsButton({
   onClick,
+  className,
 }: {
   onClick: (e: React.MouseEvent) => void;
+  className?: string;
 }) {
   const { t } = useTranslation("common");
 
@@ -206,6 +224,7 @@ function OptionsButton({
         "hover:bg-foreground/8 hover:text-foreground",
         /* 44px transparent touch target */
         "after:absolute after:-inset-3 after:content-['']",
+        className,
       )}
     >
       <Ellipsis className="size-3.5" />

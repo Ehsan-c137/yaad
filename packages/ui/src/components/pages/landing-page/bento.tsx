@@ -106,7 +106,7 @@ export function LandingBento() {
                   key={f.id}
                   type="button"
                   onClick={() => setActiveFeature(f.id)}
-                  className={`group flex w-full items-start gap-3.5 rounded-xl p-4 text-left rtl:text-right transition-all cursor-pointer ${
+                  className={`group flex w-full items-start gap-3.5 rounded-4xl p-4 text-left rtl:text-right transition-all cursor-pointer ${
                     isActive
                       ? "bg-neutral-50 dark:bg-neutral-900 shadow-sm"
                       : "hover:bg-neutral-50/60 dark:hover:bg-neutral-900/60"
@@ -154,10 +154,10 @@ export function LandingBento() {
 
           {/* Right: visual preview panel */}
           <div
-            className="relative rounded-2xl border border-neutral-100 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50 p-1 shadow-sm t-scale-up-child"
+            className="relative rounded-4xl border border-neutral-100 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50 p-1 shadow-sm t-scale-up-child"
             style={{ transitionDelay: "200ms" }}
           >
-            <div className="overflow-hidden rounded-xl border border-neutral-100 dark:border-neutral-800 bg-background">
+            <div className="overflow-hidden rounded-3xl border border-neutral-100 dark:border-neutral-800 bg-background">
               {/* Mini window chrome */}
               <div className="flex h-9 items-center gap-1.5 border-b border-neutral-100 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900/80 px-3">
                 <span className="size-2.5 rounded-full bg-red-400/70" />
@@ -169,7 +169,7 @@ export function LandingBento() {
               </div>
 
               {/* Feature previews */}
-              <div className="min-h-[340px] p-5 sm:p-6">
+              <div className="min-h-[340px] p-3">
                 {activeFeature === "graph" && <GraphPreview />}
                 {activeFeature === "blocks" && <BlocksPreview />}
                 {activeFeature === "search" && <SearchPreview />}
@@ -324,7 +324,7 @@ function BlocksPreview() {
         </span>
       </div>
       {/* Fake editor blocks */}
-      <div className="rounded-lg border border-neutral-100 dark:border-neutral-800 bg-background p-4 space-y-3">
+      <div className="rounded-lg border border-neutral-100 dark:border-neutral-800 bg-background p-2 space-y-3">
         <div className="text-lg font-bold text-foreground">
           {t("bento.previewBlocksRoadmapTitle")}
         </div>
@@ -332,22 +332,22 @@ function BlocksPreview() {
           {t("bento.previewBlocksRoadmapDesc")}
         </p>
         <div className="space-y-2 pt-2">
-          <div className="flex items-center gap-2 rounded-md bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 text-xs">
-            <div className="size-4 rounded border-2 border-emerald-500 bg-emerald-500 flex items-center justify-center">
+          <div className="flex items-center gap-2 rounded-xs bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 text-xs">
+            <div className="size-4 rounded-xs border-2 border-emerald-500 bg-emerald-500 flex items-center justify-center">
               <CheckSquare className="size-3 text-white" />
             </div>
             <span className="line-through text-neutral-400 dark:text-emerald-900/50">
               {t("bento.previewBlocksTask1")}
             </span>
           </div>
-          <div className="flex items-center gap-2 rounded-md bg-neutral-50 dark:bg-neutral-900 px-3 py-2 text-xs">
-            <div className="size-4 rounded border-2 border-neutral-300 dark:border-neutral-700" />
+          <div className="flex items-center gap-2 rounded-xs bg-neutral-50 dark:bg-neutral-900 px-3 py-2 text-xs">
+            <div className="size-4 rounded-xs border-2 border-neutral-300 dark:border-neutral-700" />
             <span className="text-foreground font-medium">
               {t("bento.previewBlocksTask2")}
             </span>
           </div>
-          <div className="flex items-center gap-2 rounded-md bg-neutral-50 dark:bg-neutral-900 px-3 py-2 text-xs">
-            <div className="size-4 rounded border-2 border-neutral-300 dark:border-neutral-700" />
+          <div className="flex items-center gap-2 rounded-xs bg-neutral-50 dark:bg-neutral-900 px-3 py-2 text-xs">
+            <div className="size-4 rounded-xs border-2 border-neutral-300 dark:border-neutral-700" />
             <span className="text-foreground font-medium">
               {t("bento.previewBlocksTask3")}
             </span>
@@ -372,7 +372,7 @@ function SearchPreview() {
         </div>
       </div>
       {/* Search mockup */}
-      <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-background shadow-lg overflow-hidden">
+      <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-background shadow-lg overflow-hidden">
         <div className="flex items-center gap-2 border-b border-neutral-100 dark:border-neutral-800 px-4 py-3">
           <Search className="size-4 text-neutral-400" />
           <span className="text-sm text-foreground">
@@ -432,8 +432,8 @@ function PrivacyPreview() {
           {t("bento.previewPrivacyTitle")}
         </span>
       </div>
-      <div className="flex flex-col items-center justify-center rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 px-6 py-10 text-center">
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-emerald-100/60 dark:bg-emerald-500/20">
+      <div className="flex flex-col items-center justify-center rounded-lg bg-neutral-50 dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 px-6 py-10 text-center">
+        <div className="flex size-16 items-center justify-center rounded-full bg-emerald-100/60 dark:bg-emerald-500/20">
           <HardDrive className="size-7 text-emerald-600 dark:text-emerald-500" />
         </div>
         <h4 className="mt-4 text-sm font-bold text-foreground">
@@ -476,14 +476,14 @@ function PeekPreview() {
       </div>
       <div className="flex gap-0.5 rounded-lg border border-neutral-100 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 overflow-hidden">
         {/* Left pane */}
-        <div className="flex-1 bg-background p-4">
+        <div className="flex-1 bg-background p-2">
           <div className="text-xs font-semibold text-foreground mb-2">
             Architecture.md
           </div>
           <div className="space-y-2 text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
             <p>{t("bento.previewPeekNote")}</p>
             <div
-              className="rounded bg-neutral-50 dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 p-2 font-mono text-[10px] text-foreground text-left"
+              className="rounded-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 p-2 font-mono text-[10px] text-foreground text-left"
               dir="ltr"
             >
               SELECT * FROM pages
@@ -497,7 +497,7 @@ function PeekPreview() {
         {/* Divider */}
         <div className="w-px bg-neutral-200 dark:bg-neutral-800" />
         {/* Right pane */}
-        <div className="w-2/5 bg-neutral-50/80 dark:bg-neutral-900/80 p-4">
+        <div className="w-2/5 bg-neutral-50/80 dark:bg-neutral-900/80 p-2">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-semibold text-foreground">
               {t("bento.previewPeekBacklinks")}
@@ -507,10 +507,10 @@ function PeekPreview() {
             </span>
           </div>
           <div className="space-y-2">
-            <div className="rounded-md border border-neutral-100 dark:border-neutral-800 bg-background px-2.5 py-2 text-[10px] font-medium text-foreground cursor-pointer hover:border-primary/30 transition-colors">
+            <div className="rounded-xs border border-neutral-100 dark:border-neutral-800 bg-background px-2.5 py-2 text-[10px] font-medium text-foreground cursor-pointer hover:border-primary/30 transition-colors">
               {t("bento.previewPeekLinkGraph")}
             </div>
-            <div className="rounded-md border border-neutral-100 dark:border-neutral-800 bg-background px-2.5 py-2 text-[10px] font-medium text-foreground cursor-pointer hover:border-primary/30 transition-colors">
+            <div className="rounded-xs border border-neutral-100 dark:border-neutral-800 bg-background px-2.5 py-2 text-[10px] font-medium text-foreground cursor-pointer hover:border-primary/30 transition-colors">
               {t("bento.previewPeekLinkTauri")}
             </div>
           </div>

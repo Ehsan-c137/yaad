@@ -95,13 +95,13 @@ export function GraphNodePreview({
         zIndex: 100,
       }}
       className={cn(
-        "rounded-2xl border border-border/70 bg-popover/95 p-4 shadow-2xl backdrop-blur-xl",
+        "rounded-4xl border border-border/70 bg-popover/95 p-4 shadow-2xl backdrop-blur-xl",
         "animate-in duration-150 fade-in-0 zoom-in-95",
       )}
     >
       {/* Header */}
       <div className="mb-3 flex items-start gap-2.5">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted/70 text-lg leading-none">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/70 text-lg leading-none">
           {hasIcon ? (
             <span role="img">{icon}</span>
           ) : (
@@ -133,7 +133,7 @@ export function GraphNodePreview({
         <Button
           variant="outline"
           size="sm"
-          className="flex-1 gap-1.5 text-xs"
+          className="flex-1 gap-1.5 rounded-lg text-xs"
           onClick={handleOpenSidePeek}
         >
           <SidebarOpen className="size-3.5" />

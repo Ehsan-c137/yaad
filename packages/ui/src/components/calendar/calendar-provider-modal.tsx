@@ -74,11 +74,11 @@ export const CalendarProviderModal: React.FC<CalendarProviderModalProps> = ({
       }}
     >
       <DialogContent
-        className="max-w-xl p-0 gap-0 overflow-hidden rounded-3xl"
+        className="max-w-xl p-0 gap-0 overflow-hidden rounded-4xl"
         showCloseButton={true}
       >
         {/* Header */}
-        <DialogHeader className="border-b border-border/80 px-6 py-4">
+        <DialogHeader className="border-b border-border/80 px-5 py-4">
           <DialogTitle className="text-base font-bold text-foreground">
             Calendar Integrations & Providers
           </DialogTitle>
@@ -88,7 +88,7 @@ export const CalendarProviderModal: React.FC<CalendarProviderModalProps> = ({
         </DialogHeader>
 
         {/* Tab Navigation (Open/Closed & Extensible) */}
-        <nav className="flex shrink-0 items-center gap-1 border-b border-border/60 bg-muted/40 px-6 py-2 overflow-x-auto">
+        <nav className="flex shrink-0 items-center gap-1 border-b border-border/60 bg-muted/40 px-5 py-2 overflow-x-auto">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -98,7 +98,7 @@ export const CalendarProviderModal: React.FC<CalendarProviderModalProps> = ({
                 variant={isActive ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setActiveTab(tab.id)}
-                className={`gap-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                className={`gap-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive
                     ? "bg-background text-foreground shadow-2xs"
                     : "text-muted-foreground hover:bg-background/50 hover:text-foreground"
@@ -112,7 +112,7 @@ export const CalendarProviderModal: React.FC<CalendarProviderModalProps> = ({
         </nav>
 
         {/* Tab Contents */}
-        <main className="flex-1 overflow-y-auto p-6 max-h-[60vh] scroll-fade">
+        <main className="flex-1 overflow-y-auto p-3 max-h-[60vh] scroll-fade">
           {activeTab === "google" && (
             <GoogleProviderTab onSuccess={() => setActiveTab("connected")} />
           )}

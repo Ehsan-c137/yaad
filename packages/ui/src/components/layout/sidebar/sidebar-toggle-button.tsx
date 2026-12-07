@@ -21,7 +21,7 @@ export function SidebarToggleButton() {
       onClick={toggleSidebar}
       aria-label={label}
       title={label}
-      className="size-7 shrink-0 rounded-lg text-muted-foreground hover:bg-foreground/6 hover:text-foreground dark:hover:bg-white/6"
+      className="size-7 shrink-0 rounded-md text-muted-foreground hover:bg-foreground/6 hover:text-foreground dark:hover:bg-white/6"
     >
       {isSidebarOpen ? (
         <PanelLeftClose className="size-4 rtl:scale-x-[-1]" strokeWidth={1.5} />

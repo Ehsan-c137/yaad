@@ -43,7 +43,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="rounded-4xl p-5 sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-[16px] font-semibold text-foreground">
             {initialEvent ? "Edit Event" : "Create Event"}
@@ -67,6 +67,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
               value={form.title}
               onChange={(e) => form.setTitle(e.target.value)}
               autoFocus
+              className="rounded-sm"
             />
           </label>
 
@@ -88,7 +89,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
                     variant={isSelected ? "secondary" : "outline"}
                     size="sm"
                     onClick={() => form.setCalendarId(cat.id)}
-                    className={`justify-start gap-2 h-8 px-2 text-xs truncate ${
+                    className={`justify-start gap-2 h-8 rounded-sm px-2 text-xs truncate ${
                       isSelected
                         ? "border-foreground/30 font-semibold shadow-2xs"
                         : "text-muted-foreground"
@@ -118,7 +119,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
                 required
                 value={form.date}
                 onChange={(e) => form.setDate(e.target.value)}
-                className="text-xs px-2"
+                className="rounded-sm text-xs px-2"
               />
             </label>
 
@@ -135,7 +136,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
               required
               value={form.startTime}
               onChange={(e) => form.setStartTime(e.target.value)}
-              className="text-xs px-2"
+              className="rounded-sm text-xs px-2"
             />
 
             <div className="flex flex-col gap-1.5">
@@ -151,7 +152,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
                   required
                   value={form.endTime}
                   onChange={(e) => form.setEndTime(e.target.value)}
-                  className="text-xs px-2"
+                  className="rounded-sm text-xs px-2"
                 />
               </label>
             </div>
@@ -171,7 +172,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
                 placeholder="Home office, Zoom, Room 2..."
                 value={form.location}
                 onChange={(e) => form.setLocation(e.target.value)}
-                className="text-xs px-2"
+                className="rounded-sm text-xs px-2"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -186,7 +187,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
                 id="reminder"
                 value={form.reminder}
                 onChange={(e) => form.setReminder(e.target.value)}
-                className="h-8 w-full rounded-2xl border border-border/40 bg-input/70 px-2.5 py-1 text-xs text-foreground outline-none transition-[color,box-shadow,background-color,border-color] duration-(--press-duration) ease-(--spring) hover:border-border/60 hover:bg-input/80 focus-visible:border-ring/60 focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/20 dark:bg-input/30"
+                className="h-8 w-full rounded-sm border border-border/40 bg-input/70 px-2.5 py-1 text-xs text-foreground outline-none transition-[color,box-shadow,background-color,border-color] duration-(--press-duration) ease-(--spring) hover:border-border/60 hover:bg-input/80 focus-visible:border-ring/60 focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/20 dark:bg-input/30"
               >
                 <option value="None">None</option>
                 <option value="5 minutes before">5 minutes before</option>
@@ -213,7 +214,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
               placeholder="Add agenda, links or context..."
               value={form.description}
               onChange={(e) => form.setDescription(e.target.value)}
-              className="text-xs resize-none"
+              className="rounded-sm text-xs resize-none"
             />
           </div>
 
@@ -224,7 +225,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
               variant="outline"
               size="sm"
               onClick={onClose}
-              className="text-xs"
+              className="rounded-sm text-xs"
             >
               Cancel
             </Button>

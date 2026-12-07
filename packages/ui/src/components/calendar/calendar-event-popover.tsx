@@ -117,7 +117,7 @@ export const CalendarEventPopover: React.FC<CalendarEventPopoverProps> = ({
         align={isMobile ? "center" : "start"}
         sideOffset={8}
         collisionPadding={12}
-        className="w-[320px] max-w-[calc(100vw-32px)] rounded-2xl border border-border bg-card p-4 text-sm text-card-foreground shadow-2xl select-none flex flex-col gap-0"
+        className="w-[320px] max-w-[calc(100vw-32px)] rounded-4xl border border-border bg-card p-4 text-sm text-card-foreground shadow-2xl select-none flex flex-col gap-0"
       >
         {/* Top Header Row */}
         <PopoverHeader className="flex flex-col gap-0 pb-0">
@@ -140,7 +140,7 @@ export const CalendarEventPopover: React.FC<CalendarEventPopoverProps> = ({
                 onClick={() => onEdit(event)}
                 aria-label="Edit event"
                 title="Edit event"
-                className="text-muted-foreground hover:text-foreground"
+                className="rounded-lg text-muted-foreground hover:text-foreground"
               >
                 <Pencil className="size-3.5" />
               </Button>
@@ -151,7 +151,7 @@ export const CalendarEventPopover: React.FC<CalendarEventPopoverProps> = ({
                 onClick={() => onDuplicate(event)}
                 aria-label="Duplicate event"
                 title="Duplicate event"
-                className="text-muted-foreground hover:text-foreground"
+                className="rounded-lg text-muted-foreground hover:text-foreground"
               >
                 <Copy className="size-3.5" />
               </Button>
@@ -162,7 +162,7 @@ export const CalendarEventPopover: React.FC<CalendarEventPopoverProps> = ({
                 onClick={() => onDelete(event.id)}
                 aria-label="Delete event"
                 title="Delete event"
-                className="text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                className="rounded-lg text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
               >
                 <Trash2 className="size-3.5" />
               </Button>
@@ -174,7 +174,7 @@ export const CalendarEventPopover: React.FC<CalendarEventPopoverProps> = ({
                     size="icon-xs"
                     onClick={onClose}
                     aria-label="Close"
-                    className="text-muted-foreground hover:text-foreground"
+                    className="rounded-lg text-muted-foreground hover:text-foreground"
                   >
                     <X className="size-3.5" />
                   </Button>
@@ -225,7 +225,7 @@ export const CalendarEventPopover: React.FC<CalendarEventPopoverProps> = ({
 
           {/* External Provider Badge & Link */}
           {event.sourceProvider === "google" && (
-            <div className="mt-1 flex items-center justify-between rounded-xl bg-blue-500/10 px-2.5 py-1.5 text-[11px] text-blue-600 dark:text-blue-400">
+            <div className="mt-1 flex items-center justify-between rounded-lg bg-blue-500/10 px-2.5 py-1.5 text-[11px] text-blue-600 dark:text-blue-400">
               <Badge
                 variant="secondary"
                 className="gap-1.5 bg-transparent p-0 text-blue-600 dark:text-blue-400 font-medium"
@@ -247,7 +247,7 @@ export const CalendarEventPopover: React.FC<CalendarEventPopoverProps> = ({
           )}
 
           {event.sourceProvider === "ical" && (
-            <div className="mt-1 flex items-center justify-between rounded-xl bg-muted px-2.5 py-1.5 text-[11px] text-muted-foreground">
+            <div className="mt-1 flex items-center justify-between rounded-lg bg-muted px-2.5 py-1.5 text-[11px] text-muted-foreground">
               <Badge
                 variant="secondary"
                 className="bg-transparent p-0 font-medium text-muted-foreground"

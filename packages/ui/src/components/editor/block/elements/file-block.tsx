@@ -40,7 +40,7 @@ export function FileBlock({ block }: { block?: DocumentBlock }) {
   }
 
   return (
-    <div className="my-2 flex items-center gap-3 rounded-md border border-border p-3 hover:bg-accent">
+    <div className="my-2 flex items-center gap-3 rounded-xl border border-border p-2 hover:bg-accent">
       <FileText className="size-5 text-blue-500" />
       <a
         href={url ?? "#"}
@@ -51,12 +51,14 @@ export function FileBlock({ block }: { block?: DocumentBlock }) {
         {fileName ?? t("unknownFile")}
       </a>
       <Button
+        variant="ghost"
+        size="icon-sm"
         onClick={() => {
           if (blockId) {
             void deleteBlock(blockId);
           }
         }}
-        className="text-muted-foreground hover:text-red-500"
+        className="rounded-sm text-muted-foreground hover:text-red-500"
       >
         <X className="size-4" />
       </Button>

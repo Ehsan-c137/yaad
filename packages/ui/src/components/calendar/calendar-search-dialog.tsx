@@ -59,7 +59,7 @@ export const CalendarSearchDialog: React.FC<CalendarSearchDialogProps> = ({
       }}
       title="Search Calendar Events"
       description="Search events, meetings, and agendas in your calendar"
-      className="max-w-lg rounded-2xl"
+      className="max-w-lg"
     >
       <Command shouldFilter={false}>
         <CommandInput

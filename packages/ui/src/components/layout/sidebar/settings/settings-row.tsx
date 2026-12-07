@@ -21,13 +21,13 @@ export function SettingsRow({
   return (
     <div
       className={cn(
-        "mx-2 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5",
+        "mx-2 flex items-center justify-between gap-3 rounded-xl px-2.5 py-2",
         "transition-colors duration-(--press-duration)",
         "hover:bg-foreground/4",
       )}
     >
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-(--accent-blue-subtle) text-(--accent-blue)">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-(--accent-blue-subtle) text-(--accent-blue)">
           {icon}
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">

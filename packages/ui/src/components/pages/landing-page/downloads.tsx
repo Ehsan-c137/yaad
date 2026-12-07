@@ -70,10 +70,10 @@ export function LandingDownloads() {
             return (
               <div
                 key={platform.id}
-                className="group relative flex flex-col justify-between rounded-2xl border border-neutral-100 dark:border-neutral-800 bg-background p-5 transition-all hover:border-neutral-200 dark:hover:border-neutral-700 hover:shadow-sm"
+                className="group relative flex flex-col justify-between rounded-4xl border border-neutral-100 dark:border-neutral-800 bg-background p-4 transition-all hover:border-neutral-200 dark:hover:border-neutral-700 hover:shadow-sm"
               >
                 {platform.comingSoon && (
-                  <div className="pointer-events-auto absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/70 backdrop-blur-[2px]">
+                  <div className="pointer-events-auto absolute inset-0 z-10 flex items-center justify-center rounded-4xl bg-background/70 backdrop-blur-[2px]">
                     <p className="rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 py-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
                       {t("downloads.comingSoon")}
                     </p>
@@ -81,7 +81,7 @@ export function LandingDownloads() {
                 )}
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="flex size-10 items-center justify-center rounded-xl bg-neutral-50 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
+                    <div className="flex size-10 items-center justify-center rounded-lg bg-neutral-50 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
                       <Icon className="size-5" />
                     </div>
                     <span className="rounded-full bg-neutral-100 dark:bg-neutral-800 px-2.5 py-0.5 text-[10px] font-semibold text-neutral-500 dark:text-neutral-400">
@@ -99,7 +99,7 @@ export function LandingDownloads() {
                   <div className="mt-5 space-y-2">
                     <a
                       href={`#download-${platform.id}`}
-                      className="flex w-full items-center justify-between rounded-xl bg-foreground dark:bg-white px-3.5 py-2.5 text-xs font-semibold text-background dark:text-black transition-all hover:bg-foreground/85 dark:hover:bg-white/85 active:scale-[0.97]"
+                      className="flex w-full items-center justify-between rounded-lg bg-foreground dark:bg-white px-3.5 py-2.5 text-xs font-semibold text-background dark:text-black transition-all hover:bg-foreground/85 dark:hover:bg-white/85 active:scale-[0.97]"
                     >
                       <div className="flex items-center gap-2">
                         <Download className="size-3.5" />
@@ -111,7 +111,7 @@ export function LandingDownloads() {
                     </a>
                     <a
                       href={`#download-${platform.id}-alt`}
-                      className="flex w-full items-center justify-between rounded-xl border border-neutral-100 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 px-3.5 py-2 text-xs font-medium text-foreground transition-all hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                      className="flex w-full items-center justify-between rounded-lg border border-neutral-100 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 px-3.5 py-2 text-xs font-medium text-foreground transition-all hover:bg-neutral-100 dark:hover:bg-neutral-800"
                     >
                       <span>{platform.secondary.label}</span>
                       <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
@@ -130,10 +130,10 @@ export function LandingDownloads() {
           })}
 
           {/* Web App Card — highlighted */}
-          <div className="group relative flex flex-col justify-between rounded-2xl border border-foreground/10 dark:border-foreground/20 bg-foreground/[0.02] p-5 transition-all hover:border-foreground/15 hover:shadow-sm">
+          <div className="group relative flex flex-col justify-between rounded-4xl border border-foreground/10 dark:border-foreground/20 bg-foreground/[0.02] p-4 transition-all hover:border-foreground/15 hover:shadow-sm">
             <div>
               <div className="flex items-center justify-between">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Globe className="size-5" />
                 </div>
                 <span className="rounded-full bg-foreground dark:bg-white px-2.5 py-0.5 text-[10px] font-bold text-background dark:text-black">
@@ -151,11 +151,11 @@ export function LandingDownloads() {
               <div className="mt-5 space-y-2">
                 <Link
                   to={targetWorkspaceHref}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-foreground dark:bg-white px-3.5 py-2.5 text-xs font-semibold text-background dark:text-black transition-all hover:bg-foreground/85 dark:hover:bg-white/85 active:scale-[0.97] cursor-pointer"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-foreground dark:bg-white px-3.5 py-2.5 text-xs font-semibold text-background dark:text-black transition-all hover:bg-foreground/85 dark:hover:bg-white/85 active:scale-[0.97] cursor-pointer"
                 >
                   {t("downloads.webCta")}
                 </Link>
-                <div className="rounded-xl border border-neutral-100 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-2 text-center text-[10px] text-neutral-400 dark:text-neutral-500">
+                <div className="rounded-lg border border-neutral-100 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-2 text-center text-[10px] text-neutral-400 dark:text-neutral-500">
                   {t("downloads.webBrowsers")}
                 </div>
               </div>

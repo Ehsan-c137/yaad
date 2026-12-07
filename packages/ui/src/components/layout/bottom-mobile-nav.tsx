@@ -209,7 +209,7 @@ export function BottomMobileNav() {
               variant="ghost"
               onClick={() => setMobileTab("inbox")}
               className={cn(
-                "flex h-auto flex-col items-center justify-center gap-1 rounded-xl px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+                "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
                 mobileTab === "inbox"
                   ? "font-bold text-foreground"
                   : "font-normal text-muted-foreground hover:text-foreground",
@@ -228,7 +228,7 @@ export function BottomMobileNav() {
               variant="ghost"
               onClick={() => setMobileTab("today")}
               className={cn(
-                "flex h-auto flex-col items-center justify-center gap-1 rounded-xl px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+                "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
                 mobileTab === "today"
                   ? "font-bold text-foreground"
                   : "font-normal text-muted-foreground hover:text-foreground",
@@ -247,7 +247,7 @@ export function BottomMobileNav() {
               variant="ghost"
               onClick={() => setMobileTab("upcoming")}
               className={cn(
-                "flex h-auto flex-col items-center justify-center gap-1 rounded-xl px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+                "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
                 mobileTab === "upcoming"
                   ? "font-bold text-foreground"
                   : "font-normal text-muted-foreground hover:text-foreground",
@@ -269,7 +269,7 @@ export function BottomMobileNav() {
                 setIsProviderModalOpen(true);
               }}
               className={cn(
-                "relative flex h-auto flex-col items-center justify-center gap-1 rounded-xl px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+                "relative flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
                 mobileTab === "browse"
                   ? "font-bold text-foreground"
                   : "font-normal text-muted-foreground hover:text-foreground",

@@ -89,7 +89,7 @@ export const IcalProviderTab: React.FC<IcalProviderTabProps> = ({
       }}
       className="flex flex-col gap-4"
     >
-      <div className="flex items-center gap-3 rounded-2xl border border-purple-500/20 bg-purple-500/5 p-3.5">
+      <div className="flex items-center gap-3 rounded-xl border border-purple-500/20 bg-purple-500/5 p-3.5">
         <Globe className="size-6 shrink-0 text-purple-600 dark:text-purple-400" />
         <div className="flex flex-col text-xs">
           <span className="font-semibold text-foreground">
@@ -115,6 +115,7 @@ export const IcalProviderTab: React.FC<IcalProviderTabProps> = ({
             placeholder="e.g. Work Outlook, University, Sports Schedule"
             value={icalName}
             onChange={(e) => setIcalName(e.target.value)}
+            className="rounded-xl"
           />
         </label>
       </div>
@@ -131,7 +132,7 @@ export const IcalProviderTab: React.FC<IcalProviderTabProps> = ({
           placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"
           value={icalUrl}
           onChange={(e) => setIcalUrl(e.target.value)}
-          className="font-mono text-xs"
+          className="rounded-xl font-mono text-xs"
         />
         <span className="text-[11px] text-muted-foreground">
           Supports <code>webcal://</code>, <code>http://</code>, and{" "}

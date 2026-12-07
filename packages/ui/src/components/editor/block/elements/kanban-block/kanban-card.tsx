@@ -44,7 +44,7 @@ export function KanbanCardItem({
     <div
       draggable
       onDragStart={(e) => handleDragStart(e, card.id)}
-      className="group/card relative flex cursor-grab flex-col rounded-md border border-border bg-background p-2.5 shadow-xs transition-all hover:border-border/80 hover:shadow-sm active:cursor-grabbing"
+      className="group/card relative flex cursor-grab flex-col rounded-lg border border-border bg-background p-1.5 shadow-xs transition-all hover:border-border/80 hover:shadow-sm active:cursor-grabbing"
     >
       {isEditing ? (
         <div className="flex items-center gap-1">
@@ -57,12 +57,12 @@ export function KanbanCardItem({
               if (e.key === "Enter") handleSave();
               if (e.key === "Escape") handleCancel();
             }}
-            className="w-full rounded border border-border bg-background px-2 py-1 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring"
+            className="w-full rounded-[4px] border border-border bg-background px-2 py-1 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring"
           />
           <Button
             variant="ghost"
             size="icon"
-            className="size-6 text-emerald-500 hover:text-emerald-400"
+            className="size-6 rounded-[4px] text-emerald-500 hover:text-emerald-400"
             onClick={handleSave}
           >
             <Check className="size-3" />
@@ -70,7 +70,7 @@ export function KanbanCardItem({
           <Button
             variant="ghost"
             size="icon"
-            className="size-6 text-muted-foreground"
+            className="size-6 rounded-[4px] text-muted-foreground"
             onClick={handleCancel}
           >
             <X className="size-3" />
@@ -99,7 +99,7 @@ export function KanbanCardItem({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-5 text-muted-foreground hover:text-foreground"
+                  className="size-5 rounded-[4px] text-muted-foreground hover:text-foreground"
                   onClick={() => moveCard(card.id, "left")}
                   title={t("kanbanMoveLeft")}
                 >
@@ -111,7 +111,7 @@ export function KanbanCardItem({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-5 text-muted-foreground hover:text-foreground"
+                  className="size-5 rounded-[4px] text-muted-foreground hover:text-foreground"
                   onClick={() => moveCard(card.id, "right")}
                   title={t("kanbanMoveRight")}
                 >
@@ -124,7 +124,7 @@ export function KanbanCardItem({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-5 text-muted-foreground hover:text-foreground"
+                className="size-5 rounded-[4px] text-muted-foreground hover:text-foreground"
                 onClick={handleStartEditing}
                 title={t("kanbanEditCard")}
               >
@@ -133,7 +133,7 @@ export function KanbanCardItem({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-5 text-muted-foreground hover:text-destructive"
+                className="size-5 rounded-[4px] text-muted-foreground hover:text-destructive"
                 onClick={() => deleteCard(card.id)}
                 title={t("kanbanDeleteCard")}
               >

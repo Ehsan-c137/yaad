@@ -218,7 +218,7 @@ function PreviewCard({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border bg-popover text-popover-foreground shadow-lg overflow-hidden",
+        "rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg overflow-hidden",
         inline ? "w-full" : "w-72 max-h-56",
         "animate-in fade-in-0 zoom-in-95 duration-150",
       )}
@@ -232,7 +232,7 @@ function PreviewCard({
       </div>
 
       {/* Body */}
-      <div className={cn("px-3 py-2.5", !inline && "max-h-40 overflow-y-auto")}>
+      <div className={cn("p-2.5", !inline && "max-h-40 overflow-y-auto")}>
         {isLoading ? (
           <div className="flex items-center justify-center py-4">
             <Loader2 className="size-4 animate-spin text-muted-foreground" />

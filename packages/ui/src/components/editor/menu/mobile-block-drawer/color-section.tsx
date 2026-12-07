@@ -35,7 +35,7 @@ export function MobileColorSection({
               type="button"
               onClick={() => onSelectColor(color.name.toLowerCase())}
               className={cn(
-                "flex items-center gap-1.5 rounded-lg border border-border/50 px-2.5 py-1.5 text-xs transition-all active:scale-95",
+                "flex items-center gap-1.5 rounded-xl border border-border/50 px-2.5 py-1.5 text-xs transition-all active:scale-95",
                 color.bgClass,
                 isSelected && "ring-2 ring-primary ring-offset-1",
               )}

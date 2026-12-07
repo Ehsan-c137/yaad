@@ -63,7 +63,7 @@ export const CalendarMobileHeader: React.FC<CalendarMobileHeaderProps> = ({
         </Button>
 
         {/* Right Action Pill: Search + Toggle Grid + Menu */}
-        <div className="flex items-center rounded-2xl border border-border/80 bg-card p-0.5 shadow-2xs gap-0.5">
+        <div className="flex items-center rounded-2xl border border-border/80 bg-card p-1 shadow-2xs gap-0.5">
           <Button
             type="button"
             variant="ghost"
@@ -108,7 +108,7 @@ export const CalendarMobileHeader: React.FC<CalendarMobileHeaderProps> = ({
           onClick={() => setIsFilterMenuOpen(false)}
         >
           <div
-            className="absolute top-16 left-4 right-4 max-w-sm rounded-2xl border border-border bg-card p-4 shadow-xl animate-in fade-in zoom-in-95"
+            className="absolute top-16 left-4 right-4 max-w-sm rounded-3xl border border-border bg-card p-3 shadow-xl animate-in fade-in zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-border">
@@ -120,7 +120,7 @@ export const CalendarMobileHeader: React.FC<CalendarMobileHeaderProps> = ({
                 variant="ghost"
                 size="xs"
                 onClick={() => setIsFilterMenuOpen(false)}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="rounded-lg text-xs text-muted-foreground hover:text-foreground"
               >
                 Done
               </Button>
@@ -131,7 +131,7 @@ export const CalendarMobileHeader: React.FC<CalendarMobileHeaderProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => onToggleCategory(cat.id)}
-                  className="flex items-center justify-between rounded-xl p-2 text-[13px] font-medium text-foreground hover:bg-muted transition-colors"
+                  className="flex items-center justify-between rounded-lg p-2 text-[13px] font-medium text-foreground hover:bg-muted transition-colors"
                 >
                   <div className="flex items-center gap-2.5">
                     <span
@@ -159,7 +159,7 @@ export const CalendarMobileHeader: React.FC<CalendarMobileHeaderProps> = ({
           onClick={() => setIsMoreMenuOpen(false)}
         >
           <div
-            className="absolute top-16 right-4 w-56 rounded-2xl border border-border bg-card p-1.5 shadow-2xl animate-in fade-in zoom-in-95 flex flex-col gap-0.5"
+            className="absolute top-16 right-4 w-56 rounded-2xl border border-border bg-card p-1 shadow-2xl animate-in fade-in zoom-in-95 flex flex-col gap-0.5"
             onClick={(e) => e.stopPropagation()}
           >
             <Button

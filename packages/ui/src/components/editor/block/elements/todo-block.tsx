@@ -93,7 +93,7 @@ export function TodoBlock({ block }: TodoBlockProps) {
         {isJustChecked && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-0.5 rounded-[5px] bg-primary/40 animate-ping opacity-75"
+            className="pointer-events-none absolute -inset-0.5 rounded-[7px] bg-primary/40 animate-ping opacity-75"
           />
         )}
 

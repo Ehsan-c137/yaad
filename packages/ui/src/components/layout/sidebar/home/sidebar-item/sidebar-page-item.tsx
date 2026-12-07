@@ -125,7 +125,10 @@ export function SidebarPageItem({ pageId, depth = 0 }: SidebarPageItemProps) {
             draggable={false}
             onDragStart={(e) => e.stopPropagation()}
           >
-            <SidebarItemOptions pageId={pageId} />
+            <SidebarItemOptions
+              pageId={pageId}
+              triggerClassName="rounded-[4px]"
+            />
           </div>
         ) : (
           <div
@@ -137,7 +140,10 @@ export function SidebarPageItem({ pageId, depth = 0 }: SidebarPageItemProps) {
               "group-focus-within:opacity-100 group-hover:opacity-100",
             )}
           >
-            <SidebarItemOptions pageId={pageId} />
+            <SidebarItemOptions
+              pageId={pageId}
+              triggerClassName="rounded-[4px]"
+            />
 
             {!isReadOnly && (
               <Button
@@ -149,7 +155,7 @@ export function SidebarPageItem({ pageId, depth = 0 }: SidebarPageItemProps) {
                 onClick={handleCreateSubpage}
                 draggable={false}
                 onDragStart={(e) => e.stopPropagation()}
-                className="size-5 rounded-sm p-0 text-muted-foreground hover:bg-foreground/8 hover:text-foreground"
+                className="size-5 rounded-[4px] p-0 text-muted-foreground hover:bg-foreground/8 hover:text-foreground"
               >
                 <Plus className="size-3.5" />
               </Button>
@@ -235,7 +241,7 @@ function SidebarPageHeader({
         variant="ghost"
         onClick={() => onNavigate()}
         className={cn(
-          "h-auto flex-1 justify-start truncate rounded-sm py-1.5 text-start text-sm font-normal",
+          "h-auto flex-1 justify-start truncate rounded-md py-1.5 text-start text-sm font-normal",
           isMobile ? "flex min-h-11 items-center" : "min-h-7",
           isActive
             ? "font-medium text-(--accent-blue)"

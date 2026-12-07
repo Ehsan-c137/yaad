@@ -65,14 +65,14 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
         </Button>
 
         {/* Prev / Next Chevrons */}
-        <div className="flex items-center rounded-xl border border-border/70 bg-background p-0.5 shadow-2xs">
+        <div className="flex items-center rounded-xl border border-border/70 bg-background p-1 shadow-2xs">
           <Button
             type="button"
             variant="ghost"
             size="icon-xs"
             onClick={onPrev}
             aria-label="Previous"
-            className="text-muted-foreground hover:text-foreground"
+            className="rounded-lg text-muted-foreground hover:text-foreground"
           >
             <ChevronLeft className="size-3.5" />
           </Button>
@@ -82,14 +82,14 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
             size="icon-xs"
             onClick={onNext}
             aria-label="Next"
-            className="text-muted-foreground hover:text-foreground"
+            className="rounded-lg text-muted-foreground hover:text-foreground"
           >
             <ChevronRight className="size-3.5" />
           </Button>
         </div>
 
         {/* View Switcher: Day, Week, Month */}
-        <div className="flex items-center rounded-xl bg-muted/60 p-0.5 gap-0.5">
+        <div className="flex items-center rounded-xl bg-muted/60 p-1 gap-0.5">
           {(["day", "week", "month"] as const).map((mode) => (
             <Button
               key={mode}

@@ -137,13 +137,16 @@ export function IconPickerPopover({
       >
         {children}
       </PopoverTrigger>
-      <PopoverContent className={cn("w-72 p-3", styles.menu)} align="start">
+      <PopoverContent
+        className={cn("w-72 rounded-3xl p-3", styles.menu)}
+        align="start"
+      >
         <div className="space-y-3">
           <Input
             placeholder={t("searchEmoji")}
             value={search}
             onChange={handleIconChange}
-            className="h-8 text-xs"
+            className="h-8 rounded-lg text-xs"
           />
 
           <div className="flex items-center justify-between gap-1">
@@ -151,7 +154,7 @@ export function IconPickerPopover({
               variant="outline"
               size="sm"
               onClick={handleRandomIcon}
-              className="flex h-7 flex-1 items-center gap-1.5 text-xs"
+              className="flex h-7 flex-1 items-center gap-1.5 rounded-lg text-xs"
             >
               <Sparkles className="size-3 text-amber-500" />
               <span>{t("random")}</span>
@@ -164,7 +167,7 @@ export function IconPickerPopover({
                   onRemoveIcon();
                   setOpen(false);
                 }}
-                className="h-7 text-xs text-red-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                className="h-7 rounded-lg text-xs text-red-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
               >
                 <Trash2 className="me-1 size-3" />
                 <span>{t("remove")}</span>

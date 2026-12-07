@@ -34,7 +34,7 @@ export function CoverPickerModal({
         }
       }}
     >
-      <DialogContent className="p-5 sm:max-w-2xl max-h-[88vh] flex flex-col gap-3 overflow-hidden">
+      <DialogContent className="rounded-4xl p-4 sm:max-w-2xl max-h-[88vh] flex flex-col gap-3 overflow-hidden">
         <DialogHeader className="pb-1">
           <DialogTitle className="text-base font-semibold">
             {t("changeCover")}
@@ -46,24 +46,27 @@ export function CoverPickerModal({
           onValueChange={setActiveTab}
           className="w-full flex flex-col flex-1 overflow-hidden"
         >
-          <TabsList variant="segmented" className="w-full grid grid-cols-3">
+          <TabsList
+            variant="segmented"
+            className="w-full grid grid-cols-3 rounded-lg"
+          >
             <TabsTrigger
               value="gallery"
-              className="flex items-center justify-center gap-1.5"
+              className="flex items-center justify-center gap-1.5 rounded-sm!"
             >
               <Palette className="size-3.5" />
               <span>{t("coverGallery")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="upload"
-              className="flex items-center justify-center gap-1.5"
+              className="flex items-center justify-center gap-1.5 rounded-sm!"
             >
               <UploadCloud className="size-3.5" />
               <span>{t("coverUpload")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="link"
-              className="flex items-center justify-center gap-1.5"
+              className="flex items-center justify-center gap-1.5 rounded-sm!"
             >
               <Link2 className="size-3.5" />
               <span>{t("coverLink")}</span>

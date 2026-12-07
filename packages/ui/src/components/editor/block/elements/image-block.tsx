@@ -128,7 +128,7 @@ export function ImageBlock({ block }: { block: DocumentBlock }) {
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
-          className="w-full max-w-[95vw] gap-2 border-border/50 bg-background p-2 shadow-2xl sm:max-w-5xl sm:p-4 lg:max-w-6xl"
+          className="w-full max-w-[95vw] gap-2 rounded-2xl border-border/50 bg-background p-2 shadow-2xl sm:max-w-5xl sm:rounded-4xl sm:p-4 lg:max-w-6xl"
           overlayClassName="bg-black/60 backdrop-blur-xs"
           showCloseButton
         >
@@ -138,7 +138,7 @@ export function ImageBlock({ block }: { block: DocumentBlock }) {
               <img
                 src={url}
                 alt={fileName}
-                className="h-auto max-h-[80vh] w-full rounded-md object-contain"
+                className="h-auto max-h-[80vh] w-full object-contain"
               />
             )}
           </div>

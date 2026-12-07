@@ -67,7 +67,7 @@ export function AppearanceSection() {
             <SelectTrigger
               size="sm"
               aria-label={t("pageTransitions")}
-              className="min-w-36 text-xs"
+              className="min-w-36 rounded-sm text-xs"
             >
               <SelectValue />
             </SelectTrigger>

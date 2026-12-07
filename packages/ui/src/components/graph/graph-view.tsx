@@ -237,7 +237,7 @@ function GraphCanvas({ nodes, edges, workspaceId }: GraphCanvasProps) {
         <button
           type="button"
           onClick={() => setShowLabels((prev) => !prev)}
-          className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs transition-colors hover:bg-muted hover:text-foreground"
+          className="flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs transition-colors hover:bg-muted hover:text-foreground"
           title={showLabels ? "Hide text labels" : "Show text labels"}
         >
           {showLabels ? (

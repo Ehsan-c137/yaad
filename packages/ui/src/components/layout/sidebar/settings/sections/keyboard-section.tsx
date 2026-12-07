@@ -24,11 +24,11 @@ export function KeyboardSection() {
         subtitle={t("quickOpenSubtitle")}
         control={
           <div className="flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
-            <kbd className="rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.5">
+            <kbd className="rounded-sm border border-border/60 bg-muted/60 px-1.5 py-0.5">
               âŒ˜K
             </kbd>
             <span className="opacity-60">/</span>
-            <kbd className="rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.5">
+            <kbd className="rounded-sm border border-border/60 bg-muted/60 px-1.5 py-0.5">
               Ctrl+K
             </kbd>
           </div>

@@ -51,7 +51,7 @@ export function InviteMemberForm({ onInvite }: InviteMemberFormProps) {
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("colleagueEmailPlaceholder")}
             disabled={isSubmitting}
-            className="ps-8 text-xs"
+            className="rounded-lg ps-8 text-xs"
             required
           />
         </div>
@@ -61,7 +61,7 @@ export function InviteMemberForm({ onInvite }: InviteMemberFormProps) {
           onChange={(e) => setRole(e.target.value as WorkspaceRole)}
           disabled={isSubmitting}
           aria-label={t("collaboratorRole")}
-          className="h-8 rounded-xl border border-border/40 bg-input/70 px-2.5 py-1 text-xs text-foreground outline-none transition-colors hover:border-border/60 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 dark:bg-input/30"
+          className="h-8 rounded-lg border border-border/40 bg-input/70 px-2.5 py-1 text-xs text-foreground outline-none transition-colors hover:border-border/60 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 dark:bg-input/30"
         >
           <option value="member">{t("canEdit")}</option>
           <option value="viewer">{t("canView")}</option>
@@ -71,7 +71,7 @@ export function InviteMemberForm({ onInvite }: InviteMemberFormProps) {
           type="submit"
           size="sm"
           disabled={isSubmitting || !email.trim()}
-          className="shrink-0 gap-1.5 rounded-xl text-xs font-semibold"
+          className="shrink-0 gap-1.5 rounded-lg text-xs font-semibold"
         >
           {isSubmitting ? (
             <Loader2 className="size-3 animate-spin" />

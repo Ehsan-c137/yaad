@@ -179,7 +179,7 @@ function LeadingIcon({
   }
 
   return (
-    <div className="flex size-8 shrink-0 items-center justify-center rounded-full p-1 bg-muted/50">
+    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg p-1 bg-muted/50">
       {isTag ? (
         <TagIcon className="size-3.5 text-muted-foreground" />
       ) : (
@@ -239,11 +239,9 @@ export function SearchItemRow({ item, onSelect }: SearchItemRowProps) {
     <CommandItem
       value={`${item.title} ${item.subtitle ?? ""} ${item.pageId || item.id}`}
       onSelect={() => onSelect(item)}
-      className="group flex justify-between  cursor-pointer items-center gap-3 px-2 py-1.5 transition-colors duration-75 hover:bg-accent/60 data-[selected=true]:bg-accent select-none"
+      className="group flex justify-between  cursor-pointer items-center gap-3 p-2 transition-colors duration-75 hover:bg-accent/60 data-[selected=true]:bg-accent select-none"
     >
-      <div className="px-3">
-        <LeadingIcon item={item} blockMeta={blockMeta} />
-      </div>
+      <LeadingIcon item={item} blockMeta={blockMeta} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-[13px] font-medium leading-snug text-foreground/85 group-hover:text-foreground group-data-[selected=true]:text-foreground transition-colors">
           {item.title}
@@ -259,7 +257,7 @@ export function SearchItemRow({ item, onSelect }: SearchItemRowProps) {
       <div className="flex shrink-0 items-center gap-2">
         <RightLabel item={item} blockMeta={blockMeta} />
 
-        <span className="hidden group-data-[selected=true]:flex items-center rounded border border-border/50 bg-muted/60 px-1 py-0.5 text-[10px] font-mono text-muted-foreground/60">
+        <span className="hidden group-data-[selected=true]:flex items-center rounded-sm border border-border/50 bg-muted/60 px-1 py-0.5 text-[10px] font-mono text-muted-foreground/60">
           <CornerDownLeft className="size-2.5" />
         </span>
       </div>

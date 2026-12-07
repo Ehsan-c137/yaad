@@ -65,7 +65,7 @@ export function MemberRow({
       : t("canView");
 
   return (
-    <div className="flex items-center justify-between p-2.5 transition-colors hover:bg-muted/30">
+    <div className="flex items-center justify-between p-2 transition-colors hover:bg-muted/30">
       <div className="flex items-center gap-2.5 min-w-0">
         <Avatar className="size-7 bg-primary/10 text-primary">
           <AvatarFallback className="text-[11px] font-semibold">
@@ -98,7 +98,7 @@ export function MemberRow({
             }}
             disabled={isUpdatingRole || isRemoving}
             aria-label={t("collaboratorRole")}
-            className="h-6 rounded-md border border-border/40 bg-input/70 px-1.5 py-0.5 text-[10px] text-foreground outline-none transition-colors hover:border-border/60 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/20 dark:bg-input/30"
+            className="h-6 rounded-xs border border-border/40 bg-input/70 px-1.5 py-0.5 text-[10px] text-foreground outline-none transition-colors hover:border-border/60 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/20 dark:bg-input/30"
           >
             <option value="member">{t("canEdit")}</option>
             <option value="viewer">{t("canView")}</option>
@@ -129,7 +129,7 @@ export function MemberRow({
             disabled={isRemoving}
             title={t("removeMember", { email: member.email })}
             aria-label={t("removeMember", { email: member.email })}
-            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
+            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xs transition-colors"
           >
             {isRemoving ? (
               <Loader2 className="size-3 animate-spin" />

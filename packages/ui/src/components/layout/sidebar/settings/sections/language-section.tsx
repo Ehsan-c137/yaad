@@ -48,7 +48,7 @@ export function LanguageSection() {
             <SelectTrigger
               size="sm"
               aria-label={t("languageLabel")}
-              className="min-w-28 text-xs"
+              className="min-w-28 rounded-sm text-xs"
             >
               <SelectValue />
             </SelectTrigger>

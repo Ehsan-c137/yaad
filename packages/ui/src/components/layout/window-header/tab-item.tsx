@@ -127,7 +127,7 @@ export function TabItem({ tab, isActive }: TabItemProps) {
             aria-label={t("sidebar:closeTab")}
             title={t("sidebar:closeTabHint")}
             className={cn(
-              "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border-none bg-transparent p-0 text-muted-foreground/60 outline-none transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100",
+              "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent p-0 text-muted-foreground/60 outline-none transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100",
               isActive
                 ? "opacity-80 group-hover:opacity-100"
                 : "opacity-0 group-hover:opacity-80 focus:opacity-100",

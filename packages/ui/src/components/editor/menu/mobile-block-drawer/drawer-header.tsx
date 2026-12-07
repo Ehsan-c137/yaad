@@ -18,10 +18,10 @@ export function MobileBlockDrawerHeader({
   const { t } = useTranslation("editor");
 
   return (
-    <DrawerHeader>
+    <DrawerHeader className="p-0 pt-2">
       <div className="flex items-center justify-between border-b border-border/40 pb-3 pt-1">
         <div className="flex items-center gap-2">
-          <div className="flex size-7 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+          <div className="flex size-7 items-center justify-center rounded-xl bg-accent text-accent-foreground">
             <Icon className="size-4" />
           </div>
           <div>

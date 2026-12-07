@@ -25,7 +25,7 @@ export const CoverGalleryForm = ({
           onSearch(v.target.value);
         }}
         placeholder={t("searchPictures")}
-        className="ps-9 pe-8 h-8 text-xs bg-muted/40"
+        className="ps-9 pe-8 h-8 rounded-lg text-xs bg-muted/40"
       />
       {searchQuery && (
         <Button
@@ -33,7 +33,7 @@ export const CoverGalleryForm = ({
           variant="ghost"
           size="icon-xs"
           onClick={onClearForm}
-          className="absolute end-1 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          className="absolute end-1 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground"
         >
           <X className="size-3.5" />
         </Button>

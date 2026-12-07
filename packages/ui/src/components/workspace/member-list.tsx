@@ -27,7 +27,7 @@ export function MemberList({
         )}
       </div>
 
-      <div className="max-h-52 overflow-y-auto rounded-xl border border-border/40 bg-background/50 divide-y divide-border/30">
+      <div className="max-h-52 overflow-y-auto rounded-lg border border-border/40 bg-background/50 divide-y divide-border/30">
         {members.length === 0 && !isLoading ? (
           <div className="p-4 text-center text-xs text-muted-foreground">
             {t("noCollaboratorsYet")}

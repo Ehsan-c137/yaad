@@ -310,7 +310,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
               setAuthMode("secret");
               setStatusMsg(null);
             }}
-            className={`flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-all ${
+            className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-all ${
               authMode === "secret"
                 ? "border-primary bg-primary/10 text-foreground font-semibold shadow-2xs dark:bg-primary/15"
                 : "border-border bg-card text-muted-foreground hover:bg-muted/50"
@@ -332,7 +332,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
               setAuthMode("oauth");
               setStatusMsg(null);
             }}
-            className={`flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-all ${
+            className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-all ${
               authMode === "oauth"
                 ? "border-primary bg-primary/10 text-foreground font-semibold shadow-2xs dark:bg-primary/15"
                 : "border-border bg-card text-muted-foreground hover:bg-muted/50"
@@ -389,13 +389,13 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
               placeholder="https://calendar.google.com/calendar/ical/.../private-.../basic.ics"
               value={feedUrl}
               onChange={(e) => handleFeedUrlChange(e.target.value)}
-              className="font-mono text-xs"
+              className="rounded-xl font-mono text-xs"
             />
           </label>
 
           {/* Expandable Step-by-Step Guide */}
           {showInstructions && (
-            <div className="flex flex-col gap-2 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-3.5 text-xs text-muted-foreground animate-in fade-in duration-200">
+            <div className="flex flex-col gap-2 rounded-xl border border-blue-500/20 bg-blue-500/5 p-3.5 text-xs text-muted-foreground animate-in fade-in duration-200">
               <div className="flex items-center justify-between font-semibold text-foreground">
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="size-3.5 text-blue-500" />
@@ -460,6 +460,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
                 placeholder="Google Calendar"
                 value={calendarName}
                 onChange={(e) => setCalendarName(e.target.value)}
+                className="rounded-xl"
               />
             </label>
 
@@ -474,6 +475,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
                 placeholder="your.email@gmail.com"
                 value={googleEmail}
                 onChange={(e) => setGoogleEmail(e.target.value)}
+                className="rounded-xl"
               />
             </label>
           </div>
@@ -543,7 +545,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
       {/* Google OAuth Form */}
       {authMode === "oauth" && (
         <div className="flex flex-col gap-3.5">
-          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3.5">
+          <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-foreground">
                 Google Cloud OAuth Credentials
@@ -570,7 +572,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
                     placeholder="123456789-xxxxxxxx.apps.googleusercontent.com"
                     value={clientId}
                     onChange={(e) => setClientId(e.target.value)}
-                    className="font-mono text-xs"
+                    className="rounded-sm font-mono text-xs"
                   />
                 </label>
 
@@ -615,7 +617,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
             </button>
 
             {showManualToken && (
-              <div className="flex flex-col gap-2 rounded-xl border border-border/80 bg-muted/30 p-2.5 animate-in fade-in duration-150">
+              <div className="flex flex-col gap-2 rounded-xl border border-border/80 bg-muted/30 p-2 animate-in fade-in duration-150">
                 <label
                   htmlFor="manual-token"
                   className="flex flex-col gap-1 text-[11px] text-muted-foreground"
@@ -627,7 +629,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
                     placeholder="ya29.a0AfH6SM..."
                     value={manualToken}
                     onChange={(e) => setManualToken(e.target.value)}
-                    className="font-mono text-xs"
+                    className="rounded-sm font-mono text-xs"
                   />
                 </label>
               </div>

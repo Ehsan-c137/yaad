@@ -72,7 +72,7 @@ export function WorkspaceRow({
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--accent-blue-subtle) text-lg leading-none",
+            "flex size-8 shrink-0 items-center justify-center rounded-sm bg-(--accent-blue-subtle) text-lg leading-none",
             "transition-transform duration-(--press-duration) ease-(--spring)",
             "group-hover:scale-110",
           )}
@@ -99,7 +99,7 @@ export function WorkspaceRow({
               }
             }}
             aria-label={t("workspaceName")}
-            className="h-7 rounded-lg text-sm"
+            className="h-7 rounded-sm text-sm"
           />
         ) : (
           <button
@@ -128,6 +128,7 @@ export function WorkspaceRow({
           size="icon-xs"
           aria-label={`Rename ${workspace.name}`}
           onClick={() => setIsEditing(true)}
+          className="rounded-sm"
         >
           <Pencil className="size-3" />
         </Button>
@@ -137,7 +138,7 @@ export function WorkspaceRow({
           aria-label={`Delete ${workspace.name}`}
           disabled={!canDelete}
           onClick={onRequestDelete}
-          className="text-destructive hover:text-destructive"
+          className="rounded-sm text-destructive hover:text-destructive"
         >
           <Trash2 className="size-3" />
         </Button>

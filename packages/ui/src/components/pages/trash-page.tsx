@@ -198,11 +198,11 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
           </p>
         </div>
       ) : filteredPages.length === 0 ? (
-        <div className="rounded-xl border border-border/50 bg-card/40 py-12 text-center text-xs text-muted-foreground">
+        <div className="rounded-3xl border border-border/50 bg-card/40 py-12 text-center text-xs text-muted-foreground">
           {t("search:noTrashedMatch", { query: searchQuery })}
         </div>
       ) : (
-        <div className="divide-y divide-border/40 overflow-hidden rounded-xl border border-border/60 bg-card/50 backdrop-blur-sm">
+        <div className="divide-y divide-border/40 overflow-hidden rounded-3xl border border-border/60 bg-card/50 backdrop-blur-sm">
           {filteredPages.map((page) => {
             const hasSubpages = page.childrenIds && page.childrenIds.length > 0;
 
@@ -219,7 +219,7 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
                   href={`/${ROUTES.workspace}/${workspaceId}/${page.id}`}
                   className="flex min-w-0 flex-1 items-center gap-2.5 transition-opacity hover:opacity-80"
                 >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/50 text-base select-none">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted/50 text-base select-none">
                     {page.icon ?? "📄"}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -254,7 +254,7 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
                     onClick={() => handleRestore(page)}
                     title={t("search:restorePage")}
                     aria-label={`${t("search:restorePage")} ${page.title || t("common:untitled")}`}
-                    className="h-8 gap-1.5 text-xs text-foreground hover:bg-foreground/8 hover:text-foreground"
+                    className="h-8 gap-1.5 rounded-lg text-xs text-foreground hover:bg-foreground/8 hover:text-foreground"
                   >
                     <RotateCcw className="size-3.5 text-(--accent-blue)" />
                     <span className="hidden sm:inline">
@@ -269,7 +269,7 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
                     onClick={() => setPageToDeletePermanently(page)}
                     title={t("editor:deletePermanently")}
                     aria-label={`${t("editor:deletePermanently")} ${page.title || t("common:untitled")}`}
-                    className="h-8 gap-1.5 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="h-8 gap-1.5 rounded-lg text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 className="size-3.5" />
                     <span className="hidden sm:inline">

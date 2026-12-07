@@ -76,7 +76,7 @@ export function BlockRow({ blockId }: BlockRowProps) {
         borderLeftWidth: activePeersOnBlock.length > 0 ? "2.5px" : undefined,
       }}
       className={cn(
-        "group relative flex min-h-8 w-full items-start rounded-lg px-2 transition-all md:px-1 mx-auto max-w-3xl",
+        "group relative flex min-h-8 w-full items-start rounded-xl px-2 transition-all md:px-1 mx-auto max-w-3xl",
         backgroundStyle?.bgClass,
         backgroundStyle?.bgClass ? "hover:saturate-200" : "hover:bg-accent/40",
         activePeersOnBlock.length > 0 &&

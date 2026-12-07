@@ -50,7 +50,7 @@ export function AddCardForm({ columnId, colStyles }: AddCardFormProps) {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-xs px-2"
+            className="h-7 rounded-lg text-xs px-2"
             onClick={handleCancel}
           >
             {t("common:cancel")}
@@ -66,7 +66,7 @@ export function AddCardForm({ columnId, colStyles }: AddCardFormProps) {
       size="sm"
       onClick={() => setIsOpen(true)}
       className={cn(
-        "mt-3 h-8 w-full justify-start gap-1.5 text-xs transition-colors",
+        "mt-3 h-8 w-full justify-start gap-1.5 rounded-lg text-xs transition-colors",
         colStyles.addCardBtn,
       )}
     >

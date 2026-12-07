@@ -62,7 +62,7 @@ export function LandingWorkflow() {
                 type="button"
                 key={step.title}
                 onClick={() => setActiveStep(idx)}
-                className={`relative flex flex-col justify-between rounded-2xl border p-5 text-left rtl:text-right transition-all duration-200 cursor-pointer ${
+                className={`relative flex flex-col justify-between rounded-4xl border p-4 text-left rtl:text-right transition-all duration-200 cursor-pointer ${
                   isSelected
                     ? "border-foreground/15 dark:border-foreground/30 bg-white dark:bg-zinc-900 shadow-md"
                     : "border-neutral-100 dark:border-neutral-800 bg-white/60 dark:bg-zinc-950/60 hover:bg-white dark:hover:bg-zinc-950 hover:border-neutral-200 dark:hover:border-neutral-700 hover:shadow-sm"
@@ -70,7 +70,7 @@ export function LandingWorkflow() {
               >
                 <div>
                   <div
-                    className={`flex size-9 items-center justify-center rounded-xl transition-colors ${
+                    className={`flex size-9 items-center justify-center rounded-lg transition-colors ${
                       isSelected
                         ? "bg-foreground dark:bg-white text-background dark:text-black"
                         : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400"

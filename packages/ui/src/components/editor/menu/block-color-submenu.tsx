@@ -41,7 +41,7 @@ export function BlockColorSubmenu({ onApplyColor }: BlockColorSubmenuProps) {
               >
                 <span
                   className={cn(
-                    "size-3.5 shrink-0 rounded-sm border border-border",
+                    "size-3.5 shrink-0 rounded-md border border-border",
                     color.bgClass,
                   )}
                 />
@@ -57,7 +57,7 @@ export function BlockColorSubmenu({ onApplyColor }: BlockColorSubmenuProps) {
                 onApplyColor({ textColor: color.name.toLowerCase() })
               }
             >
-              <span className="size-3.5 shrink-0 rounded-sm border border-border" />
+              <span className="size-3.5 shrink-0 rounded-md border border-border" />
               <span className={color.textClass}>{color.name}</span>
             </DropdownMenuItem>
           ))}

@@ -88,7 +88,7 @@ export const CalendarMobileStrip: React.FC<CalendarMobileStripProps> = ({
               onClick={onPrevWeek}
               aria-label="Previous week"
               title="Previous week"
-              className="text-muted-foreground hover:text-foreground"
+              className="rounded-md text-muted-foreground hover:text-foreground"
             >
               <ChevronLeft className="size-3.5" strokeWidth={1.5} />
             </Button>
@@ -99,7 +99,7 @@ export const CalendarMobileStrip: React.FC<CalendarMobileStripProps> = ({
               onClick={onNextWeek}
               aria-label="Next week"
               title="Next week"
-              className="text-muted-foreground hover:text-foreground"
+              className="rounded-md text-muted-foreground hover:text-foreground"
             >
               <ChevronRight className="size-3.5" strokeWidth={1.5} />
             </Button>

@@ -108,7 +108,7 @@ export function CoverGalleryTab({
           type="button"
           variant="outline"
           onClick={handleSurprisePreset}
-          className="flex items-center justify-center gap-1.5 text-xs h-8"
+          className="flex items-center justify-center gap-1.5 rounded-lg text-xs h-8"
         >
           <Dices className="size-3.5 text-indigo-500" />
           <span>{t("surpriseMe")}</span>
@@ -117,7 +117,7 @@ export function CoverGalleryTab({
           type="button"
           variant="outline"
           onClick={handleRandomUnsplash}
-          className="flex items-center justify-center gap-1.5 text-xs h-8"
+          className="flex items-center justify-center gap-1.5 rounded-lg text-xs h-8"
         >
           <Sparkles className="size-3.5 text-amber-500" />
           <span>{t("randomUnsplash")}</span>

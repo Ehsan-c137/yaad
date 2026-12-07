@@ -45,6 +45,7 @@ export function DataBackupSection({
           <Button
             variant="outline"
             size="xs"
+            className="rounded-sm"
             onClick={onExport}
             disabled={isExporting}
           >
@@ -69,6 +70,7 @@ export function DataBackupSection({
             <Button
               variant="outline"
               size="xs"
+              className="rounded-sm"
               onClick={onTriggerFileSelect}
               disabled={isImporting}
             >

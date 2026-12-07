@@ -44,7 +44,7 @@ export function SidebarBookmarkItem({ pageId }: SidebarBookmarkItemProps) {
           variant="ghost"
           onClick={handleNavigate}
           className={cn(
-            "h-auto flex-1 justify-start truncate rounded-sm py-1.5 text-start text-sm font-normal",
+            "h-auto flex-1 justify-start truncate rounded-full py-1.5 text-start text-sm font-normal",
             isMobile ? "flex min-h-11 items-center" : "min-h-7",
             isActive
               ? "font-medium text-(--accent-blue)"
@@ -57,7 +57,10 @@ export function SidebarBookmarkItem({ pageId }: SidebarBookmarkItemProps) {
 
         {isMobile ? (
           <div className="shrink-0 pe-0.5">
-            <SidebarItemOptions pageId={pageId} />
+            <SidebarItemOptions
+              pageId={pageId}
+              triggerClassName="rounded-full"
+            />
           </div>
         ) : (
           <div
@@ -77,11 +80,14 @@ export function SidebarBookmarkItem({ pageId }: SidebarBookmarkItemProps) {
                 e.stopPropagation();
                 toggleBookmarked(pageId);
               }}
-              className="size-5 rounded-sm p-0 text-muted-foreground hover:bg-foreground/8 hover:text-foreground"
+              className="size-5 rounded-full p-0 text-muted-foreground hover:bg-foreground/8 hover:text-foreground"
             >
               <BookmarkCheck className="size-3.5 text-(--accent-blue)" />
             </Button>
-            <SidebarItemOptions pageId={pageId} />
+            <SidebarItemOptions
+              pageId={pageId}
+              triggerClassName="rounded-full"
+            />
           </div>
         )}
       </div>

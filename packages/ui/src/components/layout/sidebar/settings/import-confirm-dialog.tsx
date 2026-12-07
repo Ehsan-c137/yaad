@@ -33,7 +33,7 @@ export function ImportConfirmDialog({
 
   return (
     <Dialog open={!!pendingImport} onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="max-w-md gap-4 p-6">
+      <DialogContent className="max-w-md gap-4 rounded-4xl p-5">
         <DialogHeader className="gap-1.5 text-start">
           <div className="flex items-center gap-2 text-base font-semibold text-foreground">
             <ShieldCheck className="size-5 text-emerald-500" />
@@ -44,7 +44,7 @@ export function ImportConfirmDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-2 rounded-xl border border-border/60 bg-muted/30 p-3.5 text-xs">
+        <div className="space-y-2 rounded-sm border border-border/60 bg-muted/30 p-3.5 text-xs">
           <div className="flex items-center justify-between text-foreground">
             <span className="text-muted-foreground">
               {t("settings:workspacesLabel")}
@@ -81,6 +81,7 @@ export function ImportConfirmDialog({
           <Button
             variant="outline"
             size="sm"
+            className="rounded-sm"
             onClick={onCancel}
             disabled={isImporting}
           >

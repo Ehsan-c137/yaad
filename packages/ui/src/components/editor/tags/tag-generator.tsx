@@ -69,7 +69,7 @@ export function TagGenerator({
         onKeyDown={handleKeyDown}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
-        className="h-8 text-xs"
+        className="h-8 rounded-lg text-xs"
         autoFocus
       />
 
@@ -87,7 +87,7 @@ export function TagGenerator({
               handleCreateTag();
             }}
             onKeyDown={(e) => e.stopPropagation()}
-            className="mt-1 w-full gap-1 text-xs"
+            className="mt-1 w-full gap-1 rounded-lg text-xs"
           >
             <Plus className="size-3.5" />
             <span>{t("createTag", { name: search.trim() })}</span>

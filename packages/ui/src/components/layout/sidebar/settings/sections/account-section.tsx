@@ -36,6 +36,7 @@ export function AccountSection() {
           <Button
             variant="outline"
             size="xs"
+            className="rounded-sm"
             onClick={() => setIsEditOpen(true)}
             aria-label={
               userName ? t("settings:editYourName") : t("settings:addYourName")

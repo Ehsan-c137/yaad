@@ -78,7 +78,7 @@ export function WelcomeModal({ open, onOpenChange }: WelcomeModalProps) {
     <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
       <DialogContent
         aria-labelledby="welcome-modal-title"
-        className="max-w-sm gap-4 text-center"
+        className="max-w-sm gap-4 rounded-4xl p-5 text-center"
         showCloseButton={isControlled}
       >
         <DialogHeader className="items-center gap-3">
@@ -111,7 +111,7 @@ export function WelcomeModal({ open, onOpenChange }: WelcomeModalProps) {
             placeholder={t("settings:yourName")}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="h-9 text-center"
+            className="h-9 rounded-sm text-center"
           />
 
           <Button type="submit" size="lg" className="mt-1 w-full">
@@ -123,7 +123,7 @@ export function WelcomeModal({ open, onOpenChange }: WelcomeModalProps) {
               type="button"
               variant="ghost"
               size="sm"
-              className="w-full text-muted-foreground"
+              className="w-full rounded-sm text-muted-foreground"
               onClick={() => handleOpenChange(false)}
             >
               {t("common:skipForNow")}

@@ -127,7 +127,7 @@ export function PageHeaderCover() {
           <div
             className={cn(
               "material",
-              "absolute end-4 bottom-4 flex items-center gap-1 rounded-lg px-2 py-1",
+              "absolute end-4 bottom-4 flex items-center gap-1 rounded-xl p-1",
               "opacity-0 transition-opacity duration-200 group-hover/cover:opacity-100 focus-within:opacity-100",
               hasError && "opacity-100",
               "animate-page-cover-actions",
@@ -137,7 +137,7 @@ export function PageHeaderCover() {
               variant="ghost"
               size="sm"
               onClick={() => setIsCoverModalOpen(true)}
-              className="text-xs"
+              className="rounded-lg text-xs"
             >
               {t("changeCover")}
             </Button>
@@ -148,7 +148,7 @@ export function PageHeaderCover() {
               variant="ghost"
               size="sm"
               onClick={() => void handleRemoveCover()}
-              className="text-xs"
+              className="rounded-lg text-xs"
             >
               {t("removeCover")}
             </Button>

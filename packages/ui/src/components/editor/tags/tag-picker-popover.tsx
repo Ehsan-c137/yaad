@@ -56,7 +56,7 @@ export function TagPickerPopover({
       <PopoverContent
         align={align}
         side="bottom"
-        className="z-40 w-72 p-3 text-xs shadow-md"
+        className="z-40 w-72 rounded-3xl p-3 text-xs shadow-md"
       >
         <TagForm
           selectedTags={selectedTags}

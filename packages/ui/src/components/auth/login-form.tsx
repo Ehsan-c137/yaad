@@ -51,7 +51,7 @@ export function LoginForm({
   return (
     <div className="space-y-4">
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs font-medium text-destructive animate-shake">
+        <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs font-medium text-destructive animate-shake">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -80,7 +80,7 @@ export function LoginForm({
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="ps-10 text-xs"
+              className="rounded-lg ps-10 text-xs"
             />
           </div>
         </div>
@@ -102,7 +102,7 @@ export function LoginForm({
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="ps-10 pe-10 text-xs"
+              className="rounded-lg ps-10 pe-10 text-xs"
             />
             <button
               type="button"
@@ -122,7 +122,7 @@ export function LoginForm({
         <Button
           type="submit"
           disabled={isLoading}
-          className="mt-2 w-full rounded-xl py-2 text-xs font-semibold shadow-sm transition-all active:scale-[0.99]"
+          className="mt-2 w-full rounded-lg py-2 text-xs font-semibold shadow-sm transition-all active:scale-[0.99]"
         >
           {isLoading ? (
             <>

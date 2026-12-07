@@ -90,7 +90,7 @@ export function Profile({ compact = false }: { compact?: boolean }) {
         <PopoverContent
           align="start"
           side="top"
-          className="flex min-w-[200px] flex-col gap-1 p-1"
+          className="flex min-w-[200px] flex-col gap-1 rounded-2xl p-1"
         >
           {isLoggedIn ? (
             <>

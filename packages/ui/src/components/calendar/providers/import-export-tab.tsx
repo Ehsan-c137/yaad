@@ -91,7 +91,7 @@ export const ImportExportTab: React.FC<ImportExportTabProps> = ({
           <select
             value={importTargetCat}
             onChange={(e) => setImportTargetCat(e.target.value)}
-            className="h-8 rounded-2xl border border-border/40 bg-input/70 px-3 py-1 text-xs text-foreground outline-none transition-[color,box-shadow,background-color,border-color] duration-(--press-duration) ease-(--spring) hover:border-border/60 hover:bg-input/80 focus-visible:border-ring/60 focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/20 dark:bg-input/30"
+            className="h-8 rounded-xl border border-border/40 bg-input/70 px-3 py-1 text-xs text-foreground outline-none transition-[color,box-shadow,background-color,border-color] duration-(--press-duration) ease-(--spring) hover:border-border/60 hover:bg-input/80 focus-visible:border-ring/60 focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/20 dark:bg-input/30"
           >
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -113,7 +113,7 @@ export const ImportExportTab: React.FC<ImportExportTabProps> = ({
           onClick={() => {
             fileInputRef.current?.click();
           }}
-          className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border/80 bg-muted/20 p-6 text-center cursor-pointer hover:border-primary hover:bg-primary/5 transition-all"
+          className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border/80 bg-muted/20 p-6 text-center cursor-pointer hover:border-primary hover:bg-primary/5 transition-all"
         >
           <div className="flex size-10 items-center justify-center rounded-xl bg-muted text-foreground">
             <Upload className="size-5" />

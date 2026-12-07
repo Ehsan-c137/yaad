@@ -93,7 +93,7 @@ export const ConnectedProvidersTab: React.FC<ConnectedProvidersTabProps> = ({
             void handleSyncAll();
           }}
           disabled={isSyncingAll}
-          className="gap-1.5 text-xs font-medium"
+          className="gap-1.5 rounded-xl text-xs font-medium"
         >
           <RefreshCw
             className={`size-3 text-muted-foreground ${isSyncingAll ? "animate-spin" : ""}`}
@@ -110,11 +110,11 @@ export const ConnectedProvidersTab: React.FC<ConnectedProvidersTabProps> = ({
           return (
             <div
               key={p.id}
-              className="flex items-center justify-between rounded-2xl border border-border bg-card p-3.5 shadow-2xs transition-colors hover:border-border/80"
+              className="flex items-center justify-between rounded-xl border border-border bg-card p-2 shadow-2xs transition-colors hover:border-border/80"
             >
               <div className="flex items-center gap-3">
                 <div
-                  className="flex size-9 items-center justify-center rounded-xl"
+                  className="flex size-9 items-center justify-center rounded-sm"
                   style={{ backgroundColor: `${p.color}15` }}
                 >
                   {p.provider === "google" ? (
@@ -175,7 +175,7 @@ export const ConnectedProvidersTab: React.FC<ConnectedProvidersTabProps> = ({
                   size="icon-xs"
                   onClick={() => void handleSyncOne(p.id)}
                   disabled={isThisSyncing}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="rounded-sm text-muted-foreground hover:text-foreground"
                   title="Sync now"
                 >
                   <RefreshCw
@@ -188,7 +188,7 @@ export const ConnectedProvidersTab: React.FC<ConnectedProvidersTabProps> = ({
                   variant="ghost"
                   size="icon-xs"
                   onClick={() => removeProvider(p.id)}
-                  className="text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                  className="rounded-sm text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
                   title="Remove provider"
                 >
                   <Trash2 className="size-3.5" />
