@@ -12,18 +12,15 @@ import { styles } from "@/lib/design-token";
 import { Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { LanguageFlag } from "@/components/shared/language-flag";
+import { LANGUAGE_OPTIONS, resolveSupportedLanguage } from "@/i18n/languages";
 import { cn } from "@/lib/utils";
 
 import { SettingsRow } from "../settings-row";
 
-const LANGUAGE_OPTIONS = [
-  { value: "en", label: "English" },
-  { value: "fa", label: "فارسی" },
-] as const;
-
 export function LanguageSection() {
   const { t, i18n } = useTranslation("settings");
-  const currentLanguage = i18n.resolvedLanguage?.startsWith("fa") ? "fa" : "en";
+  const currentLanguage = resolveSupportedLanguage(i18n.resolvedLanguage);
 
   return (
     <>
@@ -59,7 +56,10 @@ export function LanguageSection() {
                   value={opt.value}
                   className="text-xs"
                 >
-                  {opt.label}
+                  <span className="flex items-center gap-2">
+                    <LanguageFlag language={opt.value} />
+                    <span>{opt.label}</span>
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>

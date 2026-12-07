@@ -148,9 +148,21 @@ describe("LandingPage", () => {
     expect(screen.getAllByText(/یادداشت\u200cها/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/قابلیت\u200cها/).length).toBeGreaterThan(0);
 
+    // Open select dropdown and switch to German
+    fireEvent.click(langSelect);
+    const deOption = screen.getByRole("option", { name: "Deutsch" });
+    expect(deOption.querySelector("svg")).not.toBeNull();
+    fireEvent.pointerDown(deOption);
+    fireEvent.click(deOption);
+
+    expect(document.documentElement.dir).toBe("ltr");
+    expect(document.documentElement.lang).toBe("de");
+    expect(screen.getAllByText(/Funktionen/).length).toBeGreaterThan(0);
+
     // Open select dropdown and switch back to English
     fireEvent.click(langSelect);
     const enOption = screen.getByRole("option", { name: "English" });
+    expect(enOption.querySelector("svg")).not.toBeNull();
     fireEvent.pointerDown(enOption);
     fireEvent.click(enOption);
 

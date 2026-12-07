@@ -11,18 +11,16 @@ import { ArrowRight, Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { LanguageFlag } from "@/components/shared/language-flag";
+import { LANGUAGE_OPTIONS, resolveSupportedLanguage } from "@/i18n/languages";
+
 interface LandingHeaderProps {
   onOpenApp?: () => void;
 }
 
-const LANGUAGE_OPTIONS = [
-  { value: "en", label: "English" },
-  { value: "fa", label: "فارسی" },
-] as const;
-
 export function LandingHeader({ onOpenApp }: LandingHeaderProps) {
   const { t, i18n } = useTranslation("landing");
-  const currentLanguage = i18n.resolvedLanguage?.startsWith("fa") ? "fa" : "en";
+  const currentLanguage = resolveSupportedLanguage(i18n.resolvedLanguage);
 
   const navLinks = [
     { href: "#features", label: t("header.features") },
@@ -142,7 +140,10 @@ export function LandingHeader({ onOpenApp }: LandingHeaderProps) {
                   value={opt.value}
                   className="text-xs cursor-pointer"
                 >
-                  {opt.label}
+                  <span className="flex items-center gap-2">
+                    <LanguageFlag language={opt.value} />
+                    <span>{opt.label}</span>
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>

@@ -2,6 +2,12 @@ import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
+import deCommon from "./locales/de/common.json";
+import deEditor from "./locales/de/editor.json";
+import deLanding from "./locales/de/landing.json";
+import deSearch from "./locales/de/search.json";
+import deSettings from "./locales/de/settings.json";
+import deSidebar from "./locales/de/sidebar.json";
 import enCommon from "./locales/en/common.json";
 import enEditor from "./locales/en/editor.json";
 import enLanding from "./locales/en/landing.json";
@@ -53,6 +59,14 @@ void i18n
         settings: faSettings,
         sidebar: faSidebar,
         search: faSearch,
+      },
+      de: {
+        common: deCommon,
+        editor: deEditor,
+        landing: deLanding,
+        settings: deSettings,
+        sidebar: deSidebar,
+        search: deSearch,
       },
     },
     fallbackLng: "en",

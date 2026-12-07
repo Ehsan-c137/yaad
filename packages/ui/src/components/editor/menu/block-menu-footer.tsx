@@ -4,6 +4,8 @@ import { formatDate } from "@yaad/core/lib/date-formatter";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { resolveDateLocale } from "@/i18n/languages";
+
 interface BlockMenuFooterProps {
   author: string;
   updatedAt: number;
@@ -14,7 +16,7 @@ export function BlockMenuFooter({ author, updatedAt }: BlockMenuFooterProps) {
   const formattedDate = useMemo(
     () =>
       formatDate(updatedAt || Date.now(), {
-        locale: i18n.language.startsWith("fa") ? "fa-IR" : "en-US",
+        locale: resolveDateLocale(i18n.language),
         month: "short",
         day: "numeric",
         year: "numeric",
