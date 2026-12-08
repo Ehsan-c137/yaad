@@ -7,7 +7,6 @@ import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router";
 
 import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
-import { useMediaQuery } from "@/hooks/use-media-query";
 
 export interface SidebarPageItemViewModel {
   page: SidebarPageItem | undefined;
@@ -22,7 +21,6 @@ export interface SidebarPageItemViewModel {
 export function useSidebarPageItem(pageId: string): SidebarPageItemViewModel {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const isMobile = useMediaQuery("(max-width: 640px)");
 
   const page = useSidebarStore((s) => s.pages[pageId]);
   const hasChildren = useSidebarStore((s) => {
@@ -43,9 +41,14 @@ export function useSidebarPageItem(pageId: string): SidebarPageItemViewModel {
   const isActive = pathname === href;
 
   const handleNavigate = useCallback(() => {
-    if (isMobile) toggleSidebar();
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 640px)").matches
+    ) {
+      toggleSidebar();
+    }
     void navigate(href);
-  }, [isMobile, toggleSidebar, navigate, href]);
+  }, [toggleSidebar, navigate, href]);
 
   const handleToggleExpand = useCallback(
     (e: React.MouseEvent) => {

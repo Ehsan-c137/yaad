@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 const breakpoints = {
   sm: "(min-width: 640px)",
@@ -10,26 +10,69 @@ const breakpoints = {
 
 type Breakpoint = keyof typeof breakpoints;
 
+interface MediaQuerySubscription {
+  mql: MediaQueryList;
+  matches: boolean;
+  listeners: Set<() => void>;
+  handleChange: (e: MediaQueryListEvent) => void;
+}
+
+const mediaQueryRegistry = new Map<string, MediaQuerySubscription>();
+
+function getOrCreateEntry(mediaQuery: string): MediaQuerySubscription {
+  let entry = mediaQueryRegistry.get(mediaQuery);
+
+  if (!entry) {
+    const mql = window.matchMedia(mediaQuery);
+    const listeners = new Set<() => void>();
+    const newEntry: MediaQuerySubscription = {
+      mql,
+      matches: mql.matches,
+      listeners,
+      handleChange: (e: MediaQueryListEvent) => {
+        newEntry.matches = e.matches;
+        listeners.forEach((listener) => listener());
+      },
+    };
+    mql.addEventListener("change", newEntry.handleChange);
+    mediaQueryRegistry.set(mediaQuery, newEntry);
+    entry = newEntry;
+  }
+
+  return entry;
+}
+
 export function useMediaQuery(query: (string & {}) | Breakpoint): boolean {
   const mediaQuery = (breakpoints as Record<string, string>)[query] ?? query;
 
-  const [matches, setMatches] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      return window.matchMedia(mediaQuery).matches;
-    }
+  const subscribe = useCallback(
+    (callback: () => void) => {
+      if (typeof window === "undefined") {
+        return () => undefined;
+      }
 
-    return false;
-  });
+      const entry = getOrCreateEntry(mediaQuery);
+      entry.listeners.add(callback);
 
-  useEffect(() => {
-    const matchMedia = window.matchMedia(mediaQuery);
-    const handleChange = (e: MediaQueryListEvent) => setMatches(e.matches);
+      return () => {
+        entry.listeners.delete(callback);
 
-    setMatches(matchMedia.matches);
+        if (entry.listeners.size === 0) {
+          entry.mql.removeEventListener("change", entry.handleChange);
+          mediaQueryRegistry.delete(mediaQuery);
+        }
+      };
+    },
+    [mediaQuery],
+  );
 
-    matchMedia.addEventListener("change", handleChange);
-    return () => matchMedia.removeEventListener("change", handleChange);
+  const getSnapshot = useCallback(() => {
+    if (typeof window === "undefined") return false;
+    const existing = mediaQueryRegistry.get(mediaQuery);
+    return existing ? existing.matches : window.matchMedia(mediaQuery).matches;
   }, [mediaQuery]);
 
-  return matches;
+  const getServerSnapshot = useCallback(() => false, []);
+
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

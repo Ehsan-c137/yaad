@@ -29,12 +29,16 @@ export function useRecentPages(limit = 5, workspaceId?: string): SearchItem[] {
           sidebarPages[t.pageId] != null &&
           !sidebarPages[t.pageId]?.isDeleted,
       )
-      .sort((a, b) => b.lastAccessedAt - a.lastAccessedAt);
+      .sort((a, b) => b.lastAccessedAt - a.lastAccessedAt)
+      .slice(0, limit);
 
-    const recentTabItems: SearchItem[] = workspaceTabs.map((tab) => {
+    const recentPageIds = new Set<string>();
+    const recentTabItems: SearchItem[] = [];
+
+    for (const tab of workspaceTabs) {
       const pageMeta = sidebarPages[tab.pageId];
-
-      return {
+      recentPageIds.add(tab.pageId);
+      recentTabItems.push({
         category: "recent",
         icon: pageMeta?.icon ?? tab.icon ?? "📄",
         id: `recent_${tab.pageId}`,
@@ -42,10 +46,8 @@ export function useRecentPages(limit = 5, workspaceId?: string): SearchItem[] {
         pageId: tab.pageId,
         title: pageMeta?.title ?? tab.title ?? "Untitled",
         workspaceId: targetWorkspaceId,
-      };
-    });
-
-    const recentPageIds = new Set(recentTabItems.map((item) => item.pageId));
+      });
+    }
 
     // If recent tabs are fewer than limit, supplement with pages from sidebar store.
     // Sidebar pages are only loaded for the active workspace, so only fall back
@@ -71,9 +73,9 @@ export function useRecentPages(limit = 5, workspaceId?: string): SearchItem[] {
           workspaceId: targetWorkspaceId,
         }));
 
-      return [...recentTabItems, ...additionalPages].slice(0, limit);
+      return [...recentTabItems, ...additionalPages];
     }
 
-    return recentTabItems.slice(0, limit);
+    return recentTabItems;
   }, [activeWorkspaceId, tabs, sidebarPages, limit, workspaceId]);
 }

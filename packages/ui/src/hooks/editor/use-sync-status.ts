@@ -18,7 +18,7 @@ export interface SyncStatusState {
 
 export function useSyncStatus(): SyncStatusState {
   const { status: collabStatus } = useCollabContext();
-  const [syncWorkerStatus, setSyncWorkerStatus] = useState<SyncStatus>(
+  const [syncWorkerStatus, setSyncWorkerStatus] = useState<SyncStatus>(() =>
     syncWorker.getStatus(),
   );
   const [pendingCount, setPendingCount] = useState<number>(0);

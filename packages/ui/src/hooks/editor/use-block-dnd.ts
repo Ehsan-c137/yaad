@@ -2,13 +2,14 @@ import type React from "react";
 
 import { documentService } from "@yaad/core/services/document-service";
 import { collectSubTreeForDeletion } from "@yaad/core/store/document/helpers";
+import { getDocumentStore } from "@yaad/core/store/document/use-document-store";
 import { collectPageSubtree } from "@yaad/core/store/sidebar/helpers";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useCallback, useSyncExternalStore } from "react";
 
 import {
+  getSidebarDndSnapshot,
   resetDndState as resetSidebarDndState,
-  useSidebarDndStore,
 } from "@/hooks/sidebar/use-sidebar-dnd";
 
 import { useDocumentStore } from "./use-document-store-ui";
@@ -68,16 +69,22 @@ export function useBlockDndStore(): BlockDndState {
 }
 
 export function useBlockDnd(blockId: string, isReadOnly: boolean) {
-  const { draggedBlockId, dropTargetId, dropPosition } = useBlockDndStore();
-  const { draggedPageId } = useSidebarDndStore();
+  const isDragging = useSyncExternalStore(
+    subscribe,
+    () => blockDndState.draggedBlockId === blockId,
+    () => false,
+  );
+  const activePosition = useSyncExternalStore(
+    subscribe,
+    () =>
+      blockDndState.dropTargetId === blockId
+        ? blockDndState.dropPosition
+        : null,
+    () => null,
+  );
+  const isDropTarget = activePosition !== null;
   const moveBlock = useDocumentStore((state) => state.moveBlock);
-  const currentDocument = useDocumentStore((state) => state.currentDocument);
-  const currentDocId = currentDocument?.id;
-  const pages = useSidebarStore((s) => s.pages);
-
-  const isDragging = draggedBlockId === blockId;
-  const isDropTarget = dropTargetId === blockId;
-  const activePosition = isDropTarget ? dropPosition : null;
+  const currentDocId = useDocumentStore((state) => state.currentDocument?.id);
 
   const handleDragStart = useCallback(
     (e: React.DragEvent<HTMLElement>) => {
@@ -139,10 +146,14 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
           return;
         }
 
-        if (currentDocument?.blocks) {
+        const currentBlocks = currentDocId
+          ? getDocumentStore(currentDocId).getState().currentDocument?.blocks
+          : undefined;
+
+        if (currentBlocks) {
           const { blocksToDelete: descendants } = collectSubTreeForDeletion(
             currentDragged,
-            currentDocument.blocks,
+            currentBlocks,
           );
 
           if (descendants.has(blockId)) {
@@ -181,6 +192,7 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
             e.dataTransfer.getData("text/plain") ||
             null
           : null;
+      const draggedPageId = getSidebarDndSnapshot().draggedPageId;
       const currentDragged = draggedPageId ?? transferData;
 
       if (!currentDragged) {
@@ -194,7 +206,8 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
           return;
         }
 
-        const descendants = collectPageSubtree(pages, currentDragged);
+        const sidebarPages = useSidebarStore.getState?.()?.pages ?? {};
+        const descendants = collectPageSubtree(sidebarPages, currentDragged);
 
         if (currentDocId && descendants.has(currentDocId)) {
           e.dataTransfer.dropEffect = "none";
@@ -222,7 +235,7 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
         setBlockDndState({ dropTargetId: blockId, dropPosition: pos });
       }
     },
-    [isReadOnly, blockId, currentDocument, draggedPageId, currentDocId, pages],
+    [isReadOnly, blockId, currentDocId],
   );
 
   const handleDragLeave = useCallback(
@@ -253,14 +266,18 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
 
       const pos = blockDndState.dropPosition ?? "after";
 
+      const currentBlocks = currentDocId
+        ? getDocumentStore(currentDocId).getState().currentDocument?.blocks
+        : undefined;
+
       if (blockDndState.draggedBlockId) {
         const currentDragged = blockDndState.draggedBlockId;
 
         if (currentDragged !== blockId) {
-          if (currentDocument?.blocks) {
+          if (currentBlocks) {
             const { blocksToDelete: descendants } = collectSubTreeForDeletion(
               currentDragged,
-              currentDocument.blocks,
+              currentBlocks,
             );
 
             if (!descendants.has(blockId)) {
@@ -279,10 +296,12 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
         typeof e.dataTransfer.getData === "function"
           ? e.dataTransfer.getData("application/x-yaad-page") || null
           : null;
-      const droppedPageId = draggedPageId ?? pageTransferData;
+      const droppedPageId =
+        getSidebarDndSnapshot().draggedPageId ?? pageTransferData;
 
       if (droppedPageId && currentDocId && droppedPageId !== currentDocId) {
-        const descendants = collectPageSubtree(pages, droppedPageId);
+        const sidebarPages = useSidebarStore.getState?.()?.pages ?? {};
+        const descendants = collectPageSubtree(sidebarPages, droppedPageId);
 
         if (!descendants.has(currentDocId)) {
           void documentService.attachSubPageBlock(currentDocId, droppedPageId, {
@@ -307,10 +326,10 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
           : null;
 
       if (transferData && transferData !== blockId) {
-        if (currentDocument?.blocks) {
+        if (currentBlocks) {
           const { blocksToDelete: descendants } = collectSubTreeForDeletion(
             transferData,
-            currentDocument.blocks,
+            currentBlocks,
           );
 
           if (!descendants.has(blockId)) {
@@ -323,15 +342,7 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
 
       resetBlockDndState();
     },
-    [
-      isReadOnly,
-      blockId,
-      currentDocument,
-      moveBlock,
-      draggedPageId,
-      currentDocId,
-      pages,
-    ],
+    [isReadOnly, blockId, moveBlock, currentDocId],
   );
 
   return {

@@ -14,6 +14,11 @@ export function useSlidingPill<
   const pillRef = useRef<TPill>(null);
   const itemRefs = useRef<(TItem | null)[]>([]);
   const isMountedRef = useRef(false);
+  const activeIndexRef = useRef(activeIndex);
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
 
   const moveTo = (idx: number, animate: boolean) => {
     const item = itemRefs.current[idx];
@@ -58,12 +63,14 @@ export function useSlidingPill<
 
   useEffect(() => {
     const onResize = () => {
-      moveTo(activeIndex, false);
+      if (activeIndexRef.current !== -1) {
+        moveTo(activeIndexRef.current, false);
+      }
     };
 
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [activeIndex]);
+  }, []);
 
   return { pillRef, itemRefs };
 }

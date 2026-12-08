@@ -91,9 +91,10 @@ export function useLocalStorage<T>(
             : value;
 
         if (typeof window !== "undefined") {
-          window.localStorage.setItem(key, JSON.stringify(nextValue));
+          const serialized = JSON.stringify(nextValue);
+          window.localStorage.setItem(key, serialized);
           snapshotCache.set(key, {
-            raw: JSON.stringify(nextValue),
+            raw: serialized,
             parsed: nextValue,
           });
           notifyListeners();

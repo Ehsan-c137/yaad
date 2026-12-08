@@ -9,6 +9,11 @@ import { workspaceMemberService } from "@yaad/core/services/workspace-member-ser
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { useEffect, useState } from "react";
 
+import {
+  fetchWorkspaceMembersDeduped,
+  invalidateWorkspaceMembersCache,
+} from "@/lib/workspace-members-cache";
+
 export interface UseWorkspacePermissionsOptions {
   memberService?: IWorkspaceMemberService;
 }
@@ -30,6 +35,7 @@ export function emitLiveWorkspaceRoleChange(
   workspaceId: string,
   role: WorkspaceRole,
 ): void {
+  invalidateWorkspaceMembersCache(workspaceId);
   liveRoleListeners.forEach((fn) => {
     try {
       fn(workspaceId, role);
@@ -74,8 +80,7 @@ export function useWorkspacePermissions(
     let isMounted = true;
     setPermissionsState((prev) => ({ ...prev, isLoading: true }));
 
-    memberService
-      .getMembers(workspaceId)
+    fetchWorkspaceMembersDeduped(workspaceId, memberService)
       .then((members) => {
         if (!isMounted) return;
 

@@ -44,25 +44,42 @@ function subscribe(listener: () => void) {
   };
 }
 
-function getSnapshot(): SidebarDndState {
+export function getSidebarDndSnapshot(): SidebarDndState {
   return dndState;
 }
 
 export function useSidebarDndStore(): SidebarDndState {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return useSyncExternalStore(
+    subscribe,
+    getSidebarDndSnapshot,
+    getSidebarDndSnapshot,
+  );
+}
+
+export function useSidebarDraggedPageId(): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => dndState.draggedPageId,
+    () => null,
+  );
 }
 
 export function useSidebarPageDnd(pageId: string, isReadOnly: boolean) {
-  const { draggedPageId, dropTargetId, dropPosition } = useSidebarDndStore();
-  const pages = useSidebarStore((s) => s.pages);
+  const isDragging = useSyncExternalStore(
+    subscribe,
+    () => dndState.draggedPageId === pageId,
+    () => false,
+  );
+  const activePosition = useSyncExternalStore(
+    subscribe,
+    () => (dndState.dropTargetId === pageId ? dndState.dropPosition : null),
+    () => null,
+  );
+  const isDropTarget = activePosition !== null;
   const movePageInTree = useSidebarStore((s) => s.movePageInTree);
   const toggleExpand = useSidebarStore((s) => s.toggleExpand);
 
   const autoExpandTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const isDragging = draggedPageId === pageId;
-  const isDropTarget = dropTargetId === pageId;
-  const activePosition = isDropTarget ? dropPosition : null;
 
   const clearAutoExpandTimer = useCallback(() => {
     if (autoExpandTimerRef.current) {
@@ -109,7 +126,8 @@ export function useSidebarPageDnd(pageId: string, isReadOnly: boolean) {
       }
 
       // Check circular dependency: target cannot be a descendant of dragged page
-      const descendants = collectPageSubtree(pages, currentDragged);
+      const currentPages = useSidebarStore.getState?.()?.pages ?? {};
+      const descendants = collectPageSubtree(currentPages, currentDragged);
 
       if (descendants.has(pageId)) {
         e.dataTransfer.dropEffect = "none";
@@ -143,7 +161,7 @@ export function useSidebarPageDnd(pageId: string, isReadOnly: boolean) {
 
       // Auto-expand folder when hovering inside for > 600ms
       if (pos === "inside") {
-        const targetPage = pages[pageId];
+        const targetPage = currentPages[pageId];
 
         if (
           targetPage &&
@@ -158,7 +176,7 @@ export function useSidebarPageDnd(pageId: string, isReadOnly: boolean) {
         clearAutoExpandTimer();
       }
     },
-    [isReadOnly, pageId, pages, toggleExpand, clearAutoExpandTimer],
+    [isReadOnly, pageId, toggleExpand, clearAutoExpandTimer],
   );
 
   const handleDragLeave = useCallback(
@@ -199,7 +217,8 @@ export function useSidebarPageDnd(pageId: string, isReadOnly: boolean) {
       const pos = dndState.dropPosition ?? "inside";
 
       if (currentDragged && currentDragged !== pageId) {
-        const descendants = collectPageSubtree(pages, currentDragged);
+        const currentPages = useSidebarStore.getState?.()?.pages ?? {};
+        const descendants = collectPageSubtree(currentPages, currentDragged);
 
         if (!descendants.has(pageId)) {
           void movePageInTree(currentDragged, pageId, pos);
@@ -208,7 +227,7 @@ export function useSidebarPageDnd(pageId: string, isReadOnly: boolean) {
 
       resetDndState();
     },
-    [clearAutoExpandTimer, isReadOnly, movePageInTree, pageId, pages],
+    [clearAutoExpandTimer, isReadOnly, movePageInTree, pageId],
   );
 
   return {

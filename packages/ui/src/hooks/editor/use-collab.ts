@@ -1,10 +1,7 @@
+import type { CollabClient } from "@yaad/core/lib/crdt/collab-client";
+import type { Y } from "@yaad/core/lib/crdt/yjs-converter";
+
 import { getDefaultWsUrl } from "@yaad/core/constants/endpoints";
-import { CollabClient } from "@yaad/core/lib/crdt/collab-client";
-import {
-  documentJsonToYDoc,
-  Y,
-  yDocToDocumentJson,
-} from "@yaad/core/lib/crdt/yjs-converter";
 import { workspaceService } from "@yaad/core/services/workspace-service";
 import { getDocumentStore } from "@yaad/core/store/document/use-document-store";
 import {
@@ -12,7 +9,7 @@ import {
   useSidebarStore,
 } from "@yaad/core/store/use-sidebar-store";
 import { useUserStore } from "@yaad/core/store/use-user-store";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -45,198 +42,228 @@ export function useCollab(
   const [peers, setPeers] = useState<Map<string, CollabPeer>>(() => new Map());
 
   const clientRef = useRef<CollabClient | null>(null);
-  const ydocRef = useRef<Y.Doc | null>(null);
+  const ydocRef = useRef<InstanceType<typeof Y.Doc> | null>(null);
 
   const token = useUserStore((s) => s.token);
   const userName = useUserStore((s) => s.userName) ?? "Anonymous";
   const userId = useUserStore((s) => s.userId) ?? "anon";
   const userColor = useUserStore((s) => s.userColor) || "#3B82F6";
 
+  const userInfoRef = useRef({ id: userId, name: userName, color: userColor });
+
+  useEffect(() => {
+    userInfoRef.current = { id: userId, name: userName, color: userColor };
+  }, [userId, userName, userColor]);
+
   useEffect(() => {
     if (!workspaceId || !pageId) return;
 
-    // 1. Initialize Y.Doc from local store state
-    const store = getDocumentStore(pageId);
-    const initialDoc = store.getState().currentDocument;
-    const ydoc = new Y.Doc();
-    ydocRef.current = ydoc;
+    let isCancelled = false;
+    let cleanup: (() => void) | undefined;
 
-    let isApplyingRemote = false;
+    void (async () => {
+      const [{ CollabClient }, { documentJsonToYDoc, Y, yDocToDocumentJson }] =
+        await Promise.all([
+          import("@yaad/core/lib/crdt/collab-client"),
+          import("@yaad/core/lib/crdt/yjs-converter"),
+        ]);
 
-    if (initialDoc) {
-      documentJsonToYDoc(initialDoc, ydoc);
-    }
+      if (isCancelled) return;
 
-    let lastDocJson = store.getState().currentDocument;
+      // 1. Initialize Y.Doc from local store state
+      const store = getDocumentStore(pageId);
+      const initialDoc = store.getState().currentDocument;
+      const ydoc = new Y.Doc();
+      ydocRef.current = ydoc;
 
-    // 2. Listen to remote Y.Doc updates and update local Zustand store
-    const handleYDocUpdate = (_update: Uint8Array, origin: any) => {
-      if (origin === "server") {
-        const updatedJson = yDocToDocumentJson(ydoc);
+      let isApplyingRemote = false;
 
-        if (Object.keys(updatedJson.blocks).length > 0) {
-          isApplyingRemote = true;
+      if (initialDoc) {
+        documentJsonToYDoc(initialDoc, ydoc);
+      }
 
-          try {
-            const finalDoc = {
-              ...updatedJson,
-              id: pageId,
-              rootBlockId: updatedJson.rootBlockId || "root",
-            };
-            lastDocJson = finalDoc;
-            store.setState({
-              currentDocument: finalDoc,
-              _hasHydrated: true,
-            });
-          } finally {
-            isApplyingRemote = false;
+      let lastDocJson = store.getState().currentDocument;
+
+      // 2. Listen to remote Y.Doc updates and update local Zustand store
+      const handleYDocUpdate = (_update: Uint8Array, origin: any) => {
+        if (origin === "server") {
+          const updatedJson = yDocToDocumentJson(ydoc);
+
+          if (Object.keys(updatedJson.blocks).length > 0) {
+            isApplyingRemote = true;
+
+            try {
+              const finalDoc = {
+                ...updatedJson,
+                id: pageId,
+                rootBlockId: updatedJson.rootBlockId || "root",
+              };
+              lastDocJson = finalDoc;
+              store.setState({
+                currentDocument: finalDoc,
+                _hasHydrated: true,
+              });
+            } finally {
+              isApplyingRemote = false;
+            }
           }
         }
-      }
-    };
+      };
 
-    ydoc.on("update", handleYDocUpdate);
+      ydoc.on("update", handleYDocUpdate);
 
-    // 3. Listen to local Zustand store edits (user typing) and sync to Y.Doc
-    const unsubscribeStore = store.subscribe((state) => {
-      if (isApplyingRemote) return;
-      if (state.currentDocument && state.currentDocument !== lastDocJson) {
-        lastDocJson = state.currentDocument;
-        console.log(
-          "[Collab] Local store changed, syncing to Yjs:",
-          state.currentDocument,
-        );
-        documentJsonToYDoc(state.currentDocument, ydoc);
-      }
-    });
-
-    // 4. Connect CollabClient
-    const client = new CollabClient({
-      serverUrl: getDefaultWsUrl(),
-      workspaceId,
-      documentId: pageId,
-      ydoc,
-      token: token ?? undefined,
-      onStatusChange: (newStatus) => {
-        setStatus(newStatus);
-
-        if (newStatus === "connected") {
-          client.sendAwareness({
-            user: { id: userId, name: userName, color: userColor },
-          });
+      // 3. Listen to local Zustand store edits (user typing) and sync to Y.Doc
+      const unsubscribeStore = store.subscribe((state) => {
+        if (isApplyingRemote) return;
+        if (state.currentDocument && state.currentDocument !== lastDocJson) {
+          lastDocJson = state.currentDocument;
+          documentJsonToYDoc(state.currentDocument, ydoc);
         }
-      },
-      onAwareness: (data) => {
-        if (!data?.user?.id || data.user.id === userId) return;
+      });
 
-        setPeers((prev) => {
-          const next = new Map(prev);
-          next.set(data.user.id, {
-            id: data.user.id,
-            name: data.user.name ?? "Collaborator",
-            color: data.user.color ?? "#8B5CF6",
-            activeBlockId: data.activeBlockId,
-            cursor: data.cursor,
+      // 4. Connect CollabClient
+      const currentUser = userInfoRef.current;
+      const client = new CollabClient({
+        serverUrl: getDefaultWsUrl(),
+        workspaceId,
+        documentId: pageId,
+        ydoc,
+        token: token ?? undefined,
+        onStatusChange: (newStatus) => {
+          setStatus(newStatus);
+
+          if (newStatus === "connected") {
+            client.sendAwareness({
+              user: userInfoRef.current,
+            });
+          }
+        },
+        onAwareness: (data) => {
+          if (!data?.user?.id || data.user.id === userInfoRef.current.id)
+            return;
+
+          setPeers((prev) => {
+            const next = new Map(prev);
+            next.set(data.user.id, {
+              id: data.user.id,
+              name: data.user.name ?? "Collaborator",
+              color: data.user.color ?? "#8B5CF6",
+              activeBlockId: data.activeBlockId,
+              cursor: data.cursor,
+            });
+            return next;
           });
-          return next;
-        });
-      },
-      onPeerLeave: (leavingUserId) => {
-        setPeers((prev) => {
-          const next = new Map(prev);
-          next.delete(leavingUserId);
-          return next;
-        });
-      },
-      userId,
-      onMemberRoleUpdated: (newRole) => {
-        if (workspaceId) {
-          emitLiveWorkspaceRoleChange(workspaceId, newRole as any);
-          const roleLabel = newRole === "viewer" ? t("viewer") : t("editor");
-          toast.warning(t("roleChangedNotice", { role: roleLabel }));
+        },
+        onPeerLeave: (leavingUserId) => {
+          setPeers((prev) => {
+            const next = new Map(prev);
+            next.delete(leavingUserId);
+            return next;
+          });
+        },
+        userId: currentUser.id,
+        onMemberRoleUpdated: (newRole) => {
+          if (workspaceId) {
+            emitLiveWorkspaceRoleChange(workspaceId, newRole as any);
+            const roleLabel = newRole === "viewer" ? t("viewer") : t("editor");
+            toast.warning(t("roleChangedNotice", { role: roleLabel }));
+          }
+        },
+        onMemberKicked: () => {
+          toast.error(t("memberKickedNotice"));
+          client.disconnect();
+
+          if (typeof window !== "undefined") {
+            window.location.replace("/workspace/ws_personal");
+          }
+        },
+        onTreeUpdate: (tree: any) => {
+          if (workspaceId && tree) {
+            void (async () => {
+              try {
+                await workspaceService.saveWorkspaceTree(workspaceId, tree);
+              } catch (e) {
+                console.error("Failed to save remote tree:", e);
+              }
+
+              await useSidebarStore.getState().loadWorkspacePages(workspaceId);
+            })();
+          }
+        },
+      });
+
+      clientRef.current = client;
+      client.connect();
+
+      // 5. Broadcast initial presence
+      client.sendAwareness({
+        user: currentUser,
+      });
+
+      // 6. Listen to local sidebar tree changes and broadcast over WebSocket
+      const unsubTree = onWorkspaceTreePersisted((wsId, treeNodes) => {
+        if (wsId === workspaceId) {
+          client.sendTreeUpdate(treeNodes);
         }
-      },
-      onMemberKicked: () => {
-        toast.error(t("memberKickedNotice"));
+      });
+
+      cleanup = () => {
+        unsubTree();
+        unsubscribeStore();
+        ydoc.off("update", handleYDocUpdate);
         client.disconnect();
-
-        if (typeof window !== "undefined") {
-          window.location.replace("/workspace/ws_personal");
-        }
-      },
-      onTreeUpdate: (tree: any) => {
-        if (workspaceId && tree) {
-          void (async () => {
-            try {
-              await workspaceService.saveWorkspaceTree(workspaceId, tree);
-            } catch (e) {
-              console.error("Failed to save remote tree:", e);
-            }
-
-            await useSidebarStore.getState().loadWorkspacePages(workspaceId);
-          })();
-        }
-      },
-    });
-
-    clientRef.current = client;
-    client.connect();
-
-    // 5. Broadcast initial presence
-    client.sendAwareness({
-      user: { id: userId, name: userName, color: userColor },
-    });
-
-    // 6. Listen to local sidebar tree changes and broadcast over WebSocket
-    const unsubTree = onWorkspaceTreePersisted((wsId, treeNodes) => {
-      if (wsId === workspaceId) {
-        client.sendTreeUpdate(treeNodes);
-      }
-    });
+        clientRef.current = null;
+        ydocRef.current = null;
+        setPeers(new Map());
+      };
+    })();
 
     return () => {
-      unsubTree();
-      unsubscribeStore();
-      ydoc.off("update", handleYDocUpdate);
-      client.disconnect();
-      clientRef.current = null;
-      ydocRef.current = null;
-      setPeers(new Map());
+      isCancelled = true;
+      cleanup?.();
     };
 
     // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [workspaceId, pageId, token]);
 
-  const broadcastFocus = (blockId: string | null) => {
+  const broadcastFocus = useCallback((blockId: string | null) => {
     clientRef.current?.sendAwareness({
-      user: { id: userId, name: userName, color: userColor },
+      user: userInfoRef.current,
       activeBlockId: blockId ?? undefined,
     });
-  };
+  }, []);
 
-  const broadcastCursor = (
-    cursor: {
-      blockId: string;
-      offset: number;
-      selection?: { start: number; end: number };
-    } | null,
-  ) => {
-    clientRef.current?.sendAwareness({
-      user: { id: userId, name: userName, color: userColor },
-      activeBlockId: cursor?.blockId ?? undefined,
-      cursor: cursor
-        ? {
-            offset: cursor.offset,
-            selection: cursor.selection,
-          }
-        : undefined,
-    });
-  };
+  const broadcastCursor = useCallback(
+    (
+      cursor: {
+        blockId: string;
+        offset: number;
+        selection?: { start: number; end: number };
+      } | null,
+    ) => {
+      clientRef.current?.sendAwareness({
+        user: userInfoRef.current,
+        activeBlockId: cursor?.blockId ?? undefined,
+        cursor: cursor
+          ? {
+              offset: cursor.offset,
+              selection: cursor.selection,
+            }
+          : undefined,
+      });
+    },
+    [],
+  );
 
-  return {
-    status,
-    peers: Array.from(peers.values()),
-    broadcastFocus,
-    broadcastCursor,
-  };
+  const peersArray = useMemo(() => Array.from(peers.values()), [peers]);
+
+  return useMemo(
+    () => ({
+      status,
+      peers: peersArray,
+      broadcastFocus,
+      broadcastCursor,
+    }),
+    [status, peersArray, broadcastFocus, broadcastCursor],
+  );
 }
