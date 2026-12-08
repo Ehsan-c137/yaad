@@ -11,7 +11,7 @@ import {
 import { Input } from "@ui/input";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 interface WelcomeModalProps {
@@ -34,21 +34,23 @@ export function WelcomeModal({ open, onOpenChange }: WelcomeModalProps) {
   const completeOnboarding = useUserStore((state) => state.completeOnboarding);
 
   const [internalOpen, setInternalOpen] = useState(false);
-  const [name, setName] = useState("");
+  const [hasAutoOpened, setHasAutoOpened] = useState(false);
+  const [name, setName] = useState(storedName ?? "");
+
+  if (!isControlled && hasHydrated && !hasOnboarded && !hasAutoOpened) {
+    setHasAutoOpened(true);
+    setInternalOpen(true);
+  }
 
   const dialogOpen = isControlled ? open : internalOpen;
+  const [prevDialogOpen, setPrevDialogOpen] = useState(dialogOpen);
 
-  useEffect(() => {
-    if (!isControlled && hasHydrated && !hasOnboarded) {
-      setInternalOpen(true);
-    }
-  }, [isControlled, hasHydrated, hasOnboarded]);
-
-  useEffect(() => {
+  if (dialogOpen !== prevDialogOpen) {
+    setPrevDialogOpen(dialogOpen);
     if (dialogOpen) {
       setName(storedName ?? "");
     }
-  }, [dialogOpen, storedName]);
+  }
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!isControlled) {

@@ -6,13 +6,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@ui/select";
-import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { ArrowRight, Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { LanguageFlag } from "@/components/shared/language-flag";
 import { LANGUAGE_OPTIONS, resolveSupportedLanguage } from "@/i18n/languages";
+
+import { getStoredWorkspaceHref } from "./platform-utils";
 
 interface LandingHeaderProps {
   onOpenApp?: () => void;
@@ -35,12 +36,7 @@ export function LandingHeader({ onOpenApp }: LandingHeaderProps) {
     }
   };
 
-  const activeWorkspaceId = useWorkspaceStore(
-    (state) => state.activeWorkspaceId,
-  );
-  const targetWorkspaceHref = activeWorkspaceId
-    ? `/workspace/${activeWorkspaceId}`
-    : "/app";
+  const targetWorkspaceHref = getStoredWorkspaceHref("/app");
 
   const handleScrollTo = (
     e: React.MouseEvent<HTMLAnchorElement>,

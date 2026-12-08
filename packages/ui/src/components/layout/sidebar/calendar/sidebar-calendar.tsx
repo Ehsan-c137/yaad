@@ -11,13 +11,16 @@ import {
   Globe,
   Plus,
 } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import React, { lazy, Suspense, useMemo, useState } from "react";
 
-import {
-  CalendarProviderModal,
-  GoogleLogo,
-} from "@/components/calendar/calendar-provider-modal";
+import { GoogleLogo } from "@/components/calendar/calendar-google-logo";
 import { Separator } from "@/components/ui/separator";
+
+const CalendarProviderModal = lazy(() =>
+  import("@/components/calendar/calendar-provider-modal").then((m) => ({
+    default: m.CalendarProviderModal,
+  })),
+);
 
 export const SidebarCalendar: React.FC = () => {
   const categories = useCalendarStore((s) => s.categories);
@@ -175,10 +178,14 @@ export const SidebarCalendar: React.FC = () => {
         </div>
       </div>
 
-      <CalendarProviderModal
-        isOpen={isProviderModalOpen}
-        onClose={() => setIsProviderModalOpen(false)}
-      />
+      {isProviderModalOpen ? (
+        <Suspense fallback={null}>
+          <CalendarProviderModal
+            isOpen={isProviderModalOpen}
+            onClose={() => setIsProviderModalOpen(false)}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 };

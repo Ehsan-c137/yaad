@@ -132,7 +132,9 @@ export function MemberRow({
             className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xs transition-colors"
           >
             {isRemoving ? (
-              <Loader2 className="size-3 animate-spin" />
+              <span className="inline-flex animate-spin">
+                <Loader2 className="size-3" />
+              </span>
             ) : (
               <Trash2 className="size-3" />
             )}

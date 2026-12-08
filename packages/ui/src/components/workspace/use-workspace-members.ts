@@ -4,9 +4,14 @@ import type {
   WorkspaceRole,
 } from "@yaad/core/types/workspace";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+
+import {
+  fetchWorkspaceMembersDeduped,
+  invalidateWorkspaceMembersCache,
+} from "@/lib/workspace-members-cache";
 
 export interface UseWorkspaceMembersOptions {
   workspaceId: string;
@@ -24,22 +29,18 @@ export function useWorkspaceMembers({
   const { t } = useTranslation();
   const [members, setMembers] = useState<WorkspaceMember[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const mutationVersionRef = useRef(0);
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    if (!isAuthenticated) {
-      setMembers([]);
-      return;
-    }
+    if (!isOpen || !isAuthenticated) return;
 
     let isMounted = true;
+    const fetchVersion = mutationVersionRef.current;
     setIsLoading(true);
 
-    memberService
-      .getMembers(workspaceId)
+    fetchWorkspaceMembersDeduped(workspaceId, memberService)
       .then((data) => {
-        if (isMounted) {
+        if (isMounted && mutationVersionRef.current === fetchVersion) {
           setMembers(data);
         }
       })
@@ -57,6 +58,8 @@ export function useWorkspaceMembers({
     };
   }, [isOpen, workspaceId, isAuthenticated, memberService]);
 
+  const effectiveMembers = isAuthenticated ? members : [];
+
   const addMember = async (email: string, role: WorkspaceRole) => {
     const trimmed = email.trim();
     if (!trimmed) return;
@@ -66,6 +69,8 @@ export function useWorkspaceMembers({
       role,
     });
 
+    invalidateWorkspaceMembersCache(workspaceId, memberService);
+    mutationVersionRef.current += 1;
     setMembers((prev) => {
       const filtered = prev.filter((m) => m.userId !== added.userId);
       return [...filtered, added];
@@ -82,12 +87,14 @@ export function useWorkspaceMembers({
 
   const removeMember = async (userId: string, email: string) => {
     await memberService.removeMember(workspaceId, userId);
+    invalidateWorkspaceMembersCache(workspaceId, memberService);
+    mutationVersionRef.current += 1;
     setMembers((prev) => prev.filter((m) => m.userId !== userId));
     toast.success(t("memberRemoved", { email }));
   };
 
   const updateMemberRole = async (userId: string, newRole: WorkspaceRole) => {
-    const target = members.find((m) => m.userId === userId);
+    const target = effectiveMembers.find((m) => m.userId === userId);
     if (!target) return;
 
     const updated = await memberService.addMember(workspaceId, {
@@ -95,6 +102,8 @@ export function useWorkspaceMembers({
       role: newRole,
     });
 
+    invalidateWorkspaceMembersCache(workspaceId, memberService);
+    mutationVersionRef.current += 1;
     setMembers((prev) =>
       prev.map((m) => (m.userId === userId ? { ...m, role: newRole } : m)),
     );
@@ -109,7 +118,7 @@ export function useWorkspaceMembers({
   };
 
   return {
-    members,
+    members: effectiveMembers,
     isLoading,
     addMember,
     removeMember,

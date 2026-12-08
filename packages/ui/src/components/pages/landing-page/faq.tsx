@@ -70,11 +70,13 @@ export function LandingFaq() {
                   className="flex w-full items-center justify-between p-5 text-left rtl:text-right text-sm font-semibold text-foreground transition-colors hover:text-foreground/80 cursor-pointer"
                 >
                   <span>{faq.question}</span>
-                  <ChevronDown
-                    className={`size-4 shrink-0 text-neutral-400 dark:text-neutral-500 transition-transform duration-200 ${
+                  <span
+                    className={`inline-flex shrink-0 transition-transform duration-200 ${
                       isOpen ? "rotate-180" : ""
                     }`}
-                  />
+                  >
+                    <ChevronDown className="size-4 text-neutral-400 dark:text-neutral-500" />
+                  </span>
                 </button>
 
                 {isOpen && (

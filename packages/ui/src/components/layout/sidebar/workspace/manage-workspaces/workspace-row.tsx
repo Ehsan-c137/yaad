@@ -33,10 +33,6 @@ export function WorkspaceRow({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setDraftName(workspace.name);
-  }, [workspace.name]);
-
-  useEffect(() => {
     if (isEditing) {
       inputRef.current?.focus();
       inputRef.current?.select();
@@ -53,6 +49,11 @@ export function WorkspaceRow({
     }
 
     onRename(trimmed);
+  };
+
+  const startEditing = () => {
+    setDraftName(workspace.name);
+    setIsEditing(true);
   };
 
   return (
@@ -104,7 +105,7 @@ export function WorkspaceRow({
         ) : (
           <button
             type="button"
-            onClick={() => setIsEditing(true)}
+            onClick={startEditing}
             className="truncate rounded-sm text-start text-sm font-medium text-foreground"
           >
             {workspace.name}
@@ -127,7 +128,7 @@ export function WorkspaceRow({
           variant="ghost"
           size="icon-xs"
           aria-label={`Rename ${workspace.name}`}
-          onClick={() => setIsEditing(true)}
+          onClick={startEditing}
           className="rounded-sm"
         >
           <Pencil className="size-3" />

@@ -1,18 +1,17 @@
-import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { Download, Globe, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import { AppleIcon, LinuxIcon, WindowsIcon } from "./platform-utils";
+import {
+  AppleIcon,
+  getStoredWorkspaceHref,
+  LinuxIcon,
+  WindowsIcon,
+} from "./platform-utils";
 
 export function LandingDownloads() {
   const { t } = useTranslation("landing");
-  const activeWorkspaceId = useWorkspaceStore(
-    (state) => state.activeWorkspaceId,
-  );
-  const targetWorkspaceHref = activeWorkspaceId
-    ? `/workspace/${activeWorkspaceId}`
-    : "/workspace/ws_personal";
+  const targetWorkspaceHref = getStoredWorkspaceHref("/workspace/ws_personal");
 
   const platforms = [
     {

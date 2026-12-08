@@ -8,13 +8,18 @@ import {
   DialogTitle,
 } from "@ui/dialog";
 import { Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { AuthModalProps, AuthMode, AuthViewConfig } from "./types";
+import type { AuthModalProps, AuthMode } from "./types";
 
-import { LoginForm } from "./login-form";
-import { RegisterForm } from "./register-form";
+const LoginForm = lazy(() =>
+  import("./login-form").then((m) => ({ default: m.LoginForm })),
+);
+
+const RegisterForm = lazy(() =>
+  import("./register-form").then((m) => ({ default: m.RegisterForm })),
+);
 
 export function AuthModal({
   open,
@@ -24,28 +29,27 @@ export function AuthModal({
 }: AuthModalProps) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [prevOpen, setPrevOpen] = useState(open);
 
-  // Sync mode whenever modal opens or initialMode changes
-  useEffect(() => {
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setMode(initialMode);
     }
-  }, [open, initialMode]);
+  }
 
-  const viewConfig: Record<AuthMode, AuthViewConfig> = {
-    login: {
-      title: t("welcomeBack"),
-      description: t("welcomeBackDesc"),
-      component: LoginForm,
-    },
-    register: {
-      title: t("createAccount"),
-      description: t("createAccountDesc"),
-      component: RegisterForm,
-    },
-  };
-
-  const currentView = viewConfig[mode] ?? viewConfig.login;
+  const currentView =
+    mode === "register"
+      ? {
+          title: t("createAccount"),
+          description: t("createAccountDesc"),
+          component: RegisterForm,
+        }
+      : {
+          title: t("welcomeBack"),
+          description: t("welcomeBackDesc"),
+          component: LoginForm,
+        };
   const ActiveFormComponent = currentView.component;
 
   return (
@@ -89,18 +93,16 @@ export function AuthModal({
           </button>
         </div>
 
-        <ActiveFormComponent
-          onSuccess={() => onOpenChange(false)}
-          onSwitchMode={setMode}
-          authService={authService}
-        />
+        <Suspense fallback={null}>
+          <ActiveFormComponent
+            onSuccess={() => onOpenChange(false)}
+            onSwitchMode={setMode}
+            authService={authService}
+          />
+        </Suspense>
       </DialogContent>
     </Dialog>
   );
 }
 
-export { LoginForm } from "./login-form";
-export { RegisterForm } from "./register-form";
 export type * from "./types";
-// eslint-disable-next-line react-refresh/only-export-components -- Preserve the auth module's validation exports.
-export * from "./validation";

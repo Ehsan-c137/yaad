@@ -8,6 +8,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@ui/dropdown-menu";
+import { ROUTES } from "@yaad/core/constants/routes";
+import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useTabStore } from "@yaad/core/store/use-tab-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { MoreHorizontal, Plus, XSquare } from "lucide-react";
@@ -16,14 +18,28 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import { ActionHeaderBar } from "./action-header-bar";
-import { useTabSync } from "./use-tab-sync";
 
 export function WindowHeaderActions() {
   const { t } = useTranslation("sidebar");
-  const { handleCreateNewTab } = useTabSync();
   const navigate = useNavigate();
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const closeAllTabs = useTabStore((s) => s.closeAllTabs);
+
+  const handleCreateNewTab = useCallback(() => {
+    const workspaceId = useWorkspaceStore.getState().activeWorkspaceId;
+    if (!workspaceId) return;
+
+    const newPageId = useSidebarStore.getState().createPage(null);
+
+    if (newPageId) {
+      useTabStore.getState().openTab({
+        pageId: newPageId,
+        workspaceId,
+        title: "Untitled",
+      });
+      void navigate(`/${ROUTES.workspace}/${workspaceId}/${newPageId}`);
+    }
+  }, [navigate]);
 
   const handleCloseAllTabs = useCallback(() => {
     if (activeWorkspaceId) {

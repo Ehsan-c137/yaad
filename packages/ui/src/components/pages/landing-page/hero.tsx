@@ -1,8 +1,9 @@
 import { Button } from "@ui/button";
-import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+
+import { getStoredWorkspaceHref } from "./platform-utils";
 
 interface LandingHeroProps {
   onOpenApp?: () => void;
@@ -10,12 +11,7 @@ interface LandingHeroProps {
 
 export function LandingHero({ onOpenApp }: LandingHeroProps) {
   const { t } = useTranslation("landing");
-  const activeWorkspaceId = useWorkspaceStore(
-    (state) => state.activeWorkspaceId,
-  );
-  const targetWorkspaceHref = activeWorkspaceId
-    ? `/workspace/${activeWorkspaceId}`
-    : "/app";
+  const targetWorkspaceHref = getStoredWorkspaceHref("/app");
 
   return (
     <section className="relative pt-16 pb-16 sm:pt-28 sm:pb-24 overflow-hidden h-[calc(100vh-8rem)] items-center flex justify-center">

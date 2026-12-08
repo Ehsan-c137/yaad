@@ -1,12 +1,31 @@
-import { Outlet } from "react-router";
+import { RouteContentSkeleton } from "@ui/skeleton";
+import { useUserStore } from "@yaad/core/store/use-user-store";
+import { lazy, Suspense } from "react";
+import { Outlet, useSearchParams } from "react-router";
 
-import { SidePeekPanel } from "../editor/side-panel/side-peek-panel";
-import { WelcomeModal } from "../onboarding/welcome-modal";
 import { BottomMobileNav } from "./bottom-mobile-nav";
 import { Sidebar } from "./sidebar/sidebar";
 import { WindowHeader } from "./window-header/window-header";
 
+const SidePeekPanel = lazy(() =>
+  import("../editor/side-panel/side-peek-panel").then((m) => ({
+    default: m.SidePeekPanel,
+  })),
+);
+
+const WelcomeModal = lazy(() =>
+  import("../onboarding/welcome-modal").then((m) => ({
+    default: m.WelcomeModal,
+  })),
+);
+
 export function MainLayout({ children }: { children?: React.ReactNode }) {
+  const [searchParams] = useSearchParams();
+  const isSidePeekOpen = searchParams.has("peek");
+  const shouldShowOnboarding = useUserStore(
+    (s) => s._hasHydrated && !s.hasOnboarded,
+  );
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-muted/40 text-foreground dark:bg-black/40">
       <WindowHeader />
@@ -15,14 +34,24 @@ export function MainLayout({ children }: { children?: React.ReactNode }) {
         <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background md:rounded-2xl md:border md:border-border/70 md:shadow-xs dark:md:border-white/[0.08] dark:md:shadow-black/25">
           <main className="flex flex-1 scroll-fade overflow-hidden">
             <div className="flex w-full flex-1 overflow-y-auto">
-              {children ?? <Outlet />}
+              <Suspense fallback={<RouteContentSkeleton />}>
+                {children ?? <Outlet />}
+              </Suspense>
             </div>
-            <SidePeekPanel />
+            {isSidePeekOpen ? (
+              <Suspense fallback={null}>
+                <SidePeekPanel />
+              </Suspense>
+            ) : null}
           </main>
           <BottomMobileNav />
         </div>
       </div>
-      <WelcomeModal />
+      {shouldShowOnboarding ? (
+        <Suspense fallback={null}>
+          <WelcomeModal />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

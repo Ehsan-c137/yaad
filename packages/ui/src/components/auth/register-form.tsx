@@ -143,7 +143,7 @@ export function RegisterForm({
             />
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={() => setShowPassword((prev) => !prev)}
               className="absolute inset-e-3.5 text-muted-foreground hover:text-foreground transition-colors"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
@@ -185,7 +185,9 @@ export function RegisterForm({
         >
           {isLoading ? (
             <>
-              <Loader2 className="me-2 h-4 w-4 animate-spin" />
+              <span className="me-2 inline-flex animate-spin">
+                <Loader2 className="h-4 w-4" />
+              </span>
               {t("creatingAccount")}
             </>
           ) : (

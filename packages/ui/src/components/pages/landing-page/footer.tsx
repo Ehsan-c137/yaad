@@ -1,19 +1,13 @@
 import { Button } from "@ui/button";
-import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { ArrowRight, Download, Heart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import { GithubIcon } from "./platform-utils";
+import { getStoredWorkspaceHref, GithubIcon } from "./platform-utils";
 
 export function LandingFooter() {
   const { t } = useTranslation("landing");
-  const activeWorkspaceId = useWorkspaceStore(
-    (state) => state.activeWorkspaceId,
-  );
-  const targetWorkspaceHref = activeWorkspaceId
-    ? `/workspace/${activeWorkspaceId}`
-    : "/app";
+  const targetWorkspaceHref = getStoredWorkspaceHref("/app");
 
   return (
     <footer className="relative border-t border-neutral-100 dark:border-neutral-800 bg-background pt-16 pb-12">

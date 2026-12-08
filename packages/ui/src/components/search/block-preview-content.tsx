@@ -87,6 +87,18 @@ function PreviewCallout({ text, icon }: { text: string; icon?: string }) {
   );
 }
 
+const CHECKMARK_SVG = (
+  <svg
+    className="size-3 text-primary-foreground"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={3}
+  >
+    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+  </svg>
+);
+
 function PreviewTodo({ text, checked }: { text: string; checked: boolean }) {
   return (
     <div className="flex items-center gap-2">
@@ -95,21 +107,7 @@ function PreviewTodo({ text, checked }: { text: string; checked: boolean }) {
           checked ? "border-primary bg-primary" : "border-border"
         }`}
       >
-        {checked && (
-          <svg
-            className="size-3 text-primary-foreground"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={3}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-        )}
+        {checked && CHECKMARK_SVG}
       </div>
       <span
         className={`text-sm truncate ${

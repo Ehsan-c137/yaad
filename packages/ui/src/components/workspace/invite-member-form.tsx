@@ -74,7 +74,9 @@ export function InviteMemberForm({ onInvite }: InviteMemberFormProps) {
           className="shrink-0 gap-1.5 rounded-lg text-xs font-semibold"
         >
           {isSubmitting ? (
-            <Loader2 className="size-3 animate-spin" />
+            <span className="inline-flex animate-spin">
+              <Loader2 className="size-3" />
+            </span>
           ) : (
             <UserPlus className="size-3" />
           )}

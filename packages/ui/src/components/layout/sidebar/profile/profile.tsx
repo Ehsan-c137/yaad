@@ -4,14 +4,28 @@ import { Popover, PopoverContent, PopoverTrigger } from "@ui/popover";
 import { authService } from "@yaad/core/services/auth-service";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { LogIn, LogOut, Pencil, Settings, UserPlus } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AuthModal } from "@/components/auth/auth-modal";
-import { WelcomeModal } from "@/components/onboarding/welcome-modal";
 import { cn } from "@/lib/utils";
 
-import { SettingsModal } from "../settings/settings-modal";
+const AuthModal = lazy(() =>
+  import("@/components/auth/auth-modal").then((m) => ({
+    default: m.AuthModal,
+  })),
+);
+
+const WelcomeModal = lazy(() =>
+  import("@/components/onboarding/welcome-modal").then((m) => ({
+    default: m.WelcomeModal,
+  })),
+);
+
+const SettingsModal = lazy(() =>
+  import("../settings/settings-modal").then((m) => ({
+    default: m.SettingsModal,
+  })),
+);
 
 export function Profile({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation("sidebar");
@@ -204,13 +218,31 @@ export function Profile({ compact = false }: { compact?: boolean }) {
           )}
         </PopoverContent>
       </Popover>
-      <SettingsModal open={isSettingsOpen} onOpenChange={setIsSettingsOpen} />
-      <WelcomeModal open={isEditNameOpen} onOpenChange={setIsEditNameOpen} />
-      <AuthModal
-        open={isAuthOpen}
-        onOpenChange={setIsAuthOpen}
-        initialMode={authMode}
-      />
+      {isSettingsOpen ? (
+        <Suspense fallback={null}>
+          <SettingsModal
+            open={isSettingsOpen}
+            onOpenChange={setIsSettingsOpen}
+          />
+        </Suspense>
+      ) : null}
+      {isEditNameOpen ? (
+        <Suspense fallback={null}>
+          <WelcomeModal
+            open={isEditNameOpen}
+            onOpenChange={setIsEditNameOpen}
+          />
+        </Suspense>
+      ) : null}
+      {isAuthOpen ? (
+        <Suspense fallback={null}>
+          <AuthModal
+            open={isAuthOpen}
+            onOpenChange={setIsAuthOpen}
+            initialMode={authMode}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

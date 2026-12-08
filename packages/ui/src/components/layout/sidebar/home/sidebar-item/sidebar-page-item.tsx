@@ -224,12 +224,14 @@ function SidebarPageHeader({
           isActive ? "text-(--accent-blue)" : "",
         )}
       >
-        <ChevronRight
+        <span
           className={cn(
-            "size-3.5 transition-transform duration-(--spring-duration) ease-(--spring)",
+            "inline-flex transition-transform duration-(--spring-duration) ease-(--spring)",
             page.isExpanded && "rotate-90 rtl:-rotate-90",
           )}
-        />
+        >
+          <ChevronRight className="size-3.5" />
+        </span>
       </Button>
 
       <span className="me-1.5 shrink-0 text-lg">

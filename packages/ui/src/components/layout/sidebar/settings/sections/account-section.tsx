@@ -5,13 +5,18 @@ import { Button } from "@ui/button";
 import { styles } from "@/lib/design-token";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { UserRound } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { WelcomeModal } from "@/components/onboarding/welcome-modal";
 import { cn } from "@/lib/utils";
 
 import { SettingsRow } from "../settings-row";
+
+const WelcomeModal = lazy(() =>
+  import("@/components/onboarding/welcome-modal").then((m) => ({
+    default: m.WelcomeModal,
+  })),
+);
 
 export function AccountSection() {
   const { t } = useTranslation(["settings", "common"]);
@@ -47,7 +52,11 @@ export function AccountSection() {
         }
       />
 
-      <WelcomeModal open={isEditOpen} onOpenChange={setIsEditOpen} />
+      {isEditOpen ? (
+        <Suspense fallback={null}>
+          <WelcomeModal open={isEditOpen} onOpenChange={setIsEditOpen} />
+        </Suspense>
+      ) : null}
     </>
   );
 }

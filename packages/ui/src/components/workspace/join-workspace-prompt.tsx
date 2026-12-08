@@ -7,11 +7,15 @@ import { workspaceMemberService } from "@yaad/core/services/workspace-member-ser
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { Loader2, LogIn, UserPlus, Users } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { AuthModal } from "@/components/auth/auth-modal";
+const AuthModal = lazy(() =>
+  import("@/components/auth/auth-modal").then((m) => ({
+    default: m.AuthModal,
+  })),
+);
 
 export interface JoinWorkspacePromptProps {
   workspaceId: string;
@@ -84,7 +88,9 @@ export function JoinWorkspacePrompt({
               className="w-full gap-2 rounded-sm h-10 font-medium transition-all"
             >
               {isJoining ? (
-                <Loader2 className="size-4 animate-spin" />
+                <span className="inline-flex animate-spin">
+                  <Loader2 className="size-4" />
+                </span>
               ) : (
                 <UserPlus className="size-4" />
               )}
@@ -105,11 +111,15 @@ export function JoinWorkspacePrompt({
         </div>
       </div>
 
-      <AuthModal
-        open={isAuthOpen}
-        onOpenChange={setIsAuthOpen}
-        initialMode="login"
-      />
+      {isAuthOpen ? (
+        <Suspense fallback={null}>
+          <AuthModal
+            open={isAuthOpen}
+            onOpenChange={setIsAuthOpen}
+            initialMode="login"
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

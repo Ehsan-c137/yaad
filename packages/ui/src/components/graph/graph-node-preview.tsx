@@ -31,22 +31,27 @@ export function GraphNodePreview({
   const { t } = useTranslation(["editor", "common"]);
   const { openSidePeek } = useSidePeek();
   const ref = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   // Close on Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   // Close on click outside
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) {
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -60,7 +65,7 @@ export function GraphNodePreview({
       clearTimeout(id);
       document.removeEventListener("mousedown", onClick);
     };
-  }, [onClose]);
+  }, []);
 
   const hasIcon = Boolean(icon && icon !== "📄");
 

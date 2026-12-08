@@ -9,7 +9,6 @@ import { SettingsRow } from "../settings-row";
 
 export function AboutSection() {
   const { t } = useTranslation(["settings", "common"]);
-  console.log(pkg);
   return (
     <>
       <p className={cn(styles.sectionLabel, "px-5 pt-3 pb-1")}>

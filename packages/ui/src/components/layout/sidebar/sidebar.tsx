@@ -30,28 +30,25 @@ function useSidebarAnimation(
   sidebarRef: React.RefObject<HTMLElement | null>,
   transitionsEnabled: boolean,
 ) {
-  const isFirstRenderRef = useRef(true);
+  const [prevOpen, setPrevOpen] = useState(isSidebarOpen);
   const [animationPhase, setAnimationPhase] = useState<AnimationPhase>("idle");
 
+  if (isSidebarOpen !== prevOpen) {
+    setPrevOpen(isSidebarOpen);
+    setAnimationPhase(
+      transitionsEnabled ? (isSidebarOpen ? "opening" : "closing") : "idle",
+    );
+  }
+
   useEffect(() => {
-    if (isFirstRenderRef.current) {
-      isFirstRenderRef.current = false;
-      return;
-    }
-
-    if (!transitionsEnabled) {
-      setAnimationPhase("idle");
-      return;
-    }
-
-    setAnimationPhase(isSidebarOpen ? "opening" : "closing");
+    if (animationPhase === "idle") return;
 
     const timer = setTimeout(() => {
       setAnimationPhase("idle");
     }, 280);
 
     return () => clearTimeout(timer);
-  }, [isSidebarOpen, transitionsEnabled]);
+  }, [animationPhase]);
 
   const handleAnimationEnd = (event: React.AnimationEvent<HTMLElement>) => {
     if (event.target !== sidebarRef.current) return;

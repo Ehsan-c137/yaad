@@ -1,6 +1,6 @@
 import { Button } from "@ui/button";
 import { Search } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
@@ -12,18 +12,23 @@ interface SearchTriggerProps {
 
 export function SearchTrigger({ className, onOpen }: SearchTriggerProps) {
   const { t } = useTranslation("search");
+  const onOpenRef = useRef(onOpen);
+
+  useEffect(() => {
+    onOpenRef.current = onOpen;
+  }, [onOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key.toLocaleLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        onOpen();
+        onOpenRef.current();
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onOpen]);
+  }, []);
 
   return (
     <Button

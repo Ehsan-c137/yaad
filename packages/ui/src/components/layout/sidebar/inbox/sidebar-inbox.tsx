@@ -19,16 +19,22 @@ export function SidebarInbox() {
   const markAllAsRead = useInboxStore((state) => state.markAllAsRead);
   const clearAll = useInboxStore((state) => state.clearAll);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
-  const mentionsCount = notifications.filter(
-    (n) => n.type === "mention",
-  ).length;
+  let unreadCount = 0;
+  let mentionsCount = 0;
+  const filteredNotifications = [];
 
-  const filteredNotifications = notifications.filter((item) => {
-    if (filter === "unread") return !item.read;
-    if (filter === "mentions") return item.type === "mention";
-    return true;
-  });
+  for (const item of notifications) {
+    if (!item.read) unreadCount++;
+    if (item.type === "mention") mentionsCount++;
+
+    if (
+      filter === "all" ||
+      (filter === "unread" && !item.read) ||
+      (filter === "mentions" && item.type === "mention")
+    ) {
+      filteredNotifications.push(item);
+    }
+  }
 
   return (
     <div className="pointer-events-none relative flex h-full flex-col px-1 pb-4">

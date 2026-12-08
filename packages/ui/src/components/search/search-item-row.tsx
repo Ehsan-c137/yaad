@@ -119,12 +119,13 @@ function getBlockMeta(type?: DocumentBlockType): BlockTypeMeta | null {
   );
 }
 
+const SNIPPET_PREFIX_REGEX =
+  /^(?:code|image|todo|heading_\d|bulleted_list|callout|kanban|paragraph|quote|table):\s*/i;
+const TAGGED_BLOCK_SUBTITLE_REGEX = /^\d+ tagged block/i;
+
 function parseSnippet(raw?: string): string {
   if (!raw) return "";
-  return raw.replace(
-    /^(?:code|image|todo|heading_\d|bulleted_list|callout|kanban|paragraph|quote|table):\s*/i,
-    "",
-  );
+  return raw.replace(SNIPPET_PREFIX_REGEX, "");
 }
 
 function resolveSnippet(item: SearchItem): string {
@@ -132,7 +133,7 @@ function resolveSnippet(item: SearchItem): string {
   const rawSubtitle = item.subtitle;
   const isGeneric =
     !rawSubtitle ||
-    /^\d+ tagged block/i.test(rawSubtitle) ||
+    TAGGED_BLOCK_SUBTITLE_REGEX.test(rawSubtitle) ||
     rawSubtitle === "Filter pages by tag";
 
   const raw =

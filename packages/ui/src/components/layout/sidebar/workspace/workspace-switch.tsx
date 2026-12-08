@@ -6,7 +6,7 @@ import { ROUTES } from "@yaad/core/constants/routes";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { Check, ChevronsUpDown, Settings2, Share2, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -16,11 +16,21 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ShareModal } from "@/components/workspace/share-modal";
 import { cn } from "@/lib/utils";
 
-import { ManageWorkspacesModal } from "./manage-workspaces/manage-workspaces-modal";
 import { WorkspaceForm } from "./workspace-form";
+
+const ShareModal = lazy(() =>
+  import("@/components/workspace/share-modal").then((m) => ({
+    default: m.ShareModal,
+  })),
+);
+
+const ManageWorkspacesModal = lazy(() =>
+  import("./manage-workspaces/manage-workspaces-modal").then((m) => ({
+    default: m.ManageWorkspacesModal,
+  })),
+);
 
 export function WorkspaceSwitcher() {
   const { t } = useTranslation(["sidebar", "common"]);
@@ -166,20 +176,26 @@ export function WorkspaceSwitcher() {
         </PopoverContent>
       </Popover>
 
-      <ManageWorkspacesModal
-        open={isManageOpen}
-        onOpenChange={setIsManageOpen}
-      />
+      {isManageOpen ? (
+        <Suspense fallback={null}>
+          <ManageWorkspacesModal
+            open={isManageOpen}
+            onOpenChange={setIsManageOpen}
+          />
+        </Suspense>
+      ) : null}
 
-      {isShareOpen && (
-        <ShareModal
-          open={isShareOpen}
-          onOpenChange={setIsShareOpen}
-          workspaceId={activeWorkspace.id}
-          workspaceName={activeWorkspace.name}
-          workspaceIcon={activeWorkspace.icon}
-        />
-      )}
+      {isShareOpen ? (
+        <Suspense fallback={null}>
+          <ShareModal
+            open={isShareOpen}
+            onOpenChange={setIsShareOpen}
+            workspaceId={activeWorkspace.id}
+            workspaceName={activeWorkspace.name}
+            workspaceIcon={activeWorkspace.icon}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

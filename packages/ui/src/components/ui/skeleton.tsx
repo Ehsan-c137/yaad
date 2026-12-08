@@ -99,6 +99,22 @@ export function WorkspaceLayoutSkeleton() {
   );
 }
 
+export function RouteContentSkeleton() {
+  return (
+    <div className="flex-1 scroll-fade space-y-6 overflow-y-auto p-8">
+      <div className="mx-auto max-w-3xl space-y-4">
+        <div className={cn(styles.skeleton, "size-12 rounded-xl")} />
+        <div className={cn(styles.skeleton, "h-8 w-2/5 rounded-lg")} />
+        <div className="space-y-2 pt-4">
+          <div className={cn(styles.skeleton, "h-4 w-full rounded-md")} />
+          <div className={cn(styles.skeleton, "h-4 w-5/6 rounded-md")} />
+          <div className={cn(styles.skeleton, "h-4 w-4/6 rounded-md")} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function MainContentSkeleton() {
   return (
     <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">

@@ -130,7 +130,7 @@ export function BottomMobileNav() {
   const setIsProviderModalOpen = useCalendarStore(
     (s) => s.setIsProviderModalOpen,
   );
-  const connectedProvidersCount = useCalendarStore((s) => s.providers.length);
+  const hasConnectedProviders = useCalendarStore((s) => s.providers.length > 0);
 
   const isCalendar =
     pathname === "/calendar" ||
@@ -280,7 +280,7 @@ export function BottomMobileNav() {
                   className="size-[18px]"
                   strokeWidth={mobileTab === "browse" ? 2.5 : 1.5}
                 />
-                {connectedProvidersCount > 0 && (
+                {hasConnectedProviders && (
                   <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-primary" />
                 )}
               </div>

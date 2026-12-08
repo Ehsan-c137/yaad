@@ -235,7 +235,9 @@ function PreviewCard({
       <div className={cn("p-2.5", !inline && "max-h-40 overflow-y-auto")}>
         {isLoading ? (
           <div className="flex items-center justify-center py-4">
-            <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            <span className="inline-flex animate-spin">
+              <Loader2 className="size-4 text-muted-foreground" />
+            </span>
           </div>
         ) : block ? (
           <div className="flex flex-col gap-2">

@@ -23,7 +23,9 @@ export function MemberList({
           {t("workspaceCollaborators", { count: members.length })}
         </span>
         {isLoading && (
-          <Loader2 className="size-3 animate-spin text-muted-foreground" />
+          <span className="inline-flex animate-spin">
+            <Loader2 className="size-3 text-muted-foreground" />
+          </span>
         )}
       </div>
 

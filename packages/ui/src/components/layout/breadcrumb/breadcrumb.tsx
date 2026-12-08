@@ -17,10 +17,30 @@ import { cn } from "@/lib/utils";
 
 import { SidebarToggleButton } from "./sidebar-button";
 
+function BreadcrumbPageSegment({
+  pageId,
+  untitledLabel,
+}: {
+  pageId: string;
+  untitledLabel: string;
+}) {
+  const page = useSidebarStore((store) => store.pages[pageId]);
+  if (!page) return null;
+
+  return (
+    <BreadcrumbItem>
+      <BreadcrumbLink
+        render={<a href={`/${page.id}`}>{page.title || untitledLabel}</a>}
+      />
+    </BreadcrumbItem>
+  );
+}
+
 export function BreadcrumbDemo() {
   const { t } = useTranslation(["sidebar", "common"]);
   const { pathname } = useLocation();
-  const pages = useSidebarStore((store) => store.pages);
+  const segments = pathname.split("/");
+  const untitledLabel = t("common:untitled");
 
   return (
     <Breadcrumb
@@ -32,24 +52,15 @@ export function BreadcrumbDemo() {
           <BreadcrumbLink render={<Link href="/">{t("sidebar:home")}</Link>} />
         </BreadcrumbItem>
         <BreadcrumbSeparator />
-        {pathname.split("/").map((p, i) => {
-          if (i === 0) return null;
-
-          const page = pages[p];
-          if (!page) return null;
-
-          return (
-            <BreadcrumbItem key={`${p}-${i}`}>
-              <BreadcrumbLink
-                render={
-                  <a href={`/${page.id}`}>
-                    {page.title || t("common:untitled")}
-                  </a>
-                }
-              />
-            </BreadcrumbItem>
-          );
-        })}
+        {segments.map((segment, i) =>
+          i === 0 ? null : (
+            <BreadcrumbPageSegment
+              key={`${segment}-${i}`}
+              pageId={segment}
+              untitledLabel={untitledLabel}
+            />
+          ),
+        )}
       </BreadcrumbList>
     </Breadcrumb>
   );

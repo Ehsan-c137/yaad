@@ -52,8 +52,6 @@ export function useSearchCommand(): UseSearchCommandReturn {
 
   useEffect(() => {
     if (!open || !hasActiveSearch) {
-      setSearchResults([]);
-      setIsLoading(false);
       return;
     }
 
@@ -144,6 +142,9 @@ export function useSearchCommand(): UseSearchCommandReturn {
     [openTab, navigate, activeWorkspaceId],
   );
 
+  const effectiveSearchResults = open && hasActiveSearch ? searchResults : [];
+  const effectiveIsLoading = open && hasActiveSearch ? isLoading : false;
+
   return {
     open,
     setOpen,
@@ -153,8 +154,8 @@ export function useSearchCommand(): UseSearchCommandReturn {
     setSelectedTagFilter,
     recentPages,
     tagResults,
-    searchResults,
-    isLoading,
+    searchResults: effectiveSearchResults,
+    isLoading: effectiveIsLoading,
     hasActiveSearch,
     isDebouncing,
     handleOpenChange,

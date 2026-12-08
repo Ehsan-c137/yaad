@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import i18n from "@/i18n";
 
-import { LandingPage } from "../landing-page";
+import { LandingPage } from "../landing-page/landing-page";
 
 // Mock zustand stores & router
 vi.mock("@yaad/core/store/use-workspace-store", () => ({

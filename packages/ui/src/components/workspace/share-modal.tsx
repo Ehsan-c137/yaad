@@ -7,10 +7,8 @@ import {
 } from "@ui/dialog";
 import { workspaceMemberService as defaultMemberService } from "@yaad/core/services/workspace-member-service";
 import { useUserStore } from "@yaad/core/store/use-user-store";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
-
-import { AuthModal } from "@/components/auth/auth-modal";
 
 import type { ShareModalProps } from "./types";
 
@@ -19,6 +17,12 @@ import { InviteMemberForm } from "./invite-member-form";
 import { MemberList } from "./member-list";
 import { ShareLinkBar } from "./share-link-bar";
 import { useWorkspaceMembers } from "./use-workspace-members";
+
+const AuthModal = lazy(() =>
+  import("@/components/auth/auth-modal").then((m) => ({
+    default: m.AuthModal,
+  })),
+);
 
 export function ShareModal({
   open,
@@ -105,11 +109,15 @@ export function ShareModal({
         </DialogContent>
       </Dialog>
 
-      <AuthModal
-        open={isAuthOpen}
-        onOpenChange={setIsAuthOpen}
-        initialMode="login"
-      />
+      {isAuthOpen ? (
+        <Suspense fallback={null}>
+          <AuthModal
+            open={isAuthOpen}
+            onOpenChange={setIsAuthOpen}
+            initialMode="login"
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

@@ -84,7 +84,9 @@ function Button({
           className="absolute inset-0 flex items-center justify-center"
           aria-hidden="true"
         >
-          <Loader2 className="size-4 animate-spin" />
+          <span className="inline-flex animate-spin">
+            <Loader2 className="size-4" />
+          </span>
         </span>
       )}
 

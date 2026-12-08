@@ -83,18 +83,19 @@ function collectVisibleIds(
   }
 
   const queue = [focusId];
+  let head = 0;
 
-  while (queue.length > 0) {
-    const id = queue.shift();
+  while (head < queue.length) {
+    const id = queue[head++];
     const page = id ? pages[id] : undefined;
     if (!id || !page || page.isDeleted || visibleIds.has(id)) continue;
 
     visibleIds.add(id);
-    queue.push(
-      ...(page.childrenIds || []).filter(
-        (childId) => !pages[childId]?.isDeleted,
-      ),
-    );
+    for (const childId of page.childrenIds || []) {
+      if (!pages[childId]?.isDeleted) {
+        queue.push(childId);
+      }
+    }
   }
 
   return visibleIds;
@@ -107,11 +108,12 @@ function buildRootIndexMap(
 ): Map<string, number> {
   const rootIndexByPage = new Map<string, number>();
   const rootQueue = [...rootIds];
+  let head = 0;
 
   rootIds.forEach((id, index) => rootIndexByPage.set(id, index));
 
-  while (rootQueue.length > 0) {
-    const id = rootQueue.shift();
+  while (head < rootQueue.length) {
+    const id = rootQueue[head++];
     if (!id) continue;
 
     pages[id]?.childrenIds?.forEach((childId) => {
@@ -170,6 +172,7 @@ export function useGraphData(
     const rootIds = rootPageIds.filter(
       (id) => pages[id] && !pages[id].isDeleted,
     );
+    const rootIdSet = new Set(rootIds);
     const fallbackRootId = rootIds[0] || pageIds[0];
     const pinnedId = focusId ?? fallbackRootId;
     const rootIndexByPage = buildRootIndexMap(pages, rootIds);
@@ -186,7 +189,7 @@ export function useGraphData(
 
     const simNodes: SimNode[] = visibleIds.map((id, index) => {
       const page = pages[id];
-      const isRoot = rootIds.includes(id);
+      const isRoot = rootIdSet.has(id);
       const rootIndex = focusId
         ? 0
         : (rootIndexByPage.get(id) ?? rootIds.length + index);

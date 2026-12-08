@@ -1,5 +1,7 @@
 import type { ValidationResult } from "./types";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/;
+
 export function validateEmail(email: string): ValidationResult {
   const trimmed = email.trim();
 
@@ -7,10 +9,7 @@ export function validateEmail(email: string): ValidationResult {
     return { isValid: false, error: "Please enter your email address." };
   }
 
-  // Basic email pattern check
-  const emailRegex = /^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/;
-
-  if (!emailRegex.test(trimmed)) {
+  if (!EMAIL_REGEX.test(trimmed)) {
     return { isValid: false, error: "Please enter a valid email address." };
   }
 

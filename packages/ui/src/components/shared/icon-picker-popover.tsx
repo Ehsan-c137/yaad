@@ -4,7 +4,7 @@ import type { ChangeEvent } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@ui/popover";
 import { Sparkles, Trash2 } from "lucide-react";
-import { memo, useDeferredValue, useMemo, useState } from "react";
+import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -127,7 +127,7 @@ export function IconPickerPopover({
     setSearch(e.target.value);
   };
 
-  const closePopover = () => setOpen(false);
+  const closePopover = useCallback(() => setOpen(false), []);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

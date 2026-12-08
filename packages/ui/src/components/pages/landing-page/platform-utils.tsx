@@ -3,6 +3,31 @@ import type { SVGProps } from "react";
 
 export type PlatformType = "linux" | "macos" | "web" | "windows";
 
+let cachedWorkspaceId: string | null | undefined;
+
+export function getStoredWorkspaceHref(fallback = "/app"): string {
+  if (cachedWorkspaceId === undefined) {
+    cachedWorkspaceId = null;
+
+    if (typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem("active-workspace-storage");
+
+        if (raw) {
+          const parsed = JSON.parse(raw) as {
+            state?: { activeWorkspaceId?: string | null };
+          };
+          cachedWorkspaceId = parsed?.state?.activeWorkspaceId ?? null;
+        }
+      } catch {
+        cachedWorkspaceId = null;
+      }
+    }
+  }
+
+  return cachedWorkspaceId ? `/workspace/${cachedWorkspaceId}` : fallback;
+}
+
 export function detectUserPlatform(): PlatformType {
   if (typeof window === "undefined" || !window.navigator) {
     return "macos";

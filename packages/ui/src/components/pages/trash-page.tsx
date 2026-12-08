@@ -211,7 +211,7 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
                 key={page.id}
                 className={cn(
                   styles.listRow,
-                  "group flex items-center justify-between gap-3 p-3 transition-colors duration-(--press-duration)",
+                  "cv-auto group flex items-center justify-between gap-3 p-3 transition-colors duration-(--press-duration)",
                   "hover:bg-foreground/4 dark:hover:bg-white/4",
                 )}
               >

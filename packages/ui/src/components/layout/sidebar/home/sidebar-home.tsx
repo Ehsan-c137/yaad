@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import {
   resetDndState,
-  useSidebarDndStore,
+  useSidebarDraggedPageId,
 } from "@/hooks/sidebar/use-sidebar-dnd";
 import { useWorkspacePermissions } from "@/hooks/workspace/use-workspace-permissions";
 import { styles } from "@/lib/design-token";
@@ -60,7 +60,7 @@ function SidebarRootDropZone() {
   const { isReadOnly } = useWorkspacePermissions(activeWorkspaceId);
   const rootPageIds = useSidebarStore((s) => s.rootPageIds);
   const movePageInTree = useSidebarStore((s) => s.movePageInTree);
-  const { draggedPageId } = useSidebarDndStore();
+  const draggedPageId = useSidebarDraggedPageId();
   const [isOver, setIsOver] = useState(false);
 
   if (!draggedPageId || isReadOnly || rootPageIds.length === 0) return null;

@@ -16,7 +16,14 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { Eye, EyeOff } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useNavigate } from "react-router";
 
 import { useTheme } from "@/hooks/use-theme";
@@ -24,10 +31,17 @@ import { cn } from "@/lib/utils";
 
 import type { PageNodeData } from "./use-graph-data";
 
-import { GraphNodePreview } from "./graph-node-preview";
 import { PageNode } from "./page-node";
 
+const GraphNodePreview = lazy(() =>
+  import("./graph-node-preview").then((m) => ({
+    default: m.GraphNodePreview,
+  })),
+);
+
 const NODE_TYPES = { pageNode: PageNode };
+const PRO_OPTIONS = { hideAttribution: false } as const;
+const NODE_ORIGIN: [number, number] = [0.5, 0.5];
 
 interface PreviewState {
   pageId: string;
@@ -68,16 +82,18 @@ function GraphCanvas({ nodes, edges, workspaceId }: GraphCanvasProps) {
     setCanvasEdges(edges || []);
   }, [edges, setCanvasEdges]);
 
+  const nodeCount = nodes?.length ?? 0;
+
   // Fit view once initial nodes are ready
   useEffect(() => {
-    if (nodes && nodes.length > 0) {
+    if (nodeCount > 0) {
       const id = setTimeout(
         () => void fitView({ padding: 0.25, duration: 600 }),
         100,
       );
       return () => clearTimeout(id);
     }
-  }, [nodes?.length, fitView, nodes]);
+  }, [nodeCount, fitView]);
 
   // Precompute adjacency map from edges for instant neighbor lookup
   const adjacencyMap = useMemo(() => {
@@ -101,6 +117,21 @@ function GraphCanvas({ nodes, edges, workspaceId }: GraphCanvasProps) {
       const isHovered = node.id === hoveredNodeId;
       const isNeighbor = neighbors ? neighbors.has(node.id) : false;
       const isDimmed = hoveredNodeId !== null && !isHovered && !isNeighbor;
+      const prevData = node.data as PageNodeData & {
+        showLabels?: boolean;
+        isHovered?: boolean;
+        isNeighbor?: boolean;
+        isDimmed?: boolean;
+      };
+
+      if (
+        prevData.showLabels === showLabels &&
+        prevData.isHovered === isHovered &&
+        prevData.isNeighbor === isNeighbor &&
+        prevData.isDimmed === isDimmed
+      ) {
+        return node;
+      }
 
       return {
         ...node,
@@ -187,6 +218,10 @@ function GraphCanvas({ nodes, edges, workspaceId }: GraphCanvasProps) {
     setHoveredNodeId(null);
   }, []);
 
+  const handleClosePreview = useCallback(() => {
+    setPreview(null);
+  }, []);
+
   return (
     <div className={cn("relative size-full", isDark && "dark")}>
       <ReactFlow
@@ -203,8 +238,8 @@ function GraphCanvas({ nodes, edges, workspaceId }: GraphCanvasProps) {
         fitView
         minZoom={0.1}
         maxZoom={2.5}
-        proOptions={{ hideAttribution: false }}
-        nodeOrigin={[0.5, 0.5]}
+        proOptions={PRO_OPTIONS}
+        nodeOrigin={NODE_ORIGIN}
         className="graph-canvas"
       >
         <Background
@@ -251,16 +286,18 @@ function GraphCanvas({ nodes, edges, workspaceId }: GraphCanvasProps) {
 
       {/* Floating preview card on node click */}
       {preview && (
-        <GraphNodePreview
-          key={preview.pageId}
-          pageId={preview.pageId}
-          title={preview.title}
-          icon={preview.icon}
-          workspaceId={workspaceId}
-          anchorX={preview.anchorX}
-          anchorY={preview.anchorY}
-          onClose={() => setPreview(null)}
-        />
+        <Suspense fallback={null}>
+          <GraphNodePreview
+            key={preview.pageId}
+            pageId={preview.pageId}
+            title={preview.title}
+            icon={preview.icon}
+            workspaceId={workspaceId}
+            anchorX={preview.anchorX}
+            anchorY={preview.anchorY}
+            onClose={handleClosePreview}
+          />
+        </Suspense>
       )}
     </div>
   );
