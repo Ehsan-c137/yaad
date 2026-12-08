@@ -90,20 +90,22 @@ export function LandingHeader({ onOpenApp }: LandingHeaderProps) {
     <header className="sticky top-0 z-50 w-full bg-background/90 backdrop-blur-xl border-b border-dashed border-neutral-300 dark:border-neutral-700">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         {/* Logo */}
-        <Link
-          to="/"
-          onClick={handleScrollToTop}
-          className="flex items-center gap-2 transition-opacity active:opacity-70 cursor-pointer"
-        >
-          <img alt="yaad logo" src="/yaad-logo.png" className="size-7" />
-          <span className="text-[15px] font-semibold tracking-tight text-foreground">
-            Yaad
-          </span>
-        </Link>
+        <div className="flex items-center md:flex-1">
+          <Link
+            to="/"
+            onClick={handleScrollToTop}
+            className="flex items-center gap-2 transition-opacity active:opacity-70 cursor-pointer"
+          >
+            <img alt="yaad logo" src="/yaad-logo.png" className="size-7" />
+            <span className="text-[15px] font-semibold tracking-tight text-foreground">
+              Yaad
+            </span>
+          </Link>
+        </div>
 
         {/* Center nav */}
         <nav
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center justify-center gap-1 md:flex"
           aria-label="Main Navigation"
         >
           {navLinks.map((link) => (
@@ -111,7 +113,7 @@ export function LandingHeader({ onOpenApp }: LandingHeaderProps) {
               key={link.href}
               href={link.href}
               onClick={(e) => handleScrollTo(e, link.href)}
-              className="px-3 py-1.5 text-[13px] font-medium text-neutral-500 dark:text-neutral-400 transition-colors hover:text-foreground dark:hover:text-foreground cursor-pointer"
+              className="whitespace-nowrap px-3 py-1.5 text-[13px] font-medium text-neutral-500 dark:text-neutral-400 transition-colors hover:text-foreground dark:hover:text-foreground cursor-pointer"
             >
               {link.label}
             </a>
@@ -119,7 +121,7 @@ export function LandingHeader({ onOpenApp }: LandingHeaderProps) {
         </nav>
 
         {/* Right CTA */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-2 md:flex-1">
           <Select
             value={currentLanguage}
             onValueChange={handleLanguageChange}
