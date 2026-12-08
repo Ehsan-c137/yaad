@@ -18,7 +18,7 @@ export function BlockTagMenu({
 }: BlockTagMenuProps) {
   return (
     <TagPickerPopover
-      selectedTags={[...blockTags]}
+      selectedTags={blockTags}
       onAddTag={onAddTag}
       onRemoveTag={onRemoveTag}
       trigger={

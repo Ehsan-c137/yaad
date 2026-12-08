@@ -24,7 +24,7 @@ import { useOpenPageInNewTab } from "@/hooks/editor/use-open-page-in-new-tab";
 import { useSidePeek } from "@/hooks/editor/use-side-peek";
 
 import { BlockMenuFooter } from "../block-menu-footer";
-import { TURN_INTO_OPTIONS } from "../menu-constants";
+import { TURN_INTO_OPTIONS_MAP } from "../menu-constants";
 import { MobileColorSection } from "./color-section";
 import { MobileBlockDrawerHeader } from "./drawer-header";
 import { MobileBlockDrawerTrigger } from "./drawer-trigger";
@@ -72,9 +72,7 @@ export function MobileBlockDrawer({
   const { openSidePeek } = useSidePeek();
   const copyLink = useCopyBlockLink(block.id);
 
-  const currentTypeInfo = TURN_INTO_OPTIONS.find(
-    (option) => option.type === block.type,
-  );
+  const currentTypeInfo = TURN_INTO_OPTIONS_MAP.get(block.type);
   const CurrentIcon = currentTypeInfo?.icon ?? GripVertical;
   const currentTypeName = currentTypeInfo?.label ?? "Block";
 

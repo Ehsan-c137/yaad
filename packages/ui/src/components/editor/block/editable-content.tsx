@@ -7,7 +7,7 @@ import {
   getCaretOffset,
   setCaretOffset,
 } from "@yaad/core/lib/editor/selection";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import { useCollabContext } from "@/context/use-collab";
 import { getCurrentSelectionOffsets } from "@/lib/cursor-coordinates";
@@ -15,7 +15,12 @@ import { getCurrentSelectionOffsets } from "@/lib/cursor-coordinates";
 import type { SlashOption } from "../slash-menu/slash-options";
 
 import { RemoteCursorOverlay } from "../collab/remote-cursor-overlay";
-import { SlashMenu } from "../slash-menu/slash-menu";
+
+const SlashMenu = lazy(() =>
+  import("../slash-menu/slash-menu").then((m) => ({
+    default: m.SlashMenu,
+  })),
+);
 
 interface EditableContentProps {
   html: string;
@@ -52,6 +57,10 @@ const INITIAL_SLASH_MENU_STATE: SlashMenuState = {
 
 const RTL_CHARACTERS = /[\u0591-\u07ff\ufb1d-\ufdfd\ufe70-\ufefc]/;
 const LTR_CHARACTERS = /[a-z]/i;
+const GRAPHEME_SEGMENTER =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
 const SLASH_MENU_WIDTH = 288;
 const SLASH_MENU_OFFSET_Y = 6;
 
@@ -211,14 +220,16 @@ export function EditableContent({
           blockId={blockId}
         />
       )}
-      {!readOnly && slashMenuState.isOpen && (
-        <SlashMenu
-          position={slashMenuState.position}
-          query={slashMenuState.query}
-          onSelect={handleSelectOption}
-          onClose={closeSlashMenu}
-        />
-      )}
+      {!readOnly && slashMenuState.isOpen ? (
+        <Suspense fallback={null}>
+          <SlashMenu
+            position={slashMenuState.position}
+            query={slashMenuState.query}
+            onSelect={handleSelectOption}
+            onClose={closeSlashMenu}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
@@ -228,10 +239,13 @@ function getTextDirection(text: string): "ltr" | "rtl" {
 
   if (!trimmed) return "ltr";
 
-  const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
   let firstStrongCharacter: string | undefined;
 
-  for (const { segment } of segmenter.segment(trimmed)) {
+  const segments = GRAPHEME_SEGMENTER
+    ? GRAPHEME_SEGMENTER.segment(trimmed)
+    : Array.from(trimmed, (segment) => ({ segment }));
+
+  for (const { segment } of segments) {
     if (RTL_CHARACTERS.test(segment) || LTR_CHARACTERS.test(segment)) {
       firstStrongCharacter = segment;
       break;
@@ -350,6 +364,12 @@ function useAutoFocus(
   autoFocus?: boolean,
   onFocusHandled?: () => void,
 ) {
+  const onFocusHandledRef = useRef(onFocusHandled);
+
+  useEffect(() => {
+    onFocusHandledRef.current = onFocusHandled;
+  }, [onFocusHandled]);
+
   useEffect(() => {
     if (!autoFocus || !ref.current) return;
 
@@ -361,8 +381,8 @@ function useAutoFocus(
       focusAndPositionCaretToEnd(el);
     });
 
-    onFocusHandled?.();
+    onFocusHandledRef.current?.();
 
     return () => cancelAnimationFrame(rafId);
-  }, [autoFocus, onFocusHandled, ref]);
+  }, [autoFocus, ref]);
 }

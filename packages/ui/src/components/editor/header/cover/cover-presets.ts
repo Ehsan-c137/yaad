@@ -356,26 +356,28 @@ export function filterPresets(
   category: "all" | CoverCategory,
   searchQuery: string,
 ): CoverPresetItem[] {
-  let list = presets;
-
-  if (category !== "all") {
-    list = list.filter((item) => item.category === category);
-  }
-
   const query = searchQuery.trim().toLowerCase();
 
-  if (query) {
-    list = list.filter((item) => {
-      const titleMatch = item.title.toLowerCase().includes(query);
-      const categoryMatch = item.category.toLowerCase().includes(query);
-      const keywordMatch = item.keywords?.some((k) =>
-        k.toLowerCase().includes(query),
-      );
-      return titleMatch || categoryMatch || Boolean(keywordMatch);
-    });
+  if (category === "all" && !query) {
+    return presets;
   }
 
-  return list;
+  return presets.filter((item) => {
+    if (category !== "all" && item.category !== category) {
+      return false;
+    }
+
+    if (!query) {
+      return true;
+    }
+
+    const titleMatch = item.title.toLowerCase().includes(query);
+    const categoryMatch = item.category.toLowerCase().includes(query);
+    const keywordMatch = item.keywords?.some((k) =>
+      k.toLowerCase().includes(query),
+    );
+    return titleMatch || categoryMatch || Boolean(keywordMatch);
+  });
 }
 
 export function getRandomPreset(

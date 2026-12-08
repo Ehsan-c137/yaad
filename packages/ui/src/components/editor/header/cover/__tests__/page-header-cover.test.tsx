@@ -70,12 +70,12 @@ describe("PageHeaderCover", () => {
     expect(screen.queryByLabelText(/page cover/i)).toBeNull();
   });
 
-  it("opens CoverPickerModal when 'add cover' button is clicked", () => {
+  it("opens CoverPickerModal when 'add cover' button is clicked", async () => {
     render(<PageHeaderCover />);
 
     fireEvent.click(screen.getByRole("button", { name: /add cover/i }));
 
-    expect(screen.getByTestId("cover-picker-modal")).toBeDefined();
+    expect(await screen.findByTestId("cover-picker-modal")).toBeDefined();
 
     fireEvent.click(screen.getByText("Select Cover"));
 

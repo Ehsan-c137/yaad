@@ -13,6 +13,48 @@ import { EditorShell } from "../editor-shell";
 
 const DEFAULT_WIDTH = 560;
 const MIN_WIDTH = 360;
+const SIDE_PEEK_WIDTH_KEY = "side-peek-width:v1";
+const LEGACY_SIDE_PEEK_WIDTH_KEY = "side-peek-width";
+
+let cachedSidePeekWidth: number | null | undefined;
+
+function readSidePeekWidth(): number | null {
+  if (cachedSidePeekWidth !== undefined) {
+    return cachedSidePeekWidth;
+  }
+
+  if (typeof window === "undefined") return null;
+
+  try {
+    const saved =
+      localStorage.getItem(SIDE_PEEK_WIDTH_KEY) ??
+      localStorage.getItem(LEGACY_SIDE_PEEK_WIDTH_KEY);
+
+    if (saved) {
+      const parsed = Number(saved);
+
+      if (!Number.isNaN(parsed) && parsed > 0) {
+        cachedSidePeekWidth = parsed;
+        return parsed;
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  cachedSidePeekWidth = null;
+  return null;
+}
+
+function writeSidePeekWidth(width: number) {
+  cachedSidePeekWidth = width;
+
+  try {
+    localStorage.setItem(SIDE_PEEK_WIDTH_KEY, width.toString());
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export function SidePeekPanel() {
   const { t } = useTranslation("editor");
@@ -26,17 +68,13 @@ export function SidePeekPanel() {
     if (typeof window === "undefined") return;
 
     const maxWidth = Math.floor(window.innerWidth * 0.5);
-    const saved = localStorage.getItem("side-peek-width");
+    const saved = readSidePeekWidth();
 
-    if (saved) {
-      const parsed = Number(saved);
-
-      if (!isNaN(parsed) && parsed > 0) {
-        setWidth(
-          Math.min(Math.max(parsed, Math.min(MIN_WIDTH, maxWidth)), maxWidth),
-        );
-        return;
-      }
+    if (saved !== null) {
+      setWidth(
+        Math.min(Math.max(saved, Math.min(MIN_WIDTH, maxWidth)), maxWidth),
+      );
+      return;
     }
 
     setWidth(Math.min(DEFAULT_WIDTH, maxWidth));
@@ -84,12 +122,7 @@ export function SidePeekPanel() {
       window.removeEventListener("pointerup", onPointerUp);
 
       setWidth((currentWidth) => {
-        try {
-          localStorage.setItem("side-peek-width", currentWidth.toString());
-        } catch {
-          // Ignore storage errors
-        }
-
+        writeSidePeekWidth(currentWidth);
         return currentWidth;
       });
     };
@@ -116,26 +149,14 @@ export function SidePeekPanel() {
       e.preventDefault();
       setWidth((prev) => {
         const next = Math.min(prev + STEP, maxWidth);
-
-        try {
-          localStorage.setItem("side-peek-width", next.toString());
-        } catch {
-          console.error("error: saving witdh does not happend");
-        }
-
+        writeSidePeekWidth(next);
         return next;
       });
     } else if (isShrink) {
       e.preventDefault();
       setWidth((prev) => {
         const next = Math.max(prev - STEP, minWidth);
-
-        try {
-          localStorage.setItem("side-peek-width", next.toString());
-        } catch {
-          console.error("something went wrong");
-        }
-
+        writeSidePeekWidth(next);
         return next;
       });
     }
@@ -145,12 +166,7 @@ export function SidePeekPanel() {
     const maxWidth = Math.floor(window.innerWidth * 0.5);
     const resetWidth = Math.min(DEFAULT_WIDTH, maxWidth);
     setWidth(resetWidth);
-
-    try {
-      localStorage.setItem("side-peek-width", resetWidth.toString());
-    } catch (e) {
-      console.error(e, "something went wrong");
-    }
+    writeSidePeekWidth(resetWidth);
   }, []);
 
   if (!isOpen || !peekDocId || !workspaceId) return null;

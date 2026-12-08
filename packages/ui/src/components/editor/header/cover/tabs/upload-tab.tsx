@@ -57,7 +57,9 @@ export function CoverUploadTab({ onSelectCover, onClose }: CoverTabProps) {
       >
         {isUploading ? (
           <div className="flex flex-col items-center gap-2 py-4">
-            <Loader2 className="size-8 animate-spin text-primary" />
+            <span className="inline-flex animate-spin">
+              <Loader2 className="size-8 text-primary" />
+            </span>
             <p className="text-xs font-medium text-foreground">
               {t("uploading")}
             </p>

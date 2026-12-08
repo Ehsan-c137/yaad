@@ -15,6 +15,8 @@ import { useKanbanDragAndDrop } from "./use-kanban-dnd";
 
 export type { KanbanBlockProps, KanbanCard, KanbanColumn };
 
+const EMPTY_COLUMN_CARDS: KanbanCard[] = [];
+
 export function KanbanBlock({ block }: KanbanBlockProps) {
   const { t } = useTranslation("editor");
   const {
@@ -30,8 +32,24 @@ export function KanbanBlock({ block }: KanbanBlockProps) {
     reorderCardColumn,
   } = useKanbanData(block);
 
-  const { draggedCardId, handleDragStart, handleDragOver, handleDrop } =
+  const { handleDragStart, handleDragOver, handleDrop } =
     useKanbanDragAndDrop(reorderCardColumn);
+
+  const cardsByColumn = useMemo(() => {
+    const map = new Map<string, KanbanCard[]>();
+
+    for (const card of cards) {
+      const list = map.get(card.columnId);
+
+      if (list) {
+        list.push(card);
+      } else {
+        map.set(card.columnId, [card]);
+      }
+    }
+
+    return map;
+  }, [cards]);
 
   const actionsValue = useMemo(
     () => ({
@@ -42,7 +60,6 @@ export function KanbanBlock({ block }: KanbanBlockProps) {
       deleteCard,
       updateCardTitle,
       moveCard,
-      draggedCardId,
       handleDragStart,
       handleDragOver,
       handleDrop,
@@ -55,7 +72,6 @@ export function KanbanBlock({ block }: KanbanBlockProps) {
       deleteCard,
       updateCardTitle,
       moveCard,
-      draggedCardId,
       handleDragStart,
       handleDragOver,
       handleDrop,
@@ -80,7 +96,7 @@ export function KanbanBlock({ block }: KanbanBlockProps) {
               <KanbanColumnItem
                 key={col.id}
                 column={col}
-                cards={cards}
+                cards={cardsByColumn.get(col.id) ?? EMPTY_COLUMN_CARDS}
                 isFirstCol={colIdx === 0}
                 isLastCol={colIdx === columns.length - 1}
                 totalColumns={columns.length}

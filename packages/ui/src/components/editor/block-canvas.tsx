@@ -13,12 +13,14 @@ import {
 import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
 import {
   resetDndState as resetSidebarDndState,
-  useSidebarDndStore,
+  useSidebarDraggedPageId,
 } from "@/hooks/sidebar/use-sidebar-dnd";
 import { cn } from "@/lib/utils";
 
 import { TestEditorStateInspector } from "./__dev__/test-editor-state-inspector";
 import { BlockRow } from "./block/block-row";
+
+const EMPTY_BLOCK_IDS: string[] = [];
 
 export function BlockCanvas() {
   const { t } = useTranslation("editor");
@@ -26,9 +28,8 @@ export function BlockCanvas() {
   const addBlock = useDocumentStore((state) => state.addBlock);
   const moveBlock = useDocumentStore((state) => state.moveBlock);
   const { draggedBlockId, dropTargetId } = useBlockDndStore();
-  const { draggedPageId } = useSidebarDndStore();
+  const draggedPageId = useSidebarDraggedPageId();
   const currentDocId = useDocumentStore((state) => state.currentDocument?.id);
-  const pages = useSidebarStore((s) => s.pages);
 
   const isDraggingItem = Boolean(
     draggedBlockId || (draggedPageId && draggedPageId !== currentDocId),
@@ -37,6 +38,7 @@ export function BlockCanvas() {
   const childBlockIds = useDocumentStore(
     (state) => state.currentDocument?.blocks.root.childrenIds,
   );
+  const childBlockCount = childBlockIds?.length ?? -1;
 
   useEffect(() => {
     const handleAddBlock = async () => {
@@ -44,14 +46,16 @@ export function BlockCanvas() {
     };
 
     // When a document is loaded and it has no blocks, add an initial paragraph block if permitted
-    if (!isReadOnly && childBlockIds?.length === 0) {
+    if (!isReadOnly && childBlockCount === 0) {
       void handleAddBlock();
     }
-  }, [childBlockIds, addBlock, isReadOnly]);
+  }, [childBlockCount, addBlock, isReadOnly]);
 
-  const finalChildBlockIds = childBlockIds ?? [];
+  const finalChildBlockIds = childBlockIds ?? EMPTY_BLOCK_IDS;
+  const hasLoadedBlocks = childBlockIds !== undefined;
 
   useEffect(() => {
+    if (!hasLoadedBlocks) return;
     if (typeof window === "undefined" || !window.location.hash) return;
     const targetId = window.location.hash.slice(1);
     if (!targetId) return;
@@ -65,7 +69,7 @@ export function BlockCanvas() {
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [childBlockIds]);
+  }, [hasLoadedBlocks, currentDocId]);
 
   if (!childBlockIds) {
     return null;
@@ -89,7 +93,10 @@ export function BlockCanvas() {
               currentDocId &&
               droppedPageId !== currentDocId
             ) {
-              const descendants = collectPageSubtree(pages, droppedPageId);
+              const descendants = collectPageSubtree(
+                useSidebarStore.getState().pages,
+                droppedPageId,
+              );
 
               if (!descendants.has(currentDocId)) {
                 e.preventDefault();
@@ -126,7 +133,10 @@ export function BlockCanvas() {
               currentDocId &&
               droppedPageId !== currentDocId
             ) {
-              const descendants = collectPageSubtree(pages, droppedPageId);
+              const descendants = collectPageSubtree(
+                useSidebarStore.getState().pages,
+                droppedPageId,
+              );
 
               if (!descendants.has(currentDocId)) {
                 void documentService.attachSubPageBlock(
@@ -215,7 +225,10 @@ export function BlockCanvas() {
               currentDocId &&
               droppedPageId !== currentDocId
             ) {
-              const descendants = collectPageSubtree(pages, droppedPageId);
+              const descendants = collectPageSubtree(
+                useSidebarStore.getState().pages,
+                droppedPageId,
+              );
 
               if (!descendants.has(currentDocId)) {
                 const lastBlockId =

@@ -15,7 +15,6 @@ export interface KanbanActionsContextType {
   moveCard: (cardId: string, direction: "left" | "right") => void;
 
   // Drag & Drop actions
-  draggedCardId: string | null;
   handleDragStart: (e: React.DragEvent, cardId: string) => void;
   handleDragOver: (e: React.DragEvent) => void;
   handleDrop: (e: React.DragEvent, targetColumnId: string) => void;

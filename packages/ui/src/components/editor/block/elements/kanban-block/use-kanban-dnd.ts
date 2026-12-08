@@ -1,32 +1,40 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 export function useKanbanDragAndDrop(
   onDropCardToColumn: (cardId: string, targetColumnId: string) => void,
 ) {
-  const [draggedCardId, setDraggedCardId] = useState<string | null>(null);
+  const draggedCardIdRef = useRef<string | null>(null);
+  const onDropRef = useRef(onDropCardToColumn);
 
-  const handleDragStart = (e: React.DragEvent, cardId: string) => {
-    setDraggedCardId(cardId);
+  useEffect(() => {
+    onDropRef.current = onDropCardToColumn;
+  }, [onDropCardToColumn]);
+
+  const handleDragStart = useCallback((e: React.DragEvent, cardId: string) => {
+    draggedCardIdRef.current = cardId;
     e.dataTransfer.setData("text/plain", cardId);
-  };
+  }, []);
 
-  const handleDragOver = (e: React.DragEvent) => {
+  const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
-  };
+  }, []);
 
-  const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
-    e.preventDefault();
-    const cardId = draggedCardId ?? e.dataTransfer.getData("text/plain");
+  const handleDrop = useCallback(
+    (e: React.DragEvent, targetColumnId: string) => {
+      e.preventDefault();
+      const cardId =
+        draggedCardIdRef.current ?? e.dataTransfer.getData("text/plain");
 
-    if (cardId) {
-      onDropCardToColumn(cardId, targetColumnId);
-    }
+      if (cardId) {
+        onDropRef.current(cardId, targetColumnId);
+      }
 
-    setDraggedCardId(null);
-  };
+      draggedCardIdRef.current = null;
+    },
+    [],
+  );
 
   return {
-    draggedCardId,
     handleDragStart,
     handleDragOver,
     handleDrop,

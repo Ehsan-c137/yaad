@@ -1,7 +1,7 @@
 "use client";
 
 import type { BlockActions } from "@yaad/core/types/actions/block-actions";
-import type { DocumentBlock } from "@yaad/core/types/document";
+import type { DocumentBlock, Tag } from "@yaad/core/types/document";
 
 import { DropdownMenuGroup, DropdownMenuSeparator } from "@ui/dropdown-menu";
 import {
@@ -27,6 +27,8 @@ import { BlockMenuItem } from "./block-menu-item";
 import { BlockMenuLabel } from "./block-menu-label";
 import { BlockTagMenu } from "./block-tag-menu";
 import { BlockTurnIntoSubmenu } from "./block-turn-into-submenu";
+
+const EMPTY_TAGS: Tag[] = [];
 
 interface BlockActionMenuProps {
   block: DocumentBlock;
@@ -107,7 +109,7 @@ export function BlockActionMenu({ block }: BlockActionMenuProps) {
         <BlockTurnIntoSubmenu onChangeType={actions.changeType} />
         <BlockColorSubmenu onApplyColor={actions.applyColor} />
         <BlockTagMenu
-          blockTags={block.tags ?? []}
+          blockTags={block.tags ?? EMPTY_TAGS}
           onRemoveTag={actions.removeTag}
           onAddTag={actions.addTag}
         />

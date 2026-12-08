@@ -7,18 +7,22 @@ import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
 
 import type { KanbanCard, KanbanColumn } from "./types";
 
+const DEFAULT_COLUMNS: KanbanColumn[] = [
+  { id: "todo", title: "To Do" },
+  { id: "in_progress", title: "In Progress" },
+  { id: "done", title: "Done" },
+];
+
+const EMPTY_CARDS: KanbanCard[] = [];
+
 export function useKanbanBlock(block: DocumentBlock) {
   const updateBlockProperties = useDocumentStore(
     (state) => state.updateBlockProperties,
   );
   const pageId = useEditorPageIdContext();
-  const columns: KanbanColumn[] = block.properties?.columns ?? [
-    { id: "todo", title: "To Do" },
-    { id: "in_progress", title: "In Progress" },
-    { id: "done", title: "Done" },
-  ];
+  const columns: KanbanColumn[] = block.properties?.columns ?? DEFAULT_COLUMNS;
 
-  const cards: KanbanCard[] = block.properties?.cards ?? [];
+  const cards: KanbanCard[] = block.properties?.cards ?? EMPTY_CARDS;
 
   const [editingColId, setEditingColId] = useState<string | null>(null);
   const [editingColTitle, setEditingColTitle] = useState("");

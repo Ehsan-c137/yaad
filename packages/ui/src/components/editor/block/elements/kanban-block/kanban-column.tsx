@@ -26,7 +26,7 @@ export function KanbanColumnItem({
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [editingTitle, setEditingTitle] = useState(column.title);
 
-  const colCards = cards.filter((c) => c.columnId === column.id);
+  const colCards = cards;
   const colStyles = getColumnStyles(column);
 
   const handleSaveTitle = () => {

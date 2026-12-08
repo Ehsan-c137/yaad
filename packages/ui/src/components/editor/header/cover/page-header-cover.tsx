@@ -1,5 +1,5 @@
 import { AlertCircle, ImageIcon, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,13 @@ import { useEditorPermissions } from "@/context/use-editor-permissions";
 import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
 import { cn } from "@/lib/utils";
 
-import { CoverPickerModal } from "./cover-picker-modal";
 import { useCoverResolution } from "./use-cover-resolution";
+
+const CoverPickerModal = lazy(() =>
+  import("./cover-picker-modal").then((m) => ({
+    default: m.CoverPickerModal,
+  })),
+);
 
 export function PageHeaderCover() {
   const { t } = useTranslation("editor");
@@ -59,12 +64,16 @@ export function PageHeaderCover() {
           </div>
         </div>
 
-        <CoverPickerModal
-          isOpen={isCoverModalOpen}
-          onClose={() => setIsCoverModalOpen(false)}
-          onSelectCover={(url) => void handleSelectCover(url)}
-          currentCover={coverImage}
-        />
+        {isCoverModalOpen ? (
+          <Suspense fallback={null}>
+            <CoverPickerModal
+              isOpen={isCoverModalOpen}
+              onClose={() => setIsCoverModalOpen(false)}
+              onSelectCover={(url) => void handleSelectCover(url)}
+              currentCover={coverImage}
+            />
+          </Suspense>
+        ) : null}
       </>
     );
   }
@@ -156,12 +165,16 @@ export function PageHeaderCover() {
         )}
       </section>
 
-      <CoverPickerModal
-        isOpen={isCoverModalOpen}
-        onClose={() => setIsCoverModalOpen(false)}
-        onSelectCover={(url) => void handleSelectCover(url)}
-        currentCover={coverImage}
-      />
+      {isCoverModalOpen ? (
+        <Suspense fallback={null}>
+          <CoverPickerModal
+            isOpen={isCoverModalOpen}
+            onClose={() => setIsCoverModalOpen(false)}
+            onSelectCover={(url) => void handleSelectCover(url)}
+            currentCover={coverImage}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

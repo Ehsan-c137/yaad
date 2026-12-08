@@ -1,7 +1,9 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
+import type { Tag } from "@yaad/core/types/document";
+
 import { Button } from "@ui/button";
 import { GripVertical, Plus } from "lucide-react";
-import { useState } from "react";
+import { lazy, memo, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -15,16 +17,23 @@ import { useBlockDnd } from "@/hooks/editor/use-block-dnd";
 import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
 import { cn } from "@/lib/utils";
 
-import { BlockActionMenu } from "../menu/block-action-menu";
-import { COLOR_OPTIONS } from "../menu/menu-constants";
+import { COLOR_OPTIONS_BY_NAME } from "../menu/menu-constants";
 import { BlockRenderer } from "./block-renderer";
 import { BlockTags } from "./block-tags";
+
+const EMPTY_TAGS: Tag[] = [];
+
+const BlockActionMenu = lazy(() =>
+  import("../menu/block-action-menu").then((m) => ({
+    default: m.BlockActionMenu,
+  })),
+);
 
 interface BlockRowProps {
   blockId: string;
 }
 
-export function BlockRow({ blockId }: BlockRowProps) {
+function BlockRowInner({ blockId }: BlockRowProps) {
   const { t } = useTranslation("editor");
   const { isReadOnly } = useEditorPermissions();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -51,9 +60,9 @@ export function BlockRow({ blockId }: BlockRowProps) {
   const activePeersOnBlock = peers.filter((p) => p.activeBlockId === block.id);
 
   const bgColor = block.properties?.bgColor;
-  const backgroundStyle = COLOR_OPTIONS.find(
-    (color) => color.name.toLowerCase() === bgColor?.toLowerCase(),
-  );
+  const backgroundStyle = bgColor
+    ? COLOR_OPTIONS_BY_NAME.get(bgColor.toLowerCase())
+    : undefined;
 
   return (
     <div
@@ -169,7 +178,11 @@ export function BlockRow({ blockId }: BlockRowProps) {
                 sideOffset={4}
                 className="w-60 text-xs"
               >
-                <BlockActionMenu block={block} />
+                {menuOpen ? (
+                  <Suspense fallback={null}>
+                    <BlockActionMenu block={block} />
+                  </Suspense>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -177,9 +190,11 @@ export function BlockRow({ blockId }: BlockRowProps) {
       )}
 
       <div className="max-w-3xl w-full mx-auto flex flex-col">
-        <BlockTags tags={block.tags ?? []} blockId={blockId} />
+        <BlockTags tags={block.tags ?? EMPTY_TAGS} blockId={blockId} />
         <BlockRenderer block={block} />
       </div>
     </div>
   );
 }
+
+export const BlockRow = memo(BlockRowInner);

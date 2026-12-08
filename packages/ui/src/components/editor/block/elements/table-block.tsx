@@ -12,6 +12,11 @@ import { useTranslation } from "react-i18next";
 import { useEditorPageIdContext } from "@/context/use-editor-context";
 import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
 
+const DEFAULT_TABLE_ROWS: string[][] = [
+  ["Header 1", "Header 2"],
+  ["Cell 1", "Cell 2"],
+];
+
 interface TableBlockProps {
   block: DocumentBlock<TableBlockProperties>;
 }
@@ -23,10 +28,7 @@ export function TableBlock({ block }: TableBlockProps) {
   );
   const pageId = useEditorPageIdContext();
 
-  const rows: string[][] = block.properties?.cells ?? [
-    ["Header 1", "Header 2"],
-    ["Cell 1", "Cell 2"],
-  ];
+  const rows: string[][] = block.properties?.cells ?? DEFAULT_TABLE_ROWS;
 
   const colCount = rows[0]?.length || 0;
   const rowCount = rows.length;

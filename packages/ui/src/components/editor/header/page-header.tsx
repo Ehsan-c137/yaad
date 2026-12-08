@@ -4,13 +4,12 @@ import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { Eye, Network, Share2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
 import { EditableContent } from "@/components/editor/block/editable-content";
 import { Link } from "@/components/ui/link";
-import { ShareModal } from "@/components/workspace/share-modal";
 import { useEditorPageIdContext } from "@/context/use-editor-context";
 import { useEditorPermissions } from "@/context/use-editor-permissions";
 import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
@@ -22,6 +21,12 @@ import { PageHeaderCover } from "./cover/page-header-cover";
 import { PageIcon } from "./icon/page-icon";
 import { PageHeaderTags } from "./page-header-tags";
 import { SyncStatusIndicator } from "./sync-status-indicator";
+
+const ShareModal = lazy(() =>
+  import("@/components/workspace/share-modal").then((m) => ({
+    default: m.ShareModal,
+  })),
+);
 
 export function PageHeader() {
   const { t } = useTranslation(["common", "editor"]);
@@ -78,16 +83,18 @@ export function PageHeader() {
         <PageHeaderTags />
       </div>
 
-      {isLoggedIn && (
-        <ShareModal
-          open={isShareOpen}
-          onOpenChange={setIsShareOpen}
-          workspaceId={workspaceId}
-          workspaceName={workspace?.name}
-          workspaceIcon={workspace?.icon}
-          pageId={pageId}
-        />
-      )}
+      {isLoggedIn && isShareOpen ? (
+        <Suspense fallback={null}>
+          <ShareModal
+            open={isShareOpen}
+            onOpenChange={setIsShareOpen}
+            workspaceId={workspaceId}
+            workspaceName={workspace?.name}
+            workspaceIcon={workspace?.icon}
+            pageId={pageId}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
@@ -129,19 +136,20 @@ function PageHeaderTitle() {
   if (pageId !== prevPageId) {
     setPrevPageId(pageId);
     setExitingTitle({ id: prevPageId ?? "", text: prevTitle });
+    setPrevTitle(titleText);
+  } else if (titleText !== prevTitle) {
+    setPrevTitle(titleText);
   }
 
-  useEffect(() => {
-    setPrevTitle(titleText);
-  }, [titleText]);
+  const hasExitingTitle = Boolean(exitingTitle);
 
   useEffect(() => {
-    if (!exitingTitle) return;
+    if (!hasExitingTitle) return;
     const timer = setTimeout(() => {
       setExitingTitle(null);
     }, 250);
     return () => clearTimeout(timer);
-  }, [exitingTitle]);
+  }, [hasExitingTitle]);
 
   const handleTitleChange = async (newTitle: string) => {
     if (isReadOnly) return;

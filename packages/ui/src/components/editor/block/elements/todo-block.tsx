@@ -33,39 +33,36 @@ export function TodoBlock({ block }: TodoBlockProps) {
   const isChecked = Boolean(block.properties?.checked);
   const [isBouncing, setIsBouncing] = useState(false);
   const [isJustChecked, setIsJustChecked] = useState(false);
-  const prevCheckedRef = useRef(isChecked);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (prevCheckedRef.current !== isChecked) {
-      prevCheckedRef.current = isChecked;
-      setIsBouncing(true);
-
-      if (isChecked) {
-        setIsJustChecked(true);
-      }
-
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-
-      timerRef.current = setTimeout(() => {
-        setIsBouncing(false);
-        setIsJustChecked(false);
-      }, 300);
-    }
-
     return () => {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
     };
-  }, [isChecked]);
+  }, []);
 
   const handleToggleCheck = () => {
     if (isReadOnly) return;
+
+    const nextChecked = !isChecked;
+    setIsBouncing(true);
+    if (nextChecked) {
+      setIsJustChecked(true);
+    }
+
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+
+    timerRef.current = setTimeout(() => {
+      setIsBouncing(false);
+      setIsJustChecked(false);
+    }, 300);
+
     void updateBlockProperties(block.id, pageId, {
-      checked: !isChecked,
+      checked: nextChecked,
     });
   };
 

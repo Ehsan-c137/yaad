@@ -21,6 +21,47 @@ interface CodeBlockProps {
   block: DocumentBlock<CodeBlockProperties>;
 }
 
+const LANGUAGE_ALIASES: Record<string, string> = {
+  ts: "typescript",
+  typescript: "typescript",
+  js: "javascript",
+  javascript: "javascript",
+  jsx: "jsx",
+  tsx: "tsx",
+  html: "html",
+  htm: "html",
+  css: "css",
+  json: "json",
+  rs: "rust",
+  rust: "rust",
+};
+
+const DISPLAY_LABELS: Record<string, string> = {
+  Ts: "TypeScript",
+  Js: "JavaScript",
+  Html: "HTML",
+  Css: "CSS",
+  Json: "JSON",
+  Rs: "Rust",
+};
+
+function formatLanguageLabel(language: string) {
+  const normalized = language
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (match) => match.toUpperCase());
+
+  return DISPLAY_LABELS[normalized] ?? normalized;
+}
+
+const LANGUAGE_KEYS = Object.keys(bundledLanguages ?? {}).sort((a, b) =>
+  a.localeCompare(b),
+);
+const LANGUAGE_SET = new Set(LANGUAGE_KEYS);
+const LANGUAGE_OPTIONS = LANGUAGE_KEYS.map((value) => ({
+  value,
+  label: formatLanguageLabel(value),
+}));
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -30,48 +71,12 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#039;");
 }
 
-const languageOptions = Object.keys(bundledLanguages ?? {}).sort((a, b) =>
-  a.localeCompare(b),
-);
-
-function formatLanguageLabel(language: string) {
-  const normalized = language
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (match) => match.toUpperCase());
-
-  const labels: Record<string, string> = {
-    Ts: "TypeScript",
-    Js: "JavaScript",
-    Html: "HTML",
-    Css: "CSS",
-    Json: "JSON",
-    Rs: "Rust",
-  };
-
-  return labels[normalized] ?? normalized;
-}
-
 function normalizeLanguage(language: string) {
   const normalized = language.toLowerCase();
 
-  const aliases: Record<string, string> = {
-    ts: "typescript",
-    typescript: "typescript",
-    js: "javascript",
-    javascript: "javascript",
-    jsx: "jsx",
-    tsx: "tsx",
-    html: "html",
-    htm: "html",
-    css: "css",
-    json: "json",
-    rs: "rust",
-    rust: "rust",
-  };
-
   return (
-    aliases[normalized] ??
-    (languageOptions.includes(normalized) ? normalized : "typescript")
+    LANGUAGE_ALIASES[normalized] ??
+    (LANGUAGE_SET.has(normalized) ? normalized : "typescript")
   );
 }
 
@@ -90,12 +95,9 @@ export function CodeBlock({ block }: CodeBlockProps) {
   const [highlightedHtml, setHighlightedHtml] = useState("");
 
   useEffect(() => {
-    let isMounted = true;
+    if (!text) return;
 
-    if (!text) {
-      setHighlightedHtml("");
-      return;
-    }
+    let isMounted = true;
 
     const timer = setTimeout(() => {
       void (async () => {
@@ -122,6 +124,8 @@ export function CodeBlock({ block }: CodeBlockProps) {
     };
   }, [language, text]);
 
+  const effectiveHighlightedHtml = text ? highlightedHtml : "";
+
   return (
     <div
       className={cn(
@@ -139,24 +143,24 @@ export function CodeBlock({ block }: CodeBlockProps) {
           }
           className="cursor-pointer border-none bg-transparent text-background outline-none"
         >
-          {languageOptions.map((languageName) => (
+          {LANGUAGE_OPTIONS.map((option) => (
             <option
-              key={languageName}
-              value={languageName}
+              key={option.value}
+              value={option.value}
               className="bg-background text-foreground"
             >
-              {formatLanguageLabel(languageName)}
+              {option.label}
             </option>
           ))}
         </select>
       </div>
 
       <div className="relative overflow-x-auto p-3">
-        {highlightedHtml ? (
+        {effectiveHighlightedHtml ? (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-x-auto p-3"
-            dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+            dangerouslySetInnerHTML={{ __html: effectiveHighlightedHtml }}
           />
         ) : null}
 

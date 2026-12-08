@@ -39,7 +39,9 @@ export function TagList({
   const canEdit = !readOnly && !!onAddTag && !!onRemoveTag && showAddButton;
 
   useEffect(() => {
-    addTags(tags);
+    if (tags.length > 0) {
+      addTags(tags);
+    }
   }, [addTags, tags]);
 
   if (!hasTags && !canEdit) {

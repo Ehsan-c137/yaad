@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { CollabPeer } from "@/hooks/editor/use-collab";
 import type {
@@ -34,15 +34,22 @@ export function RemoteCursorOverlay({
 }: RemoteCursorOverlayProps) {
   const [visualStates, setVisualStates] = useState<PeerVisualState[]>([]);
 
+  const activePeers = useMemo(
+    () =>
+      peers.filter(
+        (p) => p.activeBlockId === blockId && p.cursor !== undefined,
+      ),
+    [peers, blockId],
+  );
+  const hasActivePeers = activePeers.length > 0;
+
   useEffect(() => {
+    if (!hasActivePeers) return;
+
     const container = containerRef.current;
     if (!container) return;
 
     const computePositions = () => {
-      const activePeers = peers.filter(
-        (p) => p.activeBlockId === blockId && p.cursor !== undefined,
-      );
-
       const states: PeerVisualState[] = activePeers.map((peer) => {
         const offset = peer.cursor?.offset ?? 0;
         const caret = getCaretCoordinates(container, offset);
@@ -79,9 +86,9 @@ export function RemoteCursorOverlay({
       window.removeEventListener("resize", handleResize);
       observer.disconnect();
     };
-  }, [peers, blockId, containerRef]);
+  }, [hasActivePeers, activePeers, containerRef]);
 
-  if (visualStates.length === 0) return null;
+  if (!hasActivePeers || visualStates.length === 0) return null;
 
   return (
     <div

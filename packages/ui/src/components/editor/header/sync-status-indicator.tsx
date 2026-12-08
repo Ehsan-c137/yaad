@@ -32,7 +32,9 @@ export function SyncStatusIndicator() {
         className="flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-600 dark:text-sky-400 select-none transition-colors"
         title={t("syncing")}
       >
-        <RotateCw className="size-3.5 animate-spin" />
+        <span className="inline-flex animate-spin">
+          <RotateCw className="size-3.5" />
+        </span>
         <span>{t("syncing")}</span>
       </div>
     );

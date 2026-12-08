@@ -22,6 +22,10 @@ export const TURN_INTO_OPTIONS = [
   { label: "Quote", type: "quote" as BlockType, icon: Quote },
 ];
 
+export const TURN_INTO_OPTIONS_MAP = new Map(
+  TURN_INTO_OPTIONS.map((option) => [option.type, option]),
+);
+
 export const COLOR_OPTIONS = [
   { name: "Default", textClass: "text-inherit", bgClass: "bg-transparent" },
   { name: "Gray", textClass: "text-neutral-500", bgClass: "bg-neutral-500/10" },
@@ -66,3 +70,7 @@ export const COLOR_OPTIONS = [
     bgClass: "bg-red-500/10",
   },
 ];
+
+export const COLOR_OPTIONS_BY_NAME = new Map(
+  COLOR_OPTIONS.map((color) => [color.name.toLowerCase(), color]),
+);

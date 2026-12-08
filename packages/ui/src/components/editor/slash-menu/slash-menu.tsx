@@ -55,11 +55,24 @@ export function SlashMenu({
 }: SlashMenuProps) {
   const { t } = useTranslation("editor");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [prevQuery, setPrevQuery] = useState(query);
   const [isKeyboardNav, setIsKeyboardNav] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [layout, setLayout] = useState<MenuLayout | null>(null);
 
+  if (query !== prevQuery) {
+    setPrevQuery(query);
+    setSelectedIndex(0);
+  }
+
   const menuRef = useRef<HTMLDivElement>(null);
+  const onSelectRef = useRef(onSelect);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+    onCloseRef.current = onClose;
+  }, [onSelect, onClose]);
 
   useEffect(() => setMounted(true), []);
 
@@ -93,43 +106,48 @@ export function SlashMenu({
     [filteredOptions.length],
   );
 
-  // Reset selection index when query changes
+  const selectedIndexRef = useRef(selectedIndex);
+  const filteredOptionsRef = useRef(filteredOptions);
+
   useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
+    selectedIndexRef.current = selectedIndex;
+    filteredOptionsRef.current = filteredOptions;
+  }, [selectedIndex, filteredOptions]);
 
   // Keep selected item scrolled into view via direct ref
   useEffect(() => {
     itemRefs.current[selectedIndex]?.scrollIntoView({ block: "nearest" });
   }, [selectedIndex, itemRefs]);
 
+  const { top: posTop, left: posLeft, anchorTop: posAnchorTop } = position;
+
   // Layout & collision positioning with resize observer
   useLayoutEffect(() => {
     const updateLayout = () => {
-      setLayout(calculateMenuLayout(position));
+      setLayout(
+        calculateMenuLayout({
+          top: posTop,
+          left: posLeft,
+          anchorTop: posAnchorTop,
+        }),
+      );
     };
 
     updateLayout();
     window.addEventListener("resize", updateLayout);
     return () => window.removeEventListener("resize", updateLayout);
-  }, [
-    position.top,
-    position.left,
-    position.anchorTop,
-    filteredOptions.length,
-    position,
-  ]);
+  }, [posTop, posLeft, posAnchorTop]);
 
   // Dismiss on click/touch outside or scroll outside
   useEffect(() => {
     const handleDismiss = (e: Event) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        onClose();
+        onCloseRef.current();
       }
     };
 
     document.addEventListener("mousedown", handleDismiss);
-    document.addEventListener("touchstart", handleDismiss);
+    document.addEventListener("touchstart", handleDismiss, { passive: true });
     window.addEventListener("scroll", handleDismiss, {
       capture: true,
       passive: true,
@@ -140,47 +158,48 @@ export function SlashMenu({
       document.removeEventListener("touchstart", handleDismiss);
       window.removeEventListener("scroll", handleDismiss, { capture: true });
     };
-  }, [onClose]);
+  }, []);
 
   // Keyboard navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (filteredOptions.length === 0) return;
+      const options = filteredOptionsRef.current;
+      if (options.length === 0) return;
 
       switch (e.key) {
         case "ArrowDown":
           e.preventDefault();
           setIsKeyboardNav(true);
-          setSelectedIndex((prev) => (prev + 1) % filteredOptions.length);
+          setSelectedIndex((prev) => (prev + 1) % options.length);
           break;
 
         case "ArrowUp":
           e.preventDefault();
           setIsKeyboardNav(true);
           setSelectedIndex((prev) =>
-            prev === 0 ? filteredOptions.length - 1 : prev - 1,
+            prev === 0 ? options.length - 1 : prev - 1,
           );
           break;
 
         case "Enter":
           e.preventDefault();
 
-          if (filteredOptions[selectedIndex]) {
-            onSelect(filteredOptions[selectedIndex]);
+          if (options[selectedIndexRef.current]) {
+            onSelectRef.current(options[selectedIndexRef.current]);
           }
 
           break;
 
         case "Escape":
           e.preventDefault();
-          onClose();
+          onCloseRef.current();
           break;
       }
     };
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [filteredOptions, selectedIndex, onSelect, onClose]);
+  }, []);
 
   if (filteredOptions.length === 0 || !mounted) return null;
 
