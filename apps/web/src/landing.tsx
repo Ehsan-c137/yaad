@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router";
 
 import "@/i18n";
-import { LandingPage } from "@/components/pages/landing-page";
+import { LandingPage } from "@/components/pages/landing-page/landing-page";
 import "@yaad/ui/assets/globals.css";
 import "@yaad/ui/assets/landing.css";
 

@@ -1,5 +1,6 @@
+import { WorkspaceLayoutSkeleton } from "@ui/skeleton";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -8,12 +9,32 @@ import {
   useParams,
 } from "react-router";
 
-import { EditorShell } from "@/components/editor/editor-shell";
-import { MainLayout } from "@/components/layout/main-layout";
-import { HomePage } from "@/components/pages/home-page";
-import { WorkspaceHomePage } from "@/components/pages/workspace-page";
 import { Providers } from "@/providers/providers-index";
 import { useWorkspaceStore } from "@/store/use-workspace-store";
+
+const MainLayout = lazy(() =>
+  import("@/components/layout/main-layout").then((m) => ({
+    default: m.MainLayout,
+  })),
+);
+
+const HomePage = lazy(() =>
+  import("@/components/pages/home-page").then((m) => ({
+    default: m.HomePage,
+  })),
+);
+
+const WorkspaceHomePage = lazy(() =>
+  import("@/components/pages/workspace-page").then((m) => ({
+    default: m.WorkspaceHomePage,
+  })),
+);
+
+const EditorShell = lazy(() =>
+  import("@/components/editor/editor-shell").then((m) => ({
+    default: m.EditorShell,
+  })),
+);
 
 const TrashPage = lazy(() =>
   import("@/components/pages/trash-page").then((m) => ({
@@ -72,7 +93,13 @@ export default function App() {
     <BrowserRouter>
       <Providers windowControls={desktopWindowControls}>
         <Routes>
-          <Route element={<MainLayout />}>
+          <Route
+            element={
+              <Suspense fallback={<WorkspaceLayoutSkeleton />}>
+                <MainLayout />
+              </Suspense>
+            }
+          >
             <Route path="/" element={<HomePage />} />
             <Route path="/calendar" element={<DaymarkCalendar />} />
             <Route

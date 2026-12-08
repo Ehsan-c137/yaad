@@ -1,5 +1,4 @@
 import { WorkspaceLayoutSkeleton } from "@ui/skeleton";
-import { Analytics } from "@vercel/analytics/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -13,6 +12,12 @@ import { Providers } from "@/providers/providers-index";
 import { useWorkspaceStore } from "@/store/use-workspace-store";
 
 import { PwaManager } from "./pwa-manager";
+
+const Analytics = lazy(() =>
+  import("@vercel/analytics/react").then((m) => ({
+    default: m.Analytics,
+  })),
+);
 
 const MainLayout = lazy(() =>
   import("@/components/layout/main-layout").then((m) => ({
@@ -110,10 +115,20 @@ function PageGraphRoute() {
 }
 
 export default function App() {
+  const [hasHydrated, setHasHydrated] = useState(false);
+
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
+
   return (
     <BrowserRouter>
       <PwaManager />
-      {!import.meta.env.DEV && <Analytics />}
+      {!import.meta.env.DEV && hasHydrated ? (
+        <Suspense fallback={null}>
+          <Analytics />
+        </Suspense>
+      ) : null}
       <Providers>
         <Routes>
           <Route path="/" element={<RootRedirect />} />

@@ -110,6 +110,121 @@ function mpaDevPlugin(): Plugin {
   };
 }
 
+function optimizeLucideImportsPlugin(): Plugin {
+  const iconMap = new Map<string, string>();
+  let initialized = false;
+
+  function ensureIconMap() {
+    if (initialized) return;
+    initialized = true;
+
+    const candidates = [
+      path.resolve(
+        import.meta.dirname,
+        "../../packages/ui/node_modules/lucide-react/dist/esm",
+      ),
+      path.resolve(
+        import.meta.dirname,
+        "../../node_modules/lucide-react/dist/esm",
+      ),
+    ];
+
+    const esmDir = candidates.find((dir) =>
+      fs.existsSync(path.join(dir, "lucide-react.mjs")),
+    );
+
+    if (!esmDir) return;
+
+    const entryContent = fs.readFileSync(
+      path.join(esmDir, "lucide-react.mjs"),
+      "utf8",
+    );
+    const exportLineRegex =
+      /export\s*\{([^}]+)\}\s*from\s*['"](\.\/icons\/[^'"]+)['"];?/g;
+
+    for (const match of entryContent.matchAll(exportLineRegex)) {
+      const specifiers = match[1];
+      const relPath = match[2];
+      const absIconPath = path.resolve(esmDir, relPath);
+
+      for (const spec of specifiers.split(",")) {
+        const parts = spec.trim().split(/\s+as\s+/);
+        const exportedName = (parts[1] ?? parts[0])?.trim();
+
+        if (exportedName) {
+          iconMap.set(exportedName, absIconPath);
+        }
+      }
+    }
+  }
+
+  return {
+    name: "vite-plugin-optimize-lucide-imports",
+    enforce: "pre",
+    transform(code: string, id: string) {
+      if (id.includes("node_modules") || !code.includes("lucide-react")) {
+        return null;
+      }
+
+      if (!/\.(?:tsx?|jsx?|mjs)$/.test(id.split("?")[0] ?? "")) {
+        return null;
+      }
+
+      ensureIconMap();
+
+      if (iconMap.size === 0) return null;
+
+      let changed = false;
+      const importRegex =
+        /import\s*\{([^}]+)\}\s*from\s*['"]lucide-react['"];?/g;
+
+      const transformed = code.replace(importRegex, (fullMatch, specs) => {
+        const directImports: string[] = [];
+        const remainingSpecs: string[] = [];
+
+        for (const rawSpec of String(specs).split(",")) {
+          const spec = rawSpec.trim();
+          if (!spec) continue;
+
+          if (spec.startsWith("type ")) {
+            remainingSpecs.push(spec);
+            continue;
+          }
+
+          const [importedRaw, aliasRaw] = spec.split(/\s+as\s+/);
+          const importedName = importedRaw.trim();
+          const localName = (aliasRaw ?? importedName).trim();
+          const iconPath = iconMap.get(importedName);
+
+          if (iconPath) {
+            directImports.push(
+              `import ${localName} from ${JSON.stringify(iconPath)};`,
+            );
+          } else {
+            remainingSpecs.push(spec);
+          }
+        }
+
+        if (directImports.length === 0) {
+          return fullMatch;
+        }
+
+        changed = true;
+
+        if (remainingSpecs.length > 0) {
+          directImports.push(
+            `import { ${remainingSpecs.join(", ")} } from "lucide-react";`,
+          );
+        }
+
+        return directImports.join("\n");
+      });
+
+      return changed ? { code: transformed, map: null } : null;
+    },
+  };
+}
+
 export default defineConfig(() => ({
   plugins: [
     atAliasPlugin(
@@ -117,6 +232,7 @@ export default defineConfig(() => ({
       path.resolve(import.meta.dirname, "../../packages/ui/src"),
       path.resolve(import.meta.dirname, "../../packages/core/src"),
     ),
+    optimizeLucideImportsPlugin(),
     viteCompression({ algorithm: "brotliCompress" }),
     react(),
     tailwindcss(),
