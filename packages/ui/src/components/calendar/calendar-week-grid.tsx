@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useMemo, useRef } from "react";
 
 import type { TimeIndicatorValue } from "./grid/grid-constants";
 import type { CalendarCategory, CalendarEvent } from "./types";
@@ -44,7 +44,10 @@ export const CalendarWeekGrid: React.FC<CalendarWeekGridProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Quick lookup for category by id
-  const categoryMap = new Map(categories.map((c) => [c.id, c]));
+  const categoryMap = useMemo(
+    () => new Map(categories.map((c) => [c.id, c])),
+    [categories],
+  );
 
   // Calculate current time line top offset
   const currentIndicatorTop = calculateIndicatorTop(
@@ -53,11 +56,24 @@ export const CalendarWeekGrid: React.FC<CalendarWeekGridProps> = ({
     START_HOUR,
   );
 
-  // Filter events whose category is checked
-  const visibleEvents = events.filter((evt) => {
-    const cat = categoryMap.get(evt.calendarId);
-    return cat ? cat.checked : true;
-  });
+  // Pre-group visible events by date for O(1) lookup per column
+  const eventsByDate = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+
+    for (const evt of events) {
+      const cat = categoryMap.get(evt.calendarId);
+      if (cat && !cat.checked) continue;
+
+      const list = map.get(evt.date);
+      if (list) {
+        list.push(evt);
+      } else {
+        map.set(evt.date, [evt]);
+      }
+    }
+
+    return map;
+  }, [events, categoryMap]);
 
   // Auto-scroll near current hour on mount
   React.useEffect(() => {
@@ -135,9 +151,8 @@ export const CalendarWeekGrid: React.FC<CalendarWeekGridProps> = ({
 
           {/* Individual Day Columns with Events */}
           {days.map((day) => {
-            const dayEvents = visibleEvents.filter(
-              (evt) => evt.date === day.dateStr,
-            );
+            const dayEvents: CalendarEvent[] =
+              eventsByDate.get(day.dateStr) ?? [];
 
             return (
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events

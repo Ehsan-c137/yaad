@@ -42,9 +42,11 @@ export const CalendarSearchDialog: React.FC<CalendarSearchDialogProps> = ({
 
     return events.filter(
       (evt) =>
-        (evt.title.toLowerCase().includes(trimmed) ||
-          evt.description?.toLowerCase().includes(trimmed)) ??
-        categoryMap.get(evt.calendarId)?.name.toLowerCase().includes(trimmed),
+        evt.title.toLowerCase().includes(trimmed) ||
+        Boolean(evt.description?.toLowerCase().includes(trimmed)) ||
+        Boolean(
+          categoryMap.get(evt.calendarId)?.name.toLowerCase().includes(trimmed),
+        ),
     );
   }, [events, query, categoryMap]);
 
@@ -84,7 +86,7 @@ export const CalendarSearchDialog: React.FC<CalendarSearchDialogProps> = ({
                       onSelectEvent(event);
                       onClose();
                     }}
-                    className="flex items-center justify-between gap-3 rounded-xl p-2 cursor-pointer"
+                    className="cv-auto flex items-center justify-between gap-3 rounded-xl p-2 cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span

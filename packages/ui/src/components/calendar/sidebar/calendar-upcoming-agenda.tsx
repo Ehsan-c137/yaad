@@ -22,6 +22,30 @@ export const CalendarUpcomingAgenda: React.FC<CalendarUpcomingAgendaProps> = ({
     [categories],
   );
 
+  const eventsByDate = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+
+    for (const evt of events) {
+      const cat = categoryMap.get(evt.calendarId);
+      if (cat && !cat.checked) continue;
+
+      const bucket = map.get(evt.date);
+      if (bucket) {
+        bucket.push(evt);
+      } else {
+        map.set(evt.date, [evt]);
+      }
+    }
+
+    for (const bucket of map.values()) {
+      if (bucket.length > 1) {
+        bucket.sort((a, b) => a.startTime.localeCompare(b.startTime));
+      }
+    }
+
+    return map;
+  }, [events, categoryMap]);
+
   // Build dynamic upcoming 7 days starting from currentDate
   const upcomingDays = useMemo(() => {
     const list = [];
@@ -41,12 +65,7 @@ export const CalendarUpcomingAgenda: React.FC<CalendarUpcomingAgendaProps> = ({
         headerLabel = `Tomorrow, ${dayName} ${dayNum}`;
       }
 
-      const dayEvents = events
-        .filter((evt) => {
-          const cat = categoryMap.get(evt.calendarId);
-          return evt.date === dateStr && (cat ? cat.checked : true);
-        })
-        .sort((a, b) => a.startTime.localeCompare(b.startTime));
+      const dayEvents = eventsByDate.get(dateStr) ?? [];
 
       list.push({
         date: d,
@@ -58,7 +77,7 @@ export const CalendarUpcomingAgenda: React.FC<CalendarUpcomingAgendaProps> = ({
     }
 
     return list;
-  }, [currentDate, events, categoryMap]);
+  }, [currentDate, eventsByDate]);
 
   return (
     <div className="flex flex-col gap-3">

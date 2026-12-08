@@ -18,6 +18,18 @@ export interface CalendarMobileStripProps {
   eventDatesSet: Set<string>;
 }
 
+const MOBILE_WEEKDAY_HEADERS = (
+  <div className="grid grid-cols-7 text-center pb-1 text-[11px] font-medium text-muted-foreground">
+    <span>M</span>
+    <span>T</span>
+    <span>W</span>
+    <span>T</span>
+    <span>F</span>
+    <span>S</span>
+    <span>S</span>
+  </div>
+);
+
 export const CalendarMobileStrip: React.FC<CalendarMobileStripProps> = ({
   currentDate,
   currentDateStr,
@@ -31,13 +43,15 @@ export const CalendarMobileStrip: React.FC<CalendarMobileStripProps> = ({
   eventDatesSet,
 }) => {
   const isTodaySelected = currentDateStr === todayStr;
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
 
   const monthTitle = useMemo(() => {
-    return currentDate.toLocaleDateString("en-US", {
+    return new Date(year, month, 1).toLocaleDateString("en-US", {
       month: "short",
       year: "numeric",
     });
-  }, [currentDate]);
+  }, [year, month]);
 
   const weekDays = useMemo(() => {
     return getWeekDays(currentDate, todayStr);
@@ -59,12 +73,16 @@ export const CalendarMobileStrip: React.FC<CalendarMobileStripProps> = ({
           className="flex items-center gap-1.5 font-bold text-[15px] text-foreground hover:text-primary transition-colors"
         >
           <span>{monthTitle}</span>
-          <ChevronDown
-            className={`size-4 text-muted-foreground transition-transform duration-200 ${
+          <span
+            className={`inline-flex transition-transform duration-200 ${
               isExpanded ? "rotate-180" : ""
             }`}
-            strokeWidth={1.5}
-          />
+          >
+            <ChevronDown
+              className="size-4 text-muted-foreground"
+              strokeWidth={1.5}
+            />
+          </span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -110,15 +128,7 @@ export const CalendarMobileStrip: React.FC<CalendarMobileStripProps> = ({
       {/* EXPANDED FULL MONTH GRID */}
       {isExpanded && (
         <div className="pb-3 pt-1 border-t border-border/50 animate-in fade-in duration-150">
-          <div className="grid grid-cols-7 text-center pb-1 text-[11px] font-medium text-muted-foreground">
-            <span>M</span>
-            <span>T</span>
-            <span>W</span>
-            <span>T</span>
-            <span>F</span>
-            <span>S</span>
-            <span>S</span>
-          </div>
+          {MOBILE_WEEKDAY_HEADERS}
           <div className="grid grid-cols-7 text-center gap-y-1 text-[12px]">
             {miniMonthDays.map((cell) => {
               const isSelected = cell.dateStr === currentDateStr;

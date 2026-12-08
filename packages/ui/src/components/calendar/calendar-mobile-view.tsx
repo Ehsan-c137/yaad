@@ -8,7 +8,7 @@ import { Plus } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
 import type { CalendarMobileViewProps } from "./mobile/types";
-import type { CalendarMobileTab } from "./types";
+import type { CalendarEvent, CalendarMobileTab } from "./types";
 
 import { CalendarMobileAgenda } from "./mobile/calendar-mobile-agenda";
 import { CalendarMobileDock } from "./mobile/calendar-mobile-dock";
@@ -54,24 +54,20 @@ export const CalendarMobileView: React.FC<CalendarMobileViewProps> = ({
   );
   const todayStr = useMemo(() => getTodayDateString(), []);
 
-  // Filter visible events based on category.checked
-  const visibleEvents = useMemo(() => {
-    return events.filter((evt) => {
+  // Filter visible events and build eventDatesSet in a single pass
+  const { visibleEvents, eventDatesSet } = useMemo(() => {
+    const filtered: CalendarEvent[] = [];
+    const dateSet = new Set<string>();
+
+    for (const evt of events) {
       const cat = categoryMap.get(evt.calendarId);
-      return cat ? cat.checked : true;
-    });
-  }, [events, categoryMap]);
-
-  // Set of dates that have active events (for dot indicators)
-  const eventDatesSet = useMemo(() => {
-    const set = new Set<string>();
-
-    for (const evt of visibleEvents) {
-      set.add(evt.date);
+      if (cat && !cat.checked) continue;
+      filtered.push(evt);
+      dateSet.add(evt.date);
     }
 
-    return set;
-  }, [visibleEvents]);
+    return { visibleEvents: filtered, eventDatesSet: dateSet };
+  }, [events, categoryMap]);
 
   // Week navigation
   const handlePrevWeek = () => {

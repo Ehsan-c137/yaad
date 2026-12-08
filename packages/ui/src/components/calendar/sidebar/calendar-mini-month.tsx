@@ -4,7 +4,19 @@ import {
   getTodayDateString,
 } from "@yaad/core/store/use-calendar-store";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
+
+const MINI_CAL_WEEKDAYS = (
+  <div className="grid grid-cols-7 text-center pb-1 text-[11px] font-medium text-muted-foreground">
+    <span>M</span>
+    <span>T</span>
+    <span>W</span>
+    <span>T</span>
+    <span>F</span>
+    <span>S</span>
+    <span>S</span>
+  </div>
+);
 
 interface CalendarMiniMonthProps {
   currentDate: Date;
@@ -15,15 +27,21 @@ export const CalendarMiniMonth: React.FC<CalendarMiniMonthProps> = ({
   currentDate,
   onSelectDate,
 }) => {
+  const currentYear = currentDate.getFullYear();
+  const currentMonth = currentDate.getMonth();
+  const [prevMonthKey, setPrevMonthKey] = useState(
+    `${currentYear}-${currentMonth}`,
+  );
   const [miniCalMonth, setMiniCalMonth] = useState(
-    () => new Date(currentDate.getFullYear(), currentDate.getMonth(), 1),
+    () => new Date(currentYear, currentMonth, 1),
   );
 
-  useEffect(() => {
-    setMiniCalMonth(
-      new Date(currentDate.getFullYear(), currentDate.getMonth(), 1),
-    );
-  }, [currentDate]);
+  const currentMonthKey = `${currentYear}-${currentMonth}`;
+
+  if (currentMonthKey !== prevMonthKey) {
+    setPrevMonthKey(currentMonthKey);
+    setMiniCalMonth(new Date(currentYear, currentMonth, 1));
+  }
 
   const todayStr = useMemo(() => getTodayDateString(), []);
   const selectedDateStr = useMemo(
@@ -33,13 +51,13 @@ export const CalendarMiniMonth: React.FC<CalendarMiniMonthProps> = ({
 
   const handlePrevMonth = () => {
     setMiniCalMonth(
-      new Date(miniCalMonth.getFullYear(), miniCalMonth.getMonth() - 1, 1),
+      (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1),
     );
   };
 
   const handleNextMonth = () => {
     setMiniCalMonth(
-      new Date(miniCalMonth.getFullYear(), miniCalMonth.getMonth() + 1, 1),
+      (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1),
     );
   };
 
@@ -144,15 +162,7 @@ export const CalendarMiniMonth: React.FC<CalendarMiniMonthProps> = ({
       </div>
 
       {/* Weekday headers: M T W T F S S */}
-      <div className="grid grid-cols-7 text-center pb-1 text-[11px] font-medium text-muted-foreground">
-        <span>M</span>
-        <span>T</span>
-        <span>W</span>
-        <span>T</span>
-        <span>F</span>
-        <span>S</span>
-        <span>S</span>
-      </div>
+      {MINI_CAL_WEEKDAYS}
 
       {/* Mini Calendar Grid */}
       <div className="grid grid-cols-7 text-center gap-y-1 text-[12px]">

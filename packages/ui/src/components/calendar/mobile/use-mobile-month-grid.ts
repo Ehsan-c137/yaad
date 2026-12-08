@@ -14,10 +14,11 @@ export function useMobileMonthGrid({
   isExpanded,
   eventDatesSet,
 }: UseMobileMonthGridOptions): MiniMonthCell[] {
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
   return useMemo(() => {
     if (!isExpanded) return [];
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
 
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
@@ -68,5 +69,5 @@ export function useMobileMonthGrid({
     }
 
     return cells;
-  }, [isExpanded, currentDate, eventDatesSet]);
+  }, [isExpanded, year, month, eventDatesSet]);
 }

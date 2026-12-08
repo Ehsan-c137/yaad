@@ -2,22 +2,37 @@ import {
   getTodayDateString,
   useCalendarStore,
 } from "@yaad/core/store/use-calendar-store";
-import React, { useMemo, useState } from "react";
+import React, { lazy, Suspense, useMemo, useState } from "react";
 
 import type { CalendarEvent } from "./types";
 
 import { CalendarDayGrid } from "./calendar-day-grid";
-import { CalendarEventModal } from "./calendar-event-modal";
 import { CalendarEventPopover } from "./calendar-event-popover";
 import { CalendarHeader } from "./calendar-header";
 import { CalendarMobileView } from "./calendar-mobile-view";
 import { CalendarMonthGrid } from "./calendar-month-grid";
-import { CalendarProviderModal } from "./calendar-provider-modal";
-import { CalendarSearchDialog } from "./calendar-search-dialog";
 import { CalendarSidebarRight } from "./calendar-sidebar-right";
 import { CalendarWeekGrid } from "./calendar-week-grid";
 import { useCalendarNavigation } from "./hooks/use-calendar-navigation";
 import { useCurrentTime } from "./use-current-time";
+
+const CalendarEventModal = lazy(() =>
+  import("./calendar-event-modal").then((m) => ({
+    default: m.CalendarEventModal,
+  })),
+);
+
+const CalendarSearchDialog = lazy(() =>
+  import("./calendar-search-dialog").then((m) => ({
+    default: m.CalendarSearchDialog,
+  })),
+);
+
+const CalendarProviderModal = lazy(() =>
+  import("./calendar-provider-modal").then((m) => ({
+    default: m.CalendarProviderModal,
+  })),
+);
 
 export const DaymarkCalendar: React.FC = () => {
   // Global Calendar Store
@@ -259,37 +274,49 @@ export const DaymarkCalendar: React.FC = () => {
         />
       )}
 
-      <CalendarEventModal
-        isOpen={isEffectiveEventModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          storeSetIsEventModalOpen(false);
-        }}
-        onSave={handleSaveEvent}
-        categories={categories}
-        initialEvent={editingEvent}
-        defaultDate={defaultSlot.date}
-        defaultTime={defaultSlot.time}
-      />
+      {isEffectiveEventModalOpen ? (
+        <Suspense fallback={null}>
+          <CalendarEventModal
+            isOpen={isEffectiveEventModalOpen}
+            onClose={() => {
+              setIsModalOpen(false);
+              storeSetIsEventModalOpen(false);
+            }}
+            onSave={handleSaveEvent}
+            categories={categories}
+            initialEvent={editingEvent}
+            defaultDate={defaultSlot.date}
+            defaultTime={defaultSlot.time}
+          />
+        </Suspense>
+      ) : null}
 
-      <CalendarSearchDialog
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        events={events}
-        categories={categories}
-        onSelectEvent={(evt) => {
-          setCurrentDateStr(evt.date);
-          handleSelectEvent(evt);
-        }}
-      />
+      {isSearchOpen ? (
+        <Suspense fallback={null}>
+          <CalendarSearchDialog
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+            events={events}
+            categories={categories}
+            onSelectEvent={(evt) => {
+              setCurrentDateStr(evt.date);
+              handleSelectEvent(evt);
+            }}
+          />
+        </Suspense>
+      ) : null}
 
-      <CalendarProviderModal
-        isOpen={isEffectiveProviderModalOpen}
-        onClose={() => {
-          setIsProviderModalOpen(false);
-          storeSetIsProviderModalOpen(false);
-        }}
-      />
+      {isEffectiveProviderModalOpen ? (
+        <Suspense fallback={null}>
+          <CalendarProviderModal
+            isOpen={isEffectiveProviderModalOpen}
+            onClose={() => {
+              setIsProviderModalOpen(false);
+              storeSetIsProviderModalOpen(false);
+            }}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 };

@@ -28,7 +28,36 @@ interface GoogleProviderTabProps {
 
 type GoogleConnectionMode = "oauth" | "secret";
 
-const GOOGLE_CLIENT_ID_STORAGE_KEY = "yaad_google_client_id";
+const GOOGLE_CLIENT_ID_STORAGE_KEY = "yaad_google_client_id:v1";
+const LEGACY_GOOGLE_CLIENT_ID_KEY = "yaad_google_client_id";
+
+let cachedGoogleClientId: string | null | undefined;
+
+function readStoredGoogleClientId(): string | null {
+  if (cachedGoogleClientId !== undefined) {
+    return cachedGoogleClientId;
+  }
+
+  try {
+    cachedGoogleClientId =
+      localStorage.getItem(GOOGLE_CLIENT_ID_STORAGE_KEY) ??
+      localStorage.getItem(LEGACY_GOOGLE_CLIENT_ID_KEY);
+  } catch {
+    cachedGoogleClientId = null;
+  }
+
+  return cachedGoogleClientId;
+}
+
+function writeStoredGoogleClientId(value: string) {
+  cachedGoogleClientId = value;
+
+  try {
+    localStorage.setItem(GOOGLE_CLIENT_ID_STORAGE_KEY, value);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
   onSuccess,
@@ -62,7 +91,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
   // Initialize Client ID from env or local storage
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(GOOGLE_CLIENT_ID_STORAGE_KEY);
+      const stored = readStoredGoogleClientId();
       const envClientId = (
         import.meta as unknown as { env?: { VITE_GOOGLE_CLIENT_ID?: string } }
       ).env?.VITE_GOOGLE_CLIENT_ID;
@@ -231,7 +260,7 @@ export const GoogleProviderTab: React.FC<GoogleProviderTabProps> = ({
 
     try {
       if (saveClientId) {
-        localStorage.setItem(GOOGLE_CLIENT_ID_STORAGE_KEY, trimmedClientId);
+        writeStoredGoogleClientId(trimmedClientId);
       }
 
       const oauthResult = await requestGoogleOAuthToken(trimmedClientId);

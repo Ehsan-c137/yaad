@@ -15,6 +15,7 @@ export interface CalendarMonthGridProps {
 }
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+const EMPTY_DAY_EVENTS: CalendarEvent[] = [];
 
 export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
   currentDate,
@@ -28,6 +29,24 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
     () => new Map(categories.map((c) => [c.id, c])),
     [categories],
   );
+
+  const eventsByDate = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+
+    for (const evt of events) {
+      const cat = categoryMap.get(evt.calendarId);
+      if (cat && !cat.checked) continue;
+
+      const list = map.get(evt.date);
+      if (list) {
+        list.push(evt);
+      } else {
+        map.set(evt.date, [evt]);
+      }
+    }
+
+    return map;
+  }, [events, categoryMap]);
 
   const cells = useMonthGridCells(currentDate);
 
@@ -43,10 +62,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
       {/* Grid of days */}
       <div className="grid flex-1 grid-cols-7 auto-rows-fr divide-x divide-y divide-border/60 border-b border-border/60">
         {cells.map((cell) => {
-          const dayEvents = events.filter((evt) => {
-            const cat = categoryMap.get(evt.calendarId);
-            return evt.date === cell.dateStr && (cat ? cat.checked : true);
-          });
+          const dayEvents = eventsByDate.get(cell.dateStr) ?? EMPTY_DAY_EVENTS;
 
           return (
             <div

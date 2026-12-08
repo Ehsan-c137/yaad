@@ -95,9 +95,13 @@ export const ConnectedProvidersTab: React.FC<ConnectedProvidersTabProps> = ({
           disabled={isSyncingAll}
           className="gap-1.5 rounded-xl text-xs font-medium"
         >
-          <RefreshCw
-            className={`size-3 text-muted-foreground ${isSyncingAll ? "animate-spin" : ""}`}
-          />
+          <span
+            className={
+              isSyncingAll ? "inline-flex animate-spin" : "inline-flex"
+            }
+          >
+            <RefreshCw className="size-3 text-muted-foreground" />
+          </span>
           <span>{isSyncingAll ? "Syncing All..." : "Sync All"}</span>
         </Button>
       </div>
@@ -178,9 +182,13 @@ export const ConnectedProvidersTab: React.FC<ConnectedProvidersTabProps> = ({
                   className="rounded-sm text-muted-foreground hover:text-foreground"
                   title="Sync now"
                 >
-                  <RefreshCw
-                    className={`size-3.5 ${isThisSyncing ? "animate-spin" : ""}`}
-                  />
+                  <span
+                    className={
+                      isThisSyncing ? "inline-flex animate-spin" : "inline-flex"
+                    }
+                  >
+                    <RefreshCw className="size-3.5" />
+                  </span>
                 </Button>
 
                 <Button

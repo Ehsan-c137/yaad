@@ -13,10 +13,11 @@ export interface MonthGridCell {
 }
 
 export function useMonthGridCells(currentDate: Date): MonthGridCell[] {
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
   return useMemo(() => {
     const todayStr = getTodayDateString();
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
 
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
@@ -79,5 +80,5 @@ export function useMonthGridCells(currentDate: Date): MonthGridCell[] {
     }
 
     return cells;
-  }, [currentDate]);
+  }, [year, month]);
 }

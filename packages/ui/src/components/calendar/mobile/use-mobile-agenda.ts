@@ -17,11 +17,35 @@ export function useMobileAgenda({
   visibleEvents,
   todayStr,
 }: UseMobileAgendaOptions): AgendaDayGroup[] {
+  const eventsByDate = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+
+    for (const evt of visibleEvents) {
+      const bucket = map.get(evt.date);
+      if (bucket) {
+        bucket.push(evt);
+      } else {
+        map.set(evt.date, [evt]);
+      }
+    }
+
+    for (const bucket of map.values()) {
+      if (bucket.length > 1) {
+        bucket.sort((a, b) => a.startTime.localeCompare(b.startTime));
+      }
+    }
+
+    return map;
+  }, [visibleEvents]);
+
   return useMemo(() => {
     const list: AgendaDayGroup[] = [];
     const daysToShow =
       activeTab === "today" ? 1 : activeTab === "upcoming" ? 14 : 7;
     const startDt = activeTab === "today" ? new Date() : currentDate;
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = formatDateToISO(tomorrow);
 
     for (let i = 0; i < daysToShow; i++) {
       const d = new Date(startDt);
@@ -35,18 +59,11 @@ export function useMobileAgenda({
 
       if (dateStr === todayStr) {
         headerDateLabel = `${monthShort} ${dayNum} · Today · ${dayName}`;
-      } else {
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-
-        if (dateStr === formatDateToISO(tomorrow)) {
-          headerDateLabel = `${monthShort} ${dayNum} · Tomorrow · ${dayName}`;
-        }
+      } else if (dateStr === tomorrowStr) {
+        headerDateLabel = `${monthShort} ${dayNum} · Tomorrow · ${dayName}`;
       }
 
-      const dayEvents = visibleEvents
-        .filter((evt) => evt.date === dateStr)
-        .sort((a, b) => a.startTime.localeCompare(b.startTime));
+      const dayEvents = eventsByDate.get(dateStr) ?? [];
 
       list.push({
         date: d,
@@ -58,5 +75,5 @@ export function useMobileAgenda({
     }
 
     return list;
-  }, [currentDate, activeTab, visibleEvents, todayStr]);
+  }, [currentDate, activeTab, eventsByDate, todayStr]);
 }

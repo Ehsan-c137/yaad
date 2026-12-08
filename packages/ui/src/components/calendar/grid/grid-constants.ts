@@ -35,12 +35,14 @@ export interface TimeIndicatorValue {
   label: string;
 }
 
+const TIME_PARSE_REGEX = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?$/i;
+
 export function parseTimeToMinutes(timeStr: string): number {
   if (!timeStr) return 0;
   const clean = timeStr.trim();
   if (clean === "24:00") return 24 * 60;
 
-  const match = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?$/i.exec(clean);
+  const match = TIME_PARSE_REGEX.exec(clean);
 
   if (!match) {
     const parts = clean.split(":").map(Number);
