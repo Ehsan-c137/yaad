@@ -300,4 +300,65 @@ describe('WorkspacesService', () => {
       expect(result.workspaceName).toBe('New Collab');
     });
   });
+
+  describe('getUserWorkspaces', () => {
+    it('returns owned and member workspaces with createdAt and updatedAt timestamps', async () => {
+      const ownedCreatedAt = new Date('2026-01-01T00:00:00.000Z');
+      const ownedUpdatedAt = new Date('2026-01-02T00:00:00.000Z');
+      const memberCreatedAt = new Date('2026-02-01T00:00:00.000Z');
+      const memberUpdatedAt = new Date('2026-02-02T00:00:00.000Z');
+
+      // 1. Owned workspaces query
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockResolvedValueOnce([
+        {
+          id: 'ws_owned',
+          name: 'Owned WS',
+          createdAt: ownedCreatedAt,
+          updatedAt: ownedUpdatedAt,
+        },
+      ]);
+
+      // 2. Member workspaces query (includes duplicate of ws_owned + ws_shared)
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.innerJoin.mockReturnValueOnce(mockDb);
+      mockDb.where.mockResolvedValueOnce([
+        {
+          id: 'ws_owned',
+          name: 'Owned WS',
+          role: 'member',
+          createdAt: ownedCreatedAt,
+          updatedAt: ownedUpdatedAt,
+        },
+        {
+          id: 'ws_shared',
+          name: 'Shared WS',
+          role: 'viewer',
+          createdAt: memberCreatedAt,
+          updatedAt: memberUpdatedAt,
+        },
+      ]);
+
+      const result = await service.getUserWorkspaces('user_1');
+
+      expect(result).toEqual([
+        {
+          id: 'ws_owned',
+          name: 'Owned WS',
+          role: 'owner',
+          createdAt: ownedCreatedAt,
+          updatedAt: ownedUpdatedAt,
+        },
+        {
+          id: 'ws_shared',
+          name: 'Shared WS',
+          role: 'viewer',
+          createdAt: memberCreatedAt,
+          updatedAt: memberUpdatedAt,
+        },
+      ]);
+    });
+  });
 });

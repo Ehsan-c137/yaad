@@ -34,15 +34,15 @@ export function createSyncOutboxAdapter(
   options: SyncOutboxAdapterOptions = {},
 ): SyncOutboxAdapter {
   const queue = options.queue ?? outboxQueue;
-  let isApplyingRemote = false;
+  let remoteContextDepth = 0;
 
   const withRemoteContext = async <T>(fn: () => Promise<T>): Promise<T> => {
-    isApplyingRemote = true;
+    remoteContextDepth += 1;
 
     try {
       return await fn();
     } finally {
-      isApplyingRemote = false;
+      remoteContextDepth = Math.max(0, remoteContextDepth - 1);
     }
   };
 
@@ -53,7 +53,7 @@ export function createSyncOutboxAdapter(
     operation,
     payload,
   }: EnqueueInput): Promise<void> => {
-    if (isApplyingRemote) return;
+    if (remoteContextDepth > 0) return;
     await queue.enqueue({
       workspaceId,
       entityType,

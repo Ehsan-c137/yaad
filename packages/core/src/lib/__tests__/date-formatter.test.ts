@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { formatDate, formatRelativeTime } from "../date-formatter";
+import {
+  formatDate,
+  formatRelativeTime,
+  toTimestampMs,
+} from "../date-formatter";
 
 // 2024-06-04T12:00:00Z
 const TIMESTAMP = Date.UTC(2024, 5, 4, 12, 0, 0);
@@ -73,5 +77,17 @@ describe("formatRelativeTime (Unit Test)", () => {
     expect(result).not.toMatch(/ago|just now/);
     expect(typeof result).toBe("string");
     expect(result.length).toBeGreaterThan(0);
+  });
+});
+
+describe("toTimestampMs (Unit Test)", () => {
+  it("parses valid ISO date strings to epoch milliseconds", () => {
+    expect(toTimestampMs("2024-06-04T12:00:00Z")).toBe(TIMESTAMP);
+  });
+
+  it("returns undefined for missing, empty, or invalid strings", () => {
+    expect(toTimestampMs(undefined)).toBeUndefined();
+    expect(toTimestampMs("")).toBeUndefined();
+    expect(toTimestampMs("not-a-date")).toBeUndefined();
   });
 });

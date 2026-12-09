@@ -52,6 +52,14 @@ describe('AuthService', () => {
       expect(result.user.email).toBe('test@yaad.app');
       expect(result.accessToken).toBe('mock_jwt_token');
       expect(result.defaultWorkspaceId).toBeDefined();
+      expect(result.workspaces).toHaveLength(1);
+      expect(result.workspaces?.[0]).toMatchObject({
+        id: result.defaultWorkspaceId,
+        name: 'My Workspace',
+        role: 'owner',
+      });
+      expect(result.workspaces?.[0]?.createdAt).toBeInstanceOf(Date);
+      expect(result.workspaces?.[0]?.updatedAt).toBeInstanceOf(Date);
       expect(mockDb.transaction).toHaveBeenCalled();
     });
 
@@ -102,6 +110,61 @@ describe('AuthService', () => {
 
       expect(result.user.id).toBe('user_1');
       expect(result.accessToken).toBe('mock_jwt_token');
+    });
+
+    it('includes createdAt and updatedAt on workspaces returned by login', async () => {
+      const passwordHash = await bcrypt.hash('secret123', 10);
+      const wsCreatedAt = new Date('2026-01-10T10:00:00.000Z');
+      const wsUpdatedAt = new Date('2026-01-15T12:30:00.000Z');
+
+      mockDb.select
+        .mockReturnValueOnce({
+          from: vi.fn().mockReturnValue({
+            where: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue([
+                {
+                  id: 'user_1',
+                  email: 'test@yaad.app',
+                  passwordHash,
+                },
+              ]),
+            }),
+          }),
+        })
+        .mockReturnValueOnce({
+          from: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([
+              {
+                id: 'ws_1',
+                name: 'Primary',
+                createdAt: wsCreatedAt,
+                updatedAt: wsUpdatedAt,
+              },
+            ]),
+          }),
+        })
+        .mockReturnValueOnce({
+          from: vi.fn().mockReturnValue({
+            innerJoin: vi.fn().mockReturnValue({
+              where: vi.fn().mockResolvedValue([]),
+            }),
+          }),
+        });
+
+      const result = await service.login({
+        email: 'test@yaad.app',
+        password: 'secret123',
+      });
+
+      expect(result.workspaces).toEqual([
+        {
+          id: 'ws_1',
+          name: 'Primary',
+          role: 'owner',
+          createdAt: wsCreatedAt,
+          updatedAt: wsUpdatedAt,
+        },
+      ]);
     });
 
     it('throws UnauthorizedException for invalid password', async () => {

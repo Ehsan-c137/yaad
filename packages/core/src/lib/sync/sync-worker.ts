@@ -20,6 +20,8 @@ export class SyncWorker implements ISyncWorker {
   private status: SyncStatus = "idle";
   private timer: any = null;
   private isSyncing = false;
+  private activeSyncPromise: Promise<void> | null = null;
+  private pendingSyncTarget: string | null | undefined = undefined;
   private listeners = new Set<(status: SyncStatus) => void>();
   private readonly queue: OutboxQueue;
   private readonly client: SyncService;
@@ -135,8 +137,42 @@ export class SyncWorker implements ISyncWorker {
 
   /**
    * Performs an immediate two-step sync cycle: flush local outbox (Push), then fetch remote changes (Pull).
+   * Overlapping calls are coalesced so a requested workspace sync is never silently dropped.
    */
   async syncNow(workspaceId?: string): Promise<void> {
+    if (this.activeSyncPromise) {
+      if (workspaceId !== undefined) {
+        this.pendingSyncTarget = workspaceId;
+      } else if (this.pendingSyncTarget === undefined) {
+        this.pendingSyncTarget = null;
+      }
+
+      return this.activeSyncPromise;
+    }
+
+    this.activeSyncPromise = this.runSyncLoop(workspaceId).finally(() => {
+      this.activeSyncPromise = null;
+    });
+
+    return this.activeSyncPromise;
+  }
+
+  private async runSyncLoop(initialWorkspaceId?: string): Promise<void> {
+    let nextWorkspaceId: string | undefined = initialWorkspaceId;
+
+    while (true) {
+      await this.executeSyncPass(nextWorkspaceId);
+
+      if (this.pendingSyncTarget === undefined) {
+        break;
+      }
+
+      nextWorkspaceId = this.pendingSyncTarget ?? undefined;
+      this.pendingSyncTarget = undefined;
+    }
+  }
+
+  private async executeSyncPass(workspaceId?: string): Promise<void> {
     let targetWorkspaceId = workspaceId;
 
     if (!targetWorkspaceId) {

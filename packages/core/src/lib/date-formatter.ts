@@ -46,3 +46,12 @@ export function formatRelativeTime(timestamp: number): string {
   if (diffDays < 7) return `${diffDays}d ago`;
   return formatDate(timestamp);
 }
+
+/**
+ * Parses a date string into epoch milliseconds, returning `undefined` when missing or invalid.
+ */
+export function toTimestampMs(value?: string): number | undefined {
+  if (!value) return undefined;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? ms : undefined;
+}

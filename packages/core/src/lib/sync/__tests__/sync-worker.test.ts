@@ -278,4 +278,34 @@ describe("SyncWorker (Background Sync Engine)", () => {
     );
     expect(mockAdapter.saveCalendarEvent).toHaveBeenCalledWith(remoteEvent);
   });
+
+  it("coalesces overlapping syncNow calls and syncs the requested workspace after current pass", async () => {
+    useUserStore.setState({ token: "valid-jwt-token" });
+
+    let releaseFirstPull!: () => void;
+    const firstPullHold = new Promise<void>((resolve) => {
+      releaseFirstPull = resolve;
+    });
+
+    mockSyncClient.pull
+      .mockImplementationOnce(async () => {
+        await firstPullHold;
+        return { changes: [], latestVersion: 1 };
+      })
+      .mockResolvedValueOnce({ changes: [], latestVersion: 2 });
+
+    const firstSync = worker.syncNow("ws_personal");
+    // Wait a microtask so firstSync is inside pullRemoteChanges
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const secondSync = worker.syncNow("ws_remote");
+    releaseFirstPull();
+
+    await Promise.all([firstSync, secondSync]);
+
+    expect(mockSyncClient.pull).toHaveBeenCalledTimes(2);
+    expect(mockSyncClient.pull).toHaveBeenNthCalledWith(1, "ws_personal", 0);
+    expect(mockSyncClient.pull).toHaveBeenNthCalledWith(2, "ws_remote", 0);
+  });
 });

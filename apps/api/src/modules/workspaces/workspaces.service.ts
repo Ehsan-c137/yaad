@@ -299,13 +299,21 @@ export class WorkspacesService {
   /**
    * Retrieves all workspaces the user owns or is a member of.
    */
-  async getUserWorkspaces(
-    userId: string,
-  ): Promise<{ id: string; name: string; role: string }[]> {
+  async getUserWorkspaces(userId: string): Promise<
+    {
+      id: string;
+      name: string;
+      role: string;
+      createdAt: Date;
+      updatedAt: Date;
+    }[]
+  > {
     const ownedWorkspaces = await this.db
       .select({
         id: workspaces.id,
         name: workspaces.name,
+        createdAt: workspaces.createdAt,
+        updatedAt: workspaces.updatedAt,
       })
       .from(workspaces)
       .where(
@@ -317,6 +325,8 @@ export class WorkspacesService {
         id: workspaces.id,
         name: workspaces.name,
         role: workspaceMembers.role,
+        createdAt: workspaces.createdAt,
+        updatedAt: workspaces.updatedAt,
       })
       .from(workspaceMembers)
       .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
@@ -327,15 +337,36 @@ export class WorkspacesService {
         ),
       );
 
-    const wsMap = new Map<string, { id: string; name: string; role: string }>();
+    const wsMap = new Map<
+      string,
+      {
+        id: string;
+        name: string;
+        role: string;
+        createdAt: Date;
+        updatedAt: Date;
+      }
+    >();
 
     for (const w of ownedWorkspaces) {
-      wsMap.set(w.id, { id: w.id, name: w.name, role: 'owner' });
+      wsMap.set(w.id, {
+        id: w.id,
+        name: w.name,
+        role: 'owner',
+        createdAt: w.createdAt,
+        updatedAt: w.updatedAt,
+      });
     }
 
     for (const m of memberWorkspaces) {
       if (!wsMap.has(m.id)) {
-        wsMap.set(m.id, { id: m.id, name: m.name, role: m.role });
+        wsMap.set(m.id, {
+          id: m.id,
+          name: m.name,
+          role: m.role,
+          createdAt: m.createdAt,
+          updatedAt: m.updatedAt,
+        });
       }
     }
 

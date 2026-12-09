@@ -46,6 +46,7 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const userId = randomUUID();
     const defaultWorkspaceId = randomUUID();
+    const now = new Date();
 
     // Atomically create user, default workspace, and owner membership
     await this.db.transaction(async (tx) => {
@@ -53,8 +54,8 @@ export class AuthService {
         id: userId,
         email: dto.email.toLowerCase().trim(),
         passwordHash,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        createdAt: now,
+        updatedAt: now,
       });
 
       await tx.insert(workspaces).values({
@@ -62,8 +63,8 @@ export class AuthService {
         name: 'My Workspace',
         ownerId: userId,
         currentVersion: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        createdAt: now,
+        updatedAt: now,
       });
 
       await tx.insert(workspaceMembers).values({
@@ -71,7 +72,7 @@ export class AuthService {
         workspaceId: defaultWorkspaceId,
         userId,
         role: 'owner',
-        createdAt: new Date(),
+        createdAt: now,
       });
     });
 
@@ -95,6 +96,8 @@ export class AuthService {
           id: defaultWorkspaceId,
           name: 'My Workspace',
           role: 'owner',
+          createdAt: now,
+          updatedAt: now,
         },
       ],
     };
@@ -127,6 +130,8 @@ export class AuthService {
       .select({
         id: workspaces.id,
         name: workspaces.name,
+        createdAt: workspaces.createdAt,
+        updatedAt: workspaces.updatedAt,
       })
       .from(workspaces)
       .where(
@@ -138,6 +143,8 @@ export class AuthService {
         id: workspaces.id,
         name: workspaces.name,
         role: workspaceMembers.role,
+        createdAt: workspaces.createdAt,
+        updatedAt: workspaces.updatedAt,
       })
       .from(workspaceMembers)
       .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
@@ -150,16 +157,34 @@ export class AuthService {
 
     const wsMap = new Map<
       string,
-      { id: string; name: string; role?: string }
+      {
+        id: string;
+        name: string;
+        role?: string;
+        createdAt: Date;
+        updatedAt: Date;
+      }
     >();
 
     for (const w of ownedWorkspaces) {
-      wsMap.set(w.id, { id: w.id, name: w.name, role: 'owner' });
+      wsMap.set(w.id, {
+        id: w.id,
+        name: w.name,
+        role: 'owner',
+        createdAt: w.createdAt,
+        updatedAt: w.updatedAt,
+      });
     }
 
     for (const m of memberWorkspaces) {
       if (!wsMap.has(m.id)) {
-        wsMap.set(m.id, { id: m.id, name: m.name, role: m.role });
+        wsMap.set(m.id, {
+          id: m.id,
+          name: m.name,
+          role: m.role,
+          createdAt: m.createdAt,
+          updatedAt: m.updatedAt,
+        });
       }
     }
 

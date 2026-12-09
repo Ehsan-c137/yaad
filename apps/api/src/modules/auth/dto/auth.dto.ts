@@ -30,9 +30,17 @@ export interface AuthUserResponse {
   email: string;
 }
 
+export interface AuthWorkspaceDto {
+  id: string;
+  name: string;
+  role?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface AuthResponseDto {
   user: AuthUserResponse;
   accessToken: string;
   defaultWorkspaceId?: string;
-  workspaces?: { id: string; name: string; role?: string }[];
+  workspaces?: AuthWorkspaceDto[];
 }

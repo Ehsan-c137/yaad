@@ -91,6 +91,48 @@ describe("createSyncOutboxAdapter (Functional Decorator)", () => {
     expect(await queue.size()).toBe(0);
   });
 
+  it("keeps outbox suppression active across overlapping withRemoteContext calls", async () => {
+    let releaseOuter!: () => void;
+    const outerHold = new Promise<void>((resolve) => {
+      releaseOuter = resolve;
+    });
+
+    const outerPromise = adapter.withRemoteContext(async () => {
+      await outerHold;
+      await adapter.saveWorkspace({
+        id: "ws_outer",
+        name: "Outer",
+        icon: "💼",
+        createdAt: 1,
+        updatedAt: 1,
+      });
+    });
+
+    await adapter.withRemoteContext(async () => {
+      await adapter.saveWorkspace({
+        id: "ws_inner",
+        name: "Inner",
+        icon: "💼",
+        createdAt: 1,
+        updatedAt: 1,
+      });
+    });
+
+    releaseOuter();
+    await outerPromise;
+
+    expect(await queue.size()).toBe(0);
+
+    await adapter.saveWorkspace({
+      id: "ws_local",
+      name: "Local",
+      icon: "💼",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    expect(await queue.size()).toBe(1);
+  });
+
   it("writes to inner adapter AND enqueues to outbox for calendar events and categories", async () => {
     mockInner.saveCalendarEvent = vi.fn().mockResolvedValue(undefined);
     mockInner.deleteCalendarEvent = vi.fn().mockResolvedValue(undefined);
