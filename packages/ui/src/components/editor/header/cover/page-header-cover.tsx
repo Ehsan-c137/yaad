@@ -1,11 +1,13 @@
-import { AlertCircle, ImageIcon, RefreshCw } from "lucide-react";
+import { AlertCircle, ImageIcon, Maximize2, RefreshCw, X } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
+import { Link } from "@/components/ui/link";
 import { useEditorPermissions } from "@/context/use-editor-permissions";
 import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
+import { styles } from "@/lib/design-token";
 import { cn } from "@/lib/utils";
 
 import { useCoverResolution } from "./use-cover-resolution";
@@ -16,7 +18,67 @@ const CoverPickerModal = lazy(() =>
   })),
 );
 
-export function PageHeaderCover() {
+export interface SidePeekHeaderActions {
+  fullPageHref: string;
+  onClose: () => void;
+}
+
+function SidePeekCoverActions({
+  actions,
+  variant,
+}: {
+  actions: SidePeekHeaderActions;
+  variant: "cover" | "inline";
+}) {
+  const { t } = useTranslation("editor");
+  const isCover = variant === "cover";
+
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-1",
+        isCover &&
+          cn(styles.material, "absolute top-4 end-4 z-10 rounded-xl p-1"),
+      )}
+    >
+      <Link
+        href={actions.fullPageHref}
+        className={cn(
+          "inline-flex size-7 items-center justify-center transition-colors",
+          isCover
+            ? "rounded-lg text-foreground/85 hover:bg-foreground/8 hover:text-foreground"
+            : "rounded-xl text-muted-foreground hover:bg-foreground/6 hover:text-foreground",
+        )}
+        title={t("openFullPage")}
+        aria-label={t("openFullPage")}
+      >
+        <Maximize2 className="size-3.5" />
+      </Link>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        onClick={() => actions.onClose()}
+        className={cn(
+          "size-7",
+          isCover
+            ? "rounded-lg text-foreground/85 hover:bg-foreground/8 hover:text-foreground"
+            : "rounded-xl text-muted-foreground hover:text-foreground",
+        )}
+        title={t("closeSidePeek")}
+        aria-label={t("closeSidePeek")}
+      >
+        <X className="size-3.5" />
+      </Button>
+    </div>
+  );
+}
+
+export function PageHeaderCover({
+  sidePeekActions,
+}: {
+  sidePeekActions?: SidePeekHeaderActions;
+} = {}) {
   const { t } = useTranslation("editor");
   const { isReadOnly } = useEditorPermissions();
   const [isCoverModalOpen, setIsCoverModalOpen] = useState(false);
@@ -46,21 +108,34 @@ export function PageHeaderCover() {
   };
 
   if (!hasCover) {
-    if (isReadOnly) return null;
+    if (isReadOnly && !sidePeekActions) return null;
 
     return (
       <>
-        <div className="flex items-end justify-end px-4">
-          <div className="mb-2 flex min-h-8 items-center gap-2 animate-page-cover-actions">
-            <Button
-              onClick={() => setIsCoverModalOpen(true)}
-              variant="ghost"
-              size="sm"
-              className="text-xs text-muted-foreground"
-            >
-              <ImageIcon className="size-3.5" />
-              <span>{t("addCover")}</span>
-            </Button>
+        <div
+          className={cn(
+            "flex items-center justify-end px-4",
+            sidePeekActions ? "pt-2.5" : "items-end",
+          )}
+        >
+          <div className="mb-2 flex min-h-8 items-center gap-1.5 animate-page-cover-actions">
+            {!isReadOnly && (
+              <Button
+                onClick={() => setIsCoverModalOpen(true)}
+                variant="ghost"
+                size="sm"
+                className="text-xs text-muted-foreground"
+              >
+                <ImageIcon className="size-3.5" />
+                <span>{t("addCover")}</span>
+              </Button>
+            )}
+            {sidePeekActions && (
+              <SidePeekCoverActions
+                actions={sidePeekActions}
+                variant="inline"
+              />
+            )}
           </div>
         </div>
 
@@ -130,6 +205,10 @@ export function PageHeaderCover() {
               onError={setImageError}
             />
           )
+        )}
+
+        {sidePeekActions && (
+          <SidePeekCoverActions actions={sidePeekActions} variant="cover" />
         )}
 
         {!isReadOnly && (isLoaded || hasError) && (

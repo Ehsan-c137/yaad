@@ -15,6 +15,8 @@ import { useEditorPermissions } from "@/context/use-editor-permissions";
 import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
 import { cn } from "@/lib/utils";
 
+import type { SidePeekHeaderActions } from "./cover/page-header-cover";
+
 import { BookmarkButton } from "./bookmark-button";
 import { CollabPresence } from "./collab-presence";
 import { PageHeaderCover } from "./cover/page-header-cover";
@@ -28,7 +30,11 @@ const ShareModal = lazy(() =>
   })),
 );
 
-export function PageHeader() {
+export function PageHeader({
+  sidePeekActions,
+}: {
+  sidePeekActions?: SidePeekHeaderActions;
+} = {}) {
   const { t } = useTranslation(["common", "editor"]);
   const { isReadOnly } = useEditorPermissions();
   const { workspaceId = "ws_personal", pageId } = useParams<{
@@ -42,7 +48,7 @@ export function PageHeader() {
 
   return (
     <div className="group/header relative flex w-full flex-col">
-      <PageHeaderCover />
+      <PageHeaderCover sidePeekActions={sidePeekActions} />
 
       <div className="mx-auto w-full max-w-3xl px-6 pt-4">
         <div className="flex items-center justify-between">

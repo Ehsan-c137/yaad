@@ -1,11 +1,8 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
-import { Maximize2, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
 import { useSidePeek } from "@/hooks/editor/use-side-peek";
 import { cn } from "@/lib/utils";
 
@@ -169,13 +166,25 @@ export function SidePeekPanel() {
     writeSidePeekWidth(resetWidth);
   }, []);
 
+  const sidePeekActions = useMemo(
+    () =>
+      workspaceId && peekDocId
+        ? {
+            fullPageHref: `/workspace/${workspaceId}/${peekDocId}`,
+            onClose: closeSidePeek,
+          }
+        : undefined,
+    [workspaceId, peekDocId, closeSidePeek],
+  );
+
   if (!isOpen || !peekDocId || !workspaceId) return null;
 
   return (
     <aside
       style={{ width: `${width}px`, maxWidth: "50vw" }}
       className={cn(
-        "relative inset-y-0 end-0 z-40 flex h-full shrink-0 flex-col border-s border-border bg-background shadow-2xl",
+        "relative z-40 flex h-full shrink-0 flex-col border-s border-border bg-background shadow-2xl",
+        "md:z-20 md:ms-2 md:rounded-2xl md:border md:border-border/70 md:shadow-xs dark:md:border-white/[0.08] dark:md:shadow-black/25",
         !isDragging && "transition-[width] duration-150 ease-out",
         "animate-in duration-200 slide-in-from-right rtl:slide-in-from-left",
       )}
@@ -197,7 +206,7 @@ export function SidePeekPanel() {
         onDoubleClick={handleDoubleClick}
         onKeyDown={handleKeyDown}
         className={cn(
-          "absolute inset-y-0 -start-2 z-50 w-4 cursor-col-resize select-none",
+          "absolute inset-y-0 -start-2 z-50 w-4 cursor-col-resize select-none md:-start-3",
           "group flex items-center justify-center focus:outline-none",
         )}
         title={t("resizeSidePeekTip")}
@@ -210,32 +219,11 @@ export function SidePeekPanel() {
         />
       </div>
 
-      <div className="flex h-12 items-center justify-between border-b border-border/40 px-4">
-        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-          <span>{t("sidePeek")}</span>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
+        {/* Independent Editor Surface for the Side Document */}
+        <div className="flex-1 overflow-y-auto">
+          <EditorShell pageId={peekDocId} sidePeekActions={sidePeekActions} />
         </div>
-        <div className="flex items-center gap-1">
-          <Link
-            href={`/workspace/${workspaceId}/${peekDocId}`}
-            className="inline-flex size-6 items-center justify-center rounded-xl text-muted-foreground hover:bg-foreground/6 hover:text-foreground"
-            title={t("openFullPage")}
-          >
-            <Maximize2 className="size-3.5" />
-          </Link>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            onClick={closeSidePeek}
-            title={t("closeSidePeek")}
-          >
-            <X className="size-3.5" />
-          </Button>
-        </div>
-      </div>
-
-      {/* Independent Editor Surface for the Side Document */}
-      <div className="flex-1 overflow-y-auto">
-        <EditorShell pageId={peekDocId} />
       </div>
     </aside>
   );

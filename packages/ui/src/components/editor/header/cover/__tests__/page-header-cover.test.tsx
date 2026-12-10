@@ -3,6 +3,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PageHeaderCover } from "../page-header-cover";
 
+vi.mock("react-router", () => ({
+  Link: ({
+    children,
+    to,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to?: string }) => (
+    <a href={to} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 let mockCoverImage: string | undefined;
 const mockUpdateCoverImage = vi.fn();
 const mockRemoveCoverImage = vi.fn();
@@ -153,5 +165,59 @@ describe("PageHeaderCover", () => {
     fireEvent.click(retryBtn);
 
     expect(mockResolutionResult.retry).toHaveBeenCalledWith();
+  });
+
+  it("renders side peek actions inline when no cover image exists", () => {
+    const onClose = vi.fn<() => void>();
+
+    render(
+      <PageHeaderCover
+        sidePeekActions={{
+          fullPageHref: "/workspace/ws-1/page-1",
+          onClose,
+        }}
+      />,
+    );
+
+    const openFullLink = screen.getByRole("link", { name: /open full page/i });
+
+    expect(openFullLink.getAttribute("href")).toBe("/workspace/ws-1/page-1");
+
+    const closeBtn = screen.getByRole("button", { name: /close side peek/i });
+    fireEvent.click(closeBtn);
+
+    expect(onClose).toHaveBeenCalledWith();
+  });
+
+  it("renders side peek actions inside cover section when cover exists", () => {
+    mockCoverImage = "https://img.example/cover.png";
+    mockResolutionResult = {
+      displayUrl: "https://img.example/cover.png",
+      status: "loaded",
+      setImageLoaded: vi.fn(),
+      setImageError: vi.fn(),
+      retry: vi.fn(),
+    };
+    const onClose = vi.fn<() => void>();
+
+    const { container } = render(
+      <PageHeaderCover
+        sidePeekActions={{
+          fullPageHref: "/workspace/ws-1/page-1",
+          onClose,
+        }}
+      />,
+    );
+
+    const coverSection = container.querySelector("section");
+    const openFullLink = screen.getByRole("link", { name: /open full page/i });
+    const closeBtn = screen.getByRole("button", { name: /close side peek/i });
+
+    expect(coverSection?.contains(openFullLink)).toBe(true);
+    expect(coverSection?.contains(closeBtn)).toBe(true);
+
+    fireEvent.click(closeBtn);
+
+    expect(onClose).toHaveBeenCalledWith();
   });
 });

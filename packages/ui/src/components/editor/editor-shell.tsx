@@ -9,6 +9,8 @@ import { useWorkspacePermissions } from "@/hooks/workspace/use-workspace-permiss
 import { styles } from "@/lib/design-token";
 import { EditorPageIdProvider } from "@/providers/document-provider";
 
+import type { SidePeekHeaderActions } from "./header/cover/page-header-cover";
+
 import { BlockCanvas } from "./block-canvas";
 import { BlockCanvasSkeleton } from "./block-canvas-skeleton";
 import { PageHeader } from "./header/page-header";
@@ -16,9 +18,10 @@ import { PageTrashBar } from "./header/page-trash-bar";
 
 interface EditorShellProps {
   pageId: string;
+  sidePeekActions?: SidePeekHeaderActions;
 }
 
-export function EditorShell({ pageId }: EditorShellProps) {
+export function EditorShell({ pageId, sidePeekActions }: EditorShellProps) {
   const { workspaceId = "ws_personal" } = useParams<{ workspaceId: string }>();
   const loadDocument = useDocumentStore((state) => state.loadDocument, pageId);
   const isDeleted = useSidebarStore((s) => s.pages[pageId]?.isDeleted);
@@ -57,7 +60,7 @@ export function EditorShell({ pageId }: EditorShellProps) {
         <CollabProvider workspaceId={workspaceId} pageId={pageId}>
           <div className={styles.editorSurface}>
             {isDeleted && <PageTrashBar pageId={pageId} />}
-            <PageHeader />
+            <PageHeader sidePeekActions={sidePeekActions} />
             <div
               key={pageId}
               className="mx-auto pb-32 sm:px-4 md:px-12 animate-page-body"
