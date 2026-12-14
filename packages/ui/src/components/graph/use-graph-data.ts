@@ -91,6 +91,7 @@ function collectVisibleIds(
     if (!id || !page || page.isDeleted || visibleIds.has(id)) continue;
 
     visibleIds.add(id);
+
     for (const childId of page.childrenIds || []) {
       if (!pages[childId]?.isDeleted) {
         queue.push(childId);

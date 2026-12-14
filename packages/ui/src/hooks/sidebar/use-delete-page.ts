@@ -14,7 +14,7 @@ export function useDeletePage(pageId: string) {
 
       await documentService.deletePageAndSubTree(pageId);
 
-      const activePageId = useSidebarStore.getState().activePageId;
+      const { activePageId } = useSidebarStore.getState();
       const workspaceId = useWorkspaceStore.getState().activeWorkspaceId;
 
       if (activePageId === pageId && workspaceId) {

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getCurrentStorageAdapter, syncWorker } from "../../lib/storage/storage-provider";
+import {
+  getCurrentStorageAdapter,
+  syncWorker,
+} from "../../lib/storage/storage-provider";
 import { useUserStore } from "../../store/use-user-store";
 import { useWorkspaceStore } from "../../store/use-workspace-store";
 import { AuthService } from "../auth-service";
@@ -79,20 +82,21 @@ describe("AuthService", () => {
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({
-          user: { id: "user_1", email: "user@yaad.app" },
-          accessToken: "jwt_123",
-          defaultWorkspaceId: "ws_1",
-          workspaces: [
-            {
-              id: "ws_1",
-              name: "Server Name",
-              role: "owner",
-              createdAt: serverCreatedAt,
-              updatedAt: serverUpdatedAt,
-            },
-          ],
-        }),
+        json: () =>
+          Promise.resolve({
+            user: { id: "user_1", email: "user@yaad.app" },
+            accessToken: "jwt_123",
+            defaultWorkspaceId: "ws_1",
+            workspaces: [
+              {
+                id: "ws_1",
+                name: "Server Name",
+                role: "owner",
+                createdAt: serverCreatedAt,
+                updatedAt: serverUpdatedAt,
+              },
+            ],
+          }),
       }),
     );
 
@@ -135,9 +139,10 @@ describe("AuthService", () => {
     const registerSpy = vi
       .spyOn(useWorkspaceStore.getState(), "registerWorkspace")
       .mockResolvedValue(undefined);
-    vi.spyOn(useWorkspaceStore.getState(), "setActiveWorkspace").mockResolvedValue(
-      undefined,
-    );
+    vi.spyOn(
+      useWorkspaceStore.getState(),
+      "setActiveWorkspace",
+    ).mockResolvedValue(undefined);
     vi.spyOn(workspaceService, "getWorkspaces").mockResolvedValue([]);
     vi.spyOn(workspaceService, "getWorkspaceTree").mockResolvedValue([]);
 
@@ -145,18 +150,19 @@ describe("AuthService", () => {
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({
-          user: { id: "user_1", email: "user@yaad.app" },
-          accessToken: "jwt_123",
-          defaultWorkspaceId: "ws_personal",
-          workspaces: [
-            {
-              id: "ws_personal",
-              name: "Personal Workspace",
-              role: "owner",
-            },
-          ],
-        }),
+        json: () =>
+          Promise.resolve({
+            user: { id: "user_1", email: "user@yaad.app" },
+            accessToken: "jwt_123",
+            defaultWorkspaceId: "ws_personal",
+            workspaces: [
+              {
+                id: "ws_personal",
+                name: "Personal Workspace",
+                role: "owner",
+              },
+            ],
+          }),
       }),
     );
 
@@ -194,11 +200,12 @@ describe("AuthService", () => {
         .fn()
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => ({
-            user: { id: "user_1", email: "user@yaad.app" },
-            accessToken: "jwt_123",
-            workspaces: [],
-          }),
+          json: () =>
+            Promise.resolve({
+              user: { id: "user_1", email: "user@yaad.app" },
+              accessToken: "jwt_123",
+              workspaces: [],
+            }),
         })
         .mockResolvedValueOnce({
           ok: true,
@@ -259,11 +266,12 @@ describe("AuthService", () => {
         .fn()
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => ({
-            user: { id: "user_1", email: "user@yaad.app" },
-            accessToken: "jwt_123",
-            workspaces: [],
-          }),
+          json: () =>
+            Promise.resolve({
+              user: { id: "user_1", email: "user@yaad.app" },
+              accessToken: "jwt_123",
+              workspaces: [],
+            }),
         })
         .mockResolvedValueOnce({
           ok: true,
@@ -314,34 +322,39 @@ describe("AuthService", () => {
 
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url: string, init?: RequestInit) => {
+      vi.fn((url: string, init?: RequestInit) => {
         if (url.endsWith("/auth/login")) {
-          const body = JSON.parse(String(init?.body ?? "{}"));
+          const rawBody = typeof init?.body === "string" ? init.body : "{}";
+          const body = JSON.parse(rawBody) as { email?: string };
+
           if (body.email === "a@yaad.app") {
-            return {
+            return Promise.resolve({
               ok: true,
-              json: async () => ({
-                user: { id: "user_a", email: "a@yaad.app" },
-                accessToken: "jwt_a",
-                workspaces: [],
-              }),
-            };
+              json: () =>
+                Promise.resolve({
+                  user: { id: "user_a", email: "a@yaad.app" },
+                  accessToken: "jwt_a",
+                  workspaces: [],
+                }),
+            });
           }
-          return {
+
+          return Promise.resolve({
             ok: true,
-            json: async () => ({
-              user: { id: "user_b", email: "b@yaad.app" },
-              accessToken: "jwt_b",
-              defaultWorkspaceId: "ws_b",
-              workspaces: [{ id: "ws_b", name: "User B WS", role: "owner" }],
-            }),
-          };
+            json: () =>
+              Promise.resolve({
+                user: { id: "user_b", email: "b@yaad.app" },
+                accessToken: "jwt_b",
+                defaultWorkspaceId: "ws_b",
+                workspaces: [{ id: "ws_b", name: "User B WS", role: "owner" }],
+              }),
+          });
         }
 
-        return {
+        return Promise.resolve({
           ok: true,
           json: () => userAWorkspacesPromise,
-        };
+        });
       }),
     );
 
@@ -353,9 +366,7 @@ describe("AuthService", () => {
 
     await authService.login("b@yaad.app", "password123");
 
-    resolveUserAWorkspaces([
-      { id: "ws_a", name: "User A WS", role: "owner" },
-    ]);
+    resolveUserAWorkspaces([{ id: "ws_a", name: "User A WS", role: "owner" }]);
     await loginAPromise;
 
     expect(useUserStore.getState().token).toBe("jwt_b");

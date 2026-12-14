@@ -48,6 +48,7 @@ export function TodoBlock({ block }: TodoBlockProps) {
 
     const nextChecked = !isChecked;
     setIsBouncing(true);
+
     if (nextChecked) {
       setIsJustChecked(true);
     }

@@ -47,6 +47,7 @@ export function useSidebarPageItem(pageId: string): SidebarPageItemViewModel {
     ) {
       toggleSidebar();
     }
+
     void navigate(href);
   }, [toggleSidebar, navigate, href]);
 

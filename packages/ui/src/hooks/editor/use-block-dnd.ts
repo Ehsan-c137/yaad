@@ -192,7 +192,7 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
             e.dataTransfer.getData("text/plain") ||
             null
           : null;
-      const draggedPageId = getSidebarDndSnapshot().draggedPageId;
+      const { draggedPageId } = getSidebarDndSnapshot();
       const currentDragged = draggedPageId ?? transferData;
 
       if (!currentDragged) {

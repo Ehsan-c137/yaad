@@ -30,6 +30,7 @@ export const CalendarUpcomingAgenda: React.FC<CalendarUpcomingAgendaProps> = ({
       if (cat && !cat.checked) continue;
 
       const bucket = map.get(evt.date);
+
       if (bucket) {
         bucket.push(evt);
       } else {

@@ -33,6 +33,7 @@ export function AuthModal({
 
   if (open !== prevOpen) {
     setPrevOpen(open);
+
     if (open) {
       setMode(initialMode);
     }

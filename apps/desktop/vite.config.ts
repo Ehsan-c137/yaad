@@ -100,7 +100,7 @@ function optimizeLucideImportsPlugin(): Plugin {
       "utf8",
     );
     const exportLineRegex =
-      /export\s*\{([^}]+)\}\s*from\s*['"](\.\/icons\/[^'"]+)['"];?/g;
+      /export\s*\{([^}]+)\}\s*from\s*["'](\.\/icons\/[^"']+)["'];?/g;
 
     for (const match of entryContent.matchAll(exportLineRegex)) {
       const specifiers = match[1];
@@ -126,7 +126,7 @@ function optimizeLucideImportsPlugin(): Plugin {
         return null;
       }
 
-      if (!/\.(?:tsx?|jsx?|mjs)$/.test(id.split("?")[0] ?? "")) {
+      if (!/\.(?:jsx?|mjs|tsx?)$/.test(id.split("?")[0] ?? "")) {
         return null;
       }
 
@@ -136,7 +136,7 @@ function optimizeLucideImportsPlugin(): Plugin {
 
       let changed = false;
       const importRegex =
-        /import\s*\{([^}]+)\}\s*from\s*['"]lucide-react['"];?/g;
+        /import\s*\{([^}]+)\}\s*from\s*["']lucide-react["'];?/g;
 
       const transformed = code.replace(importRegex, (fullMatch, specs) => {
         const directImports: string[] = [];

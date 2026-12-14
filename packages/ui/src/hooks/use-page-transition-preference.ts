@@ -85,6 +85,7 @@ function getDeviceSnapshot(): DevicePerformanceInfo {
   if (!cachedDeviceInfo) {
     cachedDeviceInfo = getDevicePerformanceInfo();
   }
+
   return cachedDeviceInfo;
 }
 

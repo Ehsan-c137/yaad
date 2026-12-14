@@ -138,7 +138,7 @@ describe("Chat", () => {
     expect(mockSendMessage).toHaveBeenCalledWith("conv_1", "How are you?");
   });
 
-  it("retries failed optimistic messages and filters conversations", () => {
+  it("retries failed optimistic messages and filters conversations", async () => {
     vi.mocked(useUserStore).mockImplementation((selector: any) =>
       selector({ token: "jwt-123", userId: "user_1" }),
     );
@@ -166,6 +166,6 @@ describe("Chat", () => {
 
     const filterInput = screen.getByLabelText("Filter conversations");
     fireEvent.change(filterInput, { target: { value: "nonexistent" } });
-    expect(screen.getByText(/no conversations yet/i)).toBeDefined();
+    expect(await screen.findByText(/no conversations yet/i)).toBeDefined();
   });
 });

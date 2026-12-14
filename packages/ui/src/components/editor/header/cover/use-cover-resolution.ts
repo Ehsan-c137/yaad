@@ -29,7 +29,7 @@ export function useCoverResolution(
   const blobCacheKey = isBlobCover ? `${coverImage}:${retryCounter}` : "";
 
   useEffect(() => {
-    if (!coverImage || !coverImage.startsWith("blob_")) return;
+    if (!coverImage?.startsWith("blob_")) return;
 
     let active = true;
     let createdObjectUrl: string | null = null;
@@ -99,6 +99,7 @@ export function useCoverResolution(
     if (!isBlobCover) {
       setDirectStatus({ url: coverImage, status: "loading" });
     }
+
     setRetryCounter((prev) => prev + 1);
   }, [isBlobCover, coverImage]);
 

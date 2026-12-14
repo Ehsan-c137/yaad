@@ -38,6 +38,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
       if (cat && !cat.checked) continue;
 
       const list = map.get(evt.date);
+
       if (list) {
         list.push(evt);
       } else {

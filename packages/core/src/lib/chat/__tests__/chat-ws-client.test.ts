@@ -87,9 +87,15 @@ describe("createChatWsClient", () => {
     const client = createChatWsClient({
       serverUrl: "ws://localhost:3000/chat",
       token: "tok_123",
-      onEvent,
-      onStatusChange,
-      onReconnected,
+      onEvent: (event) => {
+        onEvent(event);
+      },
+      onStatusChange: (status) => {
+        onStatusChange(status);
+      },
+      onReconnected: () => {
+        onReconnected();
+      },
       WebSocketClass: MockWebSocket as unknown as typeof WebSocket,
     });
 
@@ -98,7 +104,7 @@ describe("createChatWsClient", () => {
     expect(client.isConnected()).toBe(false);
     expect(client.sendMessage("c1", "cm1", "hello")).toBe(false);
 
-    const ws = MockWebSocket.instances[0]!;
+    const ws = MockWebSocket.instances[0];
     ws.emitOpen();
     expect(ws.sent).toEqual([
       JSON.stringify({ event: "auth", data: { token: "tok_123" } }),
@@ -141,14 +147,18 @@ describe("createChatWsClient", () => {
     const client = createChatWsClient({
       serverUrl: "ws://localhost:3000/chat",
       token: "tok_123",
-      onEvent: vi.fn(),
-      onStatusChange,
-      onReconnected,
+      onEvent: () => {},
+      onStatusChange: (status) => {
+        onStatusChange(status);
+      },
+      onReconnected: () => {
+        onReconnected();
+      },
       WebSocketClass: MockWebSocket as unknown as typeof WebSocket,
     });
 
     client.connect();
-    const first = MockWebSocket.instances[0]!;
+    const first = MockWebSocket.instances[0];
     first.emitOpen();
     first.emitMessage(
       JSON.stringify({ event: "auth:ok", data: { userId: "u1" } }),
@@ -161,7 +171,7 @@ describe("createChatWsClient", () => {
     vi.advanceTimersByTime(1000);
     expect(MockWebSocket.instances).toHaveLength(2);
 
-    const second = MockWebSocket.instances[1]!;
+    const second = MockWebSocket.instances[1];
     second.emitOpen();
     second.emitMessage(
       JSON.stringify({ event: "auth:ok", data: { userId: "u1" } }),
@@ -173,12 +183,12 @@ describe("createChatWsClient", () => {
     const client = createChatWsClient({
       serverUrl: "ws://localhost:3000/chat",
       token: "tok_123",
-      onEvent: vi.fn(),
+      onEvent: () => {},
       WebSocketClass: MockWebSocket as unknown as typeof WebSocket,
     });
 
     client.connect();
-    MockWebSocket.instances[0]!.emitClose(4001);
+    MockWebSocket.instances[0].emitClose(4001);
     vi.advanceTimersByTime(30_000);
     expect(MockWebSocket.instances).toHaveLength(1);
 

@@ -65,6 +65,7 @@ export const CalendarWeekGrid: React.FC<CalendarWeekGridProps> = ({
       if (cat && !cat.checked) continue;
 
       const list = map.get(evt.date);
+
       if (list) {
         list.push(evt);
       } else {

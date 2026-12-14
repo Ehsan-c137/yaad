@@ -37,6 +37,7 @@ export function WorkspaceInitializer({ children }: WorkspaceInitializerProps) {
             throw error;
           });
         }
+
         await initPromise;
       } catch (error) {
         console.error("[WorkspaceInitializer] Initialization failed:", error);

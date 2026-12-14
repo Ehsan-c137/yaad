@@ -63,7 +63,9 @@ describe("JoinWorkspacePrompt", () => {
     render(
       <JoinWorkspacePrompt
         workspaceId="ws_collab_999"
-        onJoined={() => void onJoined()}
+        onJoined={(workspace) => {
+          onJoined(workspace);
+        }}
       />,
     );
 

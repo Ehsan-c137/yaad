@@ -47,6 +47,7 @@ export function WelcomeModal({ open, onOpenChange }: WelcomeModalProps) {
 
   if (dialogOpen !== prevDialogOpen) {
     setPrevDialogOpen(dialogOpen);
+
     if (dialogOpen) {
       setName(storedName ?? "");
     }

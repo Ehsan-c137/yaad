@@ -22,6 +22,7 @@ export function useMobileAgenda({
 
     for (const evt of visibleEvents) {
       const bucket = map.get(evt.date);
+
       if (bucket) {
         bucket.push(evt);
       } else {

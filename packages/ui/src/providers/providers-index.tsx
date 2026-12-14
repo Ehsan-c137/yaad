@@ -1,7 +1,7 @@
 import "@/i18n";
-import type { WindowControls } from "@/context/platform-context";
-
 import { useMemo } from "react";
+
+import type { WindowControls } from "@/context/platform-context";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PlatformProvider } from "@/context/platform-context";
