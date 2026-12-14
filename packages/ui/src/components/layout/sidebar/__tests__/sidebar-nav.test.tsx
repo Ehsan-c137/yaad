@@ -23,6 +23,7 @@ describe("SidebarNav", () => {
     expect(screen.getByRole("link", { name: /graph/i })).toBeDefined();
     expect(screen.getByRole("link", { name: /trash/i })).toBeDefined();
     expect(screen.getByRole("link", { name: /calendar/i })).toBeDefined();
+    expect(screen.getByRole("link", { name: /chat/i })).toBeDefined();
     expect(screen.getByRole("button", { name: /search/i })).toBeDefined();
   });
 
@@ -45,6 +46,9 @@ describe("SidebarNav", () => {
     expect(
       screen.getByRole("link", { name: /calendar/i }).getAttribute("href"),
     ).toBe("/workspace/ws_personal/calendar");
+    expect(
+      screen.getByRole("link", { name: /chat/i }).getAttribute("href"),
+    ).toBe("/workspace/ws_personal/chat");
   });
 
   it("does not render when there is no active workspace", () => {

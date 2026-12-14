@@ -61,6 +61,12 @@ const DaymarkCalendar = lazy(() =>
   })),
 );
 
+const Chat = lazy(() =>
+  import("@/components/chat/chat").then((m) => ({
+    default: m.Chat,
+  })),
+);
+
 function RootRedirect() {
   const [isStandalone] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -141,6 +147,7 @@ export default function App() {
             }
           >
             <Route path="/calendar" element={<DaymarkCalendar />} />
+            <Route path="/chat" element={<Chat />} />
             <Route path="/app" element={<HomePage />} />
             <Route
               path="/workspace/:workspaceId"
@@ -150,6 +157,7 @@ export default function App() {
               path="/workspace/:workspaceId/calendar"
               element={<DaymarkCalendar />}
             />
+            <Route path="/workspace/:workspaceId/chat" element={<Chat />} />
             <Route
               path="/workspace/:workspaceId/graph"
               element={<WorkspaceGraphRoute />}

@@ -1,5 +1,5 @@
-import { WorkspaceLayoutSkeleton } from "@ui/skeleton";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { WorkspaceLayoutSkeleton } from "@ui/skeleton";
 import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
@@ -54,6 +54,12 @@ const DaymarkCalendar = lazy(() =>
   })),
 );
 
+const Chat = lazy(() =>
+  import("@/components/chat/chat").then((m) => ({
+    default: m.Chat,
+  })),
+);
+
 function WorkspaceHomeRoute() {
   const { workspaceId } = useParams();
   const workspace = useWorkspaceStore((s) =>
@@ -102,6 +108,7 @@ export default function App() {
           >
             <Route path="/" element={<HomePage />} />
             <Route path="/calendar" element={<DaymarkCalendar />} />
+            <Route path="/chat" element={<Chat />} />
             <Route
               path="/workspace/:workspaceId"
               element={<WorkspaceHomeRoute />}
@@ -110,6 +117,7 @@ export default function App() {
               path="/workspace/:workspaceId/calendar"
               element={<DaymarkCalendar />}
             />
+            <Route path="/workspace/:workspaceId/chat" element={<Chat />} />
             <Route
               path="/workspace/:workspaceId/graph"
               element={<WorkspaceGraphRoute />}

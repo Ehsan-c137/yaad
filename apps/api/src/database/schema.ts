@@ -187,3 +187,84 @@ export const documentCrdtUpdates = pgTable(
     index('crdt_updates_ws_idx').on(table.workspaceId),
   ],
 );
+
+// --- Chat Conversations ---
+export const conversations = pgTable(
+  'conversations',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    type: varchar('type', { length: 24 }).notNull(), // 'direct' | 'group' | 'workspace'
+    workspaceId: varchar('workspace_id', { length: 64 }).references(
+      () => workspaces.id,
+      { onDelete: 'cascade' },
+    ),
+    title: varchar('title', { length: 255 }),
+    directKey: varchar('direct_key', { length: 140 }),
+    createdBy: varchar('created_by', { length: 64 }).references(
+      () => users.id,
+      { onDelete: 'set null' },
+    ),
+    lastMessageAt: timestamp('last_message_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('conversations_direct_key_unique_idx').on(table.directKey),
+    index('conversations_workspace_id_idx').on(table.workspaceId),
+    index('conversations_last_message_at_idx').on(table.lastMessageAt),
+  ],
+);
+
+// --- Conversation Participants ---
+export const conversationParticipants = pgTable(
+  'conversation_participants',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    conversationId: varchar('conversation_id', { length: 64 })
+      .references(() => conversations.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: varchar('user_id', { length: 64 })
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    role: varchar('role', { length: 24 }).default('member').notNull(), // 'owner' | 'member'
+    lastReadMessageId: varchar('last_read_message_id', { length: 64 }),
+    lastReadAt: timestamp('last_read_at'),
+    joinedAt: timestamp('joined_at').defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('conv_participants_conv_user_unique_idx').on(
+      table.conversationId,
+      table.userId,
+    ),
+    index('conv_participants_user_id_idx').on(table.userId),
+  ],
+);
+
+// --- Chat Messages ---
+export const messages = pgTable(
+  'messages',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    conversationId: varchar('conversation_id', { length: 64 })
+      .references(() => conversations.id, { onDelete: 'cascade' })
+      .notNull(),
+    senderId: varchar('sender_id', { length: 64 })
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    clientMessageId: varchar('client_message_id', { length: 128 }).notNull(),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('messages_sender_client_msg_unique_idx').on(
+      table.senderId,
+      table.clientMessageId,
+    ),
+    index('messages_conv_created_id_idx').on(
+      table.conversationId,
+      table.createdAt,
+      table.id,
+    ),
+  ],
+);

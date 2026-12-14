@@ -92,6 +92,8 @@
   "joinedWorkspaceSuccess": "Successfully joined workspace!",
   "failedJoinWorkspace": "Failed to join workspace",
   "signInToJoin": "Sign In to Join",
+  "signInToUseChat": "Sign in to use chat",
+  "signInToUseChatDesc": "Sign in to message and collaborate with your team.",
   "roleChangedNotice": "Your workspace permissions were updated to {{role}}.",
   "memberKickedNotice": "You have been removed from this workspace."
 }

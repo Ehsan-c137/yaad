@@ -92,6 +92,8 @@
   "joinedWorkspaceSuccess": "با موفقیت به فضای کاری ملحق شدید!",
   "failedJoinWorkspace": "پیوستن به فضای کاری با شکست مواجه شد",
   "signInToJoin": "برای پیوستن وارد شوید",
+  "signInToUseChat": "برای استفاده از گفتگو وارد شوید",
+  "signInToUseChatDesc": "برای ارسال پیام و همکاری با تیم خود وارد شوید.",
   "roleChangedNotice": "سطح دسترسی شما در این فضای کاری به «{{role}}» تغییر یافت.",
   "memberKickedNotice": "دسترسی شما از این فضای کاری حذف شد."
 }

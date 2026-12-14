@@ -40,12 +40,16 @@ export function getDefaultApiBaseUrl(): string {
   return "http://localhost:3000";
 }
 
-export function getDefaultWsUrl(): string {
+export function getDefaultWsUrl(path = "/collab"): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+
   // 1. Explicit Vite env
   // @ts-ignore -- Vite injects `import.meta.env` at build time.
   if (import.meta?.env?.VITE_WS_URL) {
     // @ts-ignore -- Vite injects `import.meta.env` at build time.
-    return import.meta.env.VITE_WS_URL;
+    const raw = String(import.meta.env.VITE_WS_URL);
+    if (normalizedPath === "/collab") return raw;
+    return raw.replace(/\/collab\/?$/, "") + normalizedPath;
   }
 
   // 2. Web browser environment (unless running inside Tauri desktop)
@@ -55,9 +59,13 @@ export function getDefaultWsUrl(): string {
     !isTauriEnvironment()
   ) {
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    return `${protocol}//${window.location.host}/collab`;
+    return `${protocol}//${window.location.host}${normalizedPath}`;
   }
 
   // 3. Default fallback for local dev / desktop
-  return "ws://localhost:3000/collab";
+  return `ws://localhost:3000${normalizedPath}`;
+}
+
+export function getDefaultChatWsUrl(): string {
+  return getDefaultWsUrl("/chat");
 }

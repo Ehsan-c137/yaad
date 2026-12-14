@@ -1,7 +1,14 @@
 import { buttonVariants } from "@ui/button";
+import { useChatStore } from "@yaad/core/store/use-chat-store";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
-import { Calendar, FileText, Network, Trash2 } from "lucide-react";
+import {
+  Calendar,
+  FileText,
+  MessageCircle,
+  Network,
+  Trash2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
@@ -17,6 +24,9 @@ export function SidebarNav() {
     (store) => store.activeWorkspaceId,
   );
   const isSidebarOpen = useSidebarStore((store) => store.isSidebarOpen);
+  const totalUnread = useChatStore((store) =>
+    store.conversations.reduce((sum, conv) => sum + conv.unreadCount, 0),
+  );
 
   if (!activeWorkspaceId) return null;
 
@@ -30,11 +40,16 @@ export function SidebarNav() {
     pathname === "/calendar" ||
     (Boolean(activeWorkspaceId) &&
       pathname === `/workspace/${activeWorkspaceId}/calendar`);
+  const isChatActive =
+    pathname === "/chat" ||
+    (Boolean(activeWorkspaceId) &&
+      pathname === `/workspace/${activeWorkspaceId}/chat`);
   const isNotesActive =
     Boolean(activeWorkspaceId) &&
     !isGraphActive &&
     !isTrashActive &&
-    !isCalendarActive;
+    !isCalendarActive &&
+    !isChatActive;
 
   return (
     <div className="flex items-center justify-between px-1 pt-1.5 pb-0.5">
@@ -82,6 +97,21 @@ export function SidebarNav() {
           )}
         >
           <Calendar className="size-4" strokeWidth={1.5} />
+        </Link>
+        <Link
+          href={`/workspace/${activeWorkspaceId}/chat`}
+          aria-label="Chat"
+          title="Chat"
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon" }),
+            "relative",
+            isChatActive && "bg-muted text-foreground",
+          )}
+        >
+          <MessageCircle className="size-4" strokeWidth={1.5} />
+          {totalUnread > 0 ? (
+            <span className="absolute top-1 right-1 size-2 rounded-full bg-primary" />
+          ) : null}
         </Link>
         <SearchBox
           triggerClassName={

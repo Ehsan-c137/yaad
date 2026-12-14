@@ -92,6 +92,8 @@
   "joinedWorkspaceSuccess": "Arbeitsbereich erfolgreich beigetreten!",
   "failedJoinWorkspace": "Beitritt zum Arbeitsbereich fehlgeschlagen",
   "signInToJoin": "Zum Beitreten anmelden",
+  "signInToUseChat": "Anmelden, um den Chat zu nutzen",
+  "signInToUseChatDesc": "Melde dich an, um Nachrichten zu senden und mit deinem Team zusammenzuarbeiten.",
   "roleChangedNotice": "Deine Berechtigungen im Arbeitsbereich wurden auf {{role}} aktualisiert.",
   "memberKickedNotice": "Du wurdest aus diesem Arbeitsbereich entfernt."
 }
