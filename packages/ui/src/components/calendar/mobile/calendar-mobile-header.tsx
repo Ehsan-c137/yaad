@@ -44,60 +44,76 @@ export const CalendarMobileHeader: React.FC<CalendarMobileHeaderProps> = ({
 
   return (
     <>
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-background/95 px-4 backdrop-blur-md z-20 select-none">
-        {/* Left: View / Inbox dropdown */}
-        <Button
+      <header className="flex h-14 shrink-0 items-center justify-between px-4 pt-1 z-20 select-none">
+        {/* Left: Tactile circular Calendar Filter button */}
+        <div className="flex flex-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsFilterMenuOpen((prev) => !prev)}
+            aria-label="Filter calendars"
+            title="Filter calendars"
+            className="size-9 rounded-full border border-border/80 bg-background/95 text-foreground hover:bg-muted/80 dark:border-white/12 dark:bg-zinc-800/90"
+          >
+            <ChevronDown
+              className="size-4 text-foreground/80"
+              strokeWidth={2}
+            />
+          </Button>
+        </div>
+
+        {/* Center: View Title (clickable to filter calendars) */}
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
           onClick={() => setIsFilterMenuOpen((prev) => !prev)}
-          className="gap-1.5 px-2 text-left"
+          className="flex items-center gap-1 rounded-full px-3 py-1 text-center transition-colors hover:bg-muted/60"
         >
           <span className="text-[17px] font-bold tracking-tight text-foreground">
             {viewTitle}
           </span>
-          <ChevronDown
-            className="size-4 text-muted-foreground opacity-70"
-            strokeWidth={1.5}
-          />
-        </Button>
+        </button>
 
-        {/* Right Action Pill: Search + Toggle Grid + Menu */}
-        <div className="flex items-center rounded-2xl border border-border/80 bg-card p-1 shadow-2xs gap-0.5">
+        <div className="flex flex-1 items-center justify-end gap-1.5">
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             onClick={onOpenSearch}
             title="Search events"
             aria-label="Search events"
-            className="rounded-xl text-muted-foreground hover:text-foreground"
+            className="size-9 rounded-full border border-border/80 bg-background/95 text-muted-foreground shadow-xs hover:bg-muted/80 hover:text-foreground dark:border-white/12 dark:bg-zinc-800/90"
           >
-            <Search className="size-4" strokeWidth={1.5} />
+            <Search className="size-4" strokeWidth={1.75} />
           </Button>
 
           <Button
             type="button"
             variant={isMonthExpanded ? "default" : "ghost"}
-            size="icon-sm"
+            size="icon"
             onClick={onToggleMonthExpand}
+            aria-expanded={isMonthExpanded}
             title={isMonthExpanded ? "Collapse calendar" : "Expand month view"}
             aria-label="Toggle calendar view"
-            className="rounded-xl"
+            className={
+              isMonthExpanded
+                ? "size-9 rounded-full bg-[#ff3b30] text-white shadow-sm hover:bg-[#e63329]"
+                : "size-9 rounded-full border border-border/80 bg-background/95 text-muted-foreground shadow-xs hover:bg-muted/80 hover:text-foreground dark:border-white/12 dark:bg-zinc-800/90"
+            }
           >
-            <CalendarIcon className="size-4" strokeWidth={1.5} />
+            <CalendarIcon className="size-4" strokeWidth={1.75} />
           </Button>
 
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             onClick={() => setIsMoreMenuOpen((prev) => !prev)}
             aria-label="More options"
             title="More options"
-            className="rounded-xl text-muted-foreground hover:text-foreground"
+            className="size-9 rounded-full border border-border/80 bg-background/95 text-muted-foreground shadow-xs hover:bg-muted/80 hover:text-foreground dark:border-white/12 dark:bg-zinc-800/90"
           >
-            <MoreHorizontal className="size-4" strokeWidth={1.5} />
+            <MoreHorizontal className="size-4" strokeWidth={1.75} />
           </Button>
         </div>
       </header>

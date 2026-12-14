@@ -27,11 +27,9 @@ export function useCalendarNavigation(
       name: d.name,
       dayNumber: d.dayNumber,
       dateStr: d.dateStr,
-      isToday:
-        d.isToday ||
-        (currentDateStr === "2026-10-17" && d.dateStr === "2026-10-17"),
+      isToday: d.isToday,
     }));
-  }, [rawWeekDays, currentDateStr]);
+  }, [rawWeekDays]);
 
   // Compute Week Label ("Week 42 · Oct 12 – 18")
   const formattedWeekLabel = useMemo(() => {

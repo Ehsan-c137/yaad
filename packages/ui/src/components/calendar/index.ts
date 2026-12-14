@@ -23,7 +23,6 @@ export * from "./mobile/calendar-mobile-dock";
 export * from "./mobile/calendar-mobile-event-card";
 export * from "./mobile/calendar-mobile-header";
 export * from "./mobile/calendar-mobile-strip";
-export * from "./mock-data";
 export * from "./sidebar/calendar-mini-month";
 export * from "./sidebar/calendar-upcoming-agenda";
 export type * from "./types";

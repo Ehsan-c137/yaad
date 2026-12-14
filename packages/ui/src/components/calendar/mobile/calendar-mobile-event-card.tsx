@@ -21,10 +21,19 @@ export const CalendarMobileEventCard: React.FC<
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <article
       onClick={onClick}
-      className="group flex flex-col gap-1.5 rounded-2xl border border-border/70 bg-card p-3.5 shadow-2xs transition-all hover:border-border hover:shadow-xs active:scale-[0.99] cursor-pointer"
+      className="group relative flex flex-col gap-1.5 overflow-hidden rounded-2xl border border-border/75 bg-card p-3.5 pl-4 shadow-2xs transition-all hover:border-border hover:shadow-xs active:scale-[0.99] cursor-pointer dark:border-white/10 dark:bg-zinc-900/70"
     >
+      {/* Left Accent Pill */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-3 left-1.5 w-1 rounded-full"
+        style={{
+          backgroundColor: category?.dotColor ?? "#3b82f6",
+        }}
+      />
+
       {/* Top Row: Category Ring + Title */}
-      <div className="flex items-start gap-2.5">
+      <div className="flex items-start gap-2.5 pl-1.5">
         {/* Category Ring */}
         <span
           className="mt-0.5 size-4 shrink-0 rounded-full border-2 transition-transform group-hover:scale-110"
@@ -47,11 +56,11 @@ export const CalendarMobileEventCard: React.FC<
       </div>
 
       {/* Bottom Meta Row: Time + Location/Provider + Reminder */}
-      <div className="flex flex-wrap items-center gap-2 pl-6 pt-1 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 pl-8 pt-1 text-[11px] text-muted-foreground">
         {/* Time Pill */}
         <Badge
           variant="secondary"
-          className="gap-1 font-medium text-foreground px-2 py-0.5 h-auto text-[11px]"
+          className="gap-1 rounded-full font-medium text-foreground px-2.5 py-0.5 h-auto text-[11px] tabular-nums"
         >
           <Clock className="size-3 text-muted-foreground" strokeWidth={1.5} />
           <span>

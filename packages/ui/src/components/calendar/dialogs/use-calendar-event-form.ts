@@ -1,3 +1,4 @@
+import { getTodayDateString } from "@yaad/core/store/use-calendar-store";
 import React, { useState } from "react";
 
 import type { CalendarCategoryId, CalendarEvent } from "../types";
@@ -13,17 +14,18 @@ export interface UseCalendarEventFormOptions {
 
 export function useCalendarEventForm({
   initialEvent,
-  defaultDate = "2026-10-17",
+  defaultDate,
   defaultTime = "10:00",
   isOpen = false,
   onSave,
   onClose,
 }: UseCalendarEventFormOptions) {
+  const resolvedDefaultDate = defaultDate ?? getTodayDateString();
   const [title, setTitle] = useState(initialEvent?.title ?? "");
   const [calendarId, setCalendarId] = useState<CalendarCategoryId>(
     initialEvent?.calendarId ?? "work",
   );
-  const [date, setDate] = useState(initialEvent?.date ?? defaultDate);
+  const [date, setDate] = useState(initialEvent?.date ?? resolvedDefaultDate);
   const [startTime, setStartTime] = useState(
     initialEvent?.startTime ?? defaultTime,
   );
@@ -53,7 +55,7 @@ export function useCalendarEventForm({
     } else {
       setTitle("");
       setCalendarId("work");
-      setDate(defaultDate);
+      setDate(resolvedDefaultDate);
       setStartTime(defaultTime);
       const [h = 10, m = 0] = defaultTime.split(":").map(Number);
       setEndTime(
@@ -63,7 +65,7 @@ export function useCalendarEventForm({
       setReminder("10 minutes before");
       setDescription("");
     }
-  }, [initialEvent, defaultDate, defaultTime, isOpen]);
+  }, [initialEvent, resolvedDefaultDate, defaultTime, isOpen]);
 
   const handleSubmit = (e: React.ChangeEvent) => {
     e.preventDefault();

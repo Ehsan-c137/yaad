@@ -29,13 +29,13 @@ export const createViewSlice: StateCreator<
   [],
   CalendarViewSlice
 > = (set, get) => ({
-  currentDateStr: "2026-10-17",
+  currentDateStr: getTodayDateString(),
   viewMode: "week",
   activeTab: "calendar",
   mobileTab: "inbox",
   isProviderModalOpen: false,
   isEventModalOpen: false,
-  selectedEventId: "evt-sun-1",
+  selectedEventId: null,
 
   setMobileTab: (tab: CalendarMobileTab) => {
     set({ mobileTab: tab });

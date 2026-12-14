@@ -35,11 +35,7 @@ export function useMonthGridCells(currentDate: Date): MonthGridCell[] {
         dayNum: d,
         isCurrentMonth: false,
         dateStr,
-        isToday:
-          dateStr === todayStr ||
-          (date.getFullYear() === 2026 &&
-            date.getMonth() === 9 &&
-            date.getDate() === 17),
+        isToday: dateStr === todayStr,
       });
     }
 
@@ -52,11 +48,7 @@ export function useMonthGridCells(currentDate: Date): MonthGridCell[] {
         dayNum: d,
         isCurrentMonth: true,
         dateStr,
-        isToday:
-          dateStr === todayStr ||
-          (date.getFullYear() === 2026 &&
-            date.getMonth() === 9 &&
-            date.getDate() === 17),
+        isToday: dateStr === todayStr,
       });
     }
 
@@ -71,11 +63,7 @@ export function useMonthGridCells(currentDate: Date): MonthGridCell[] {
         dayNum: d,
         isCurrentMonth: false,
         dateStr,
-        isToday:
-          dateStr === todayStr ||
-          (date.getFullYear() === 2026 &&
-            date.getMonth() === 9 &&
-            date.getDate() === 17),
+        isToday: dateStr === todayStr,
       });
     }
 

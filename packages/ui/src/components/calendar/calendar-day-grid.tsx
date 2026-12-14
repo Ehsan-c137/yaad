@@ -50,11 +50,7 @@ export const CalendarDayGrid: React.FC<CalendarDayGridProps> = ({
   const dateStr = useMemo(() => formatDateToISO(currentDate), [currentDate]);
   const todayStr = useMemo(() => getTodayDateString(), []);
 
-  const isToday =
-    dateStr === todayStr ||
-    (currentDate.getFullYear() === 2026 &&
-      currentDate.getMonth() === 9 &&
-      currentDate.getDate() === 17);
+  const isToday = dateStr === todayStr;
 
   const currentIndicatorTop = calculateIndicatorTop(
     currentTime,

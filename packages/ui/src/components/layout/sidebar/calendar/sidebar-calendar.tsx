@@ -39,11 +39,9 @@ export const SidebarCalendar: React.FC = () => {
   }, [events, currentDateStr]);
 
   const tasksCount = useMemo(() => {
-    return (
-      events.filter(
-        (e) => e.calendarId === "reminders" || e.calendarId === "focus",
-      ).length || 3
-    );
+    return events.filter(
+      (e) => e.calendarId === "reminders" || e.calendarId === "focus",
+    ).length;
   }, [events]);
 
   return (

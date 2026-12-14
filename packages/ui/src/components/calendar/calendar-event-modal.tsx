@@ -2,6 +2,7 @@ import { Button } from "@ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@ui/dialog";
 import { Input } from "@ui/input";
 import { Textarea } from "@ui/textarea";
+import { getTodayDateString } from "@yaad/core/store/use-calendar-store";
 import React from "react";
 
 import type { CalendarCategory, CalendarEvent } from "./types";
@@ -24,12 +25,12 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   onSave,
   categories,
   initialEvent,
-  defaultDate = "2026-10-17",
+  defaultDate,
   defaultTime = "10:00",
 }) => {
   const form = useCalendarEventForm({
     initialEvent,
-    defaultDate,
+    defaultDate: defaultDate ?? getTodayDateString(),
     defaultTime,
     isOpen,
     onSave,

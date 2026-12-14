@@ -30,8 +30,8 @@ export const CalendarSidebarLeft: React.FC<CalendarSidebarLeftProps> = ({
   activeTab,
   onSelectTab,
   onOpenProviders,
-  upcomingCount = 9,
-  tasksCount = 3,
+  upcomingCount = 0,
+  tasksCount = 0,
 }) => {
   return (
     <aside className="flex h-full w-[200px] shrink-0 flex-col justify-between border-r border-border/70 bg-muted/30 p-3 text-sm select-none">

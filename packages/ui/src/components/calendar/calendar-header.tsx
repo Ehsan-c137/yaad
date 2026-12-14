@@ -36,8 +36,8 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
   onOpenSearch,
   onOpenProviders,
   connectedProvidersCount = 0,
-  formattedWeekLabel = "Week 42 · Oct 12 – 18",
-  formattedMonthLabel = "October 2026",
+  formattedWeekLabel = "",
+  formattedMonthLabel = "",
 }) => {
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/70 bg-background px-5 select-none">

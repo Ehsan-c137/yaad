@@ -62,7 +62,6 @@ export interface CalendarProviderConnection {
   accessToken?: string;
   clientId?: string;
   tokenExpiresAt?: number;
-  isDemo?: boolean;
 }
 
 export type CalendarViewMode = "day" | "month" | "week";
