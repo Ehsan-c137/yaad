@@ -26,7 +26,7 @@ export function useCoverResolution(
   }>({ url: coverImage, status: "loading" });
   const [retryCounter, setRetryCounter] = useState(0);
 
-  const blobCacheKey = isBlobCover ? `${coverImage}:${retryCounter}` : "";
+  const blobCacheKey = isBlobCover ? `${coverImage!}:${retryCounter}` : "";
 
   useEffect(() => {
     if (!coverImage?.startsWith("blob_")) return;
@@ -76,9 +76,7 @@ export function useCoverResolution(
   const setImageLoaded = useCallback(() => {
     if (isBlobCover) {
       setResolvedBlob((prev) =>
-        prev && prev.key === blobCacheKey
-          ? { ...prev, status: "loaded" }
-          : prev,
+        prev?.key === blobCacheKey ? { ...prev, status: "loaded" } : prev,
       );
     } else {
       setDirectStatus({ url: coverImage, status: "loaded" });
@@ -88,7 +86,7 @@ export function useCoverResolution(
   const setImageError = useCallback(() => {
     if (isBlobCover) {
       setResolvedBlob((prev) =>
-        prev && prev.key === blobCacheKey ? { ...prev, status: "error" } : prev,
+        prev?.key === blobCacheKey ? { ...prev, status: "error" } : prev,
       );
     } else {
       setDirectStatus({ url: coverImage, status: "error" });

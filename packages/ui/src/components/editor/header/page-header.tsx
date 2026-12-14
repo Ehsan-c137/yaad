@@ -167,7 +167,7 @@ function PageHeaderTitle() {
       {exitingTitle && (
         <div
           key={`exiting-${exitingTitle.id}`}
-          className="pointer-events-none absolute start-0 top-3 leading-tight font-bold tracking-tight text-foreground md:text-[2.75rem] animate-page-title-outro select-none"
+          className="pointer-events-none absolute inset-s-0 top-3 leading-tight font-bold tracking-tight text-foreground md:text-[2.75rem] animate-page-title-outro select-none"
           aria-hidden="true"
           onAnimationEnd={() => setExitingTitle(null)}
         >
@@ -191,7 +191,7 @@ function PageHeaderTitle() {
         className={cn(
           "inline-flex size-8 items-center justify-center rounded-xl",
           "text-muted-foreground transition-[background-color,color,box-shadow,transform] duration-250 ease-(--spring)",
-          "hover:bg-foreground/[0.06] hover:text-foreground active:scale-95",
+          "hover:bg-foreground/6 hover:text-foreground active:scale-95",
           "animate-page-graph",
         )}
       >

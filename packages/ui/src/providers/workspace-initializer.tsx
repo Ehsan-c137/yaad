@@ -31,12 +31,10 @@ export function WorkspaceInitializer({ children }: WorkspaceInitializerProps) {
     async function boot() {
       try {
         // Initialize workspaces once per app load (seeds default workspace if empty)
-        if (!initPromise) {
-          initPromise = loadInitialWorkspaces().catch((error) => {
-            initPromise = null;
-            throw error;
-          });
-        }
+        initPromise ??= loadInitialWorkspaces().catch((error) => {
+          initPromise = null;
+          throw error;
+        });
 
         await initPromise;
       } catch (error) {

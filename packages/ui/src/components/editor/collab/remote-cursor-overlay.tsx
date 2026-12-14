@@ -99,6 +99,7 @@ export function RemoteCursorOverlay({
       {visualStates.map(({ peer, selections }) =>
         selections.map((rect, idx) => (
           <div
+            // eslint-disable-next-line @eslint-react/no-array-index-key
             key={`sel-${peer.id}-${idx}`}
             data-testid={`remote-selection-${peer.id}-${idx}`}
             className="absolute rounded-sm transition-all duration-75"

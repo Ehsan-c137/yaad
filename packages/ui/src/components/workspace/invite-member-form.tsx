@@ -26,7 +26,7 @@ export function InviteMemberForm({ onInvite }: InviteMemberFormProps) {
       await onInvite(trimmed, role);
       setEmail("");
     } catch (err: any) {
-      toast.error(err.message || t("failedInviteMember"));
+      toast.error(err.message ?? "failedInviteMember");
     } finally {
       setIsSubmitting(false);
     }
@@ -44,7 +44,7 @@ export function InviteMemberForm({ onInvite }: InviteMemberFormProps) {
       </label>
       <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
         <div className="relative min-w-[160px] flex-1">
-          <Mail className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <Mail className="absolute inset-s-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <Input
             type="email"
             value={email}

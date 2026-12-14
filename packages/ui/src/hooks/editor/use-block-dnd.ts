@@ -206,7 +206,7 @@ export function useBlockDnd(blockId: string, isReadOnly: boolean) {
           return;
         }
 
-        const sidebarPages = useSidebarStore.getState?.()?.pages ?? {};
+        const sidebarPages = useSidebarStore.getState?.()?.pages || {};
         const descendants = collectPageSubtree(sidebarPages, currentDragged);
 
         if (currentDocId && descendants.has(currentDocId)) {

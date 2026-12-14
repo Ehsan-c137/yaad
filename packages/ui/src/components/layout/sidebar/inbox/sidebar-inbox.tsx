@@ -24,8 +24,8 @@ export function SidebarInbox() {
   const filteredNotifications = [];
 
   for (const item of notifications) {
-    if (!item.read) unreadCount++;
-    if (item.type === "mention") mentionsCount++;
+    if (!item.read) unreadCount = unreadCount + 1;
+    if (item.type === "mention") mentionsCount = mentionsCount + 1;
 
     if (
       filter === "all" ||

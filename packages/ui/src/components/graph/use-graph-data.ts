@@ -86,7 +86,8 @@ function collectVisibleIds(
   let head = 0;
 
   while (head < queue.length) {
-    const id = queue[head++];
+    const id = queue[head];
+    head += 1;
     const page = id ? pages[id] : undefined;
     if (!id || !page || page.isDeleted || visibleIds.has(id)) continue;
 
@@ -114,7 +115,8 @@ function buildRootIndexMap(
   rootIds.forEach((id, index) => rootIndexByPage.set(id, index));
 
   while (head < rootQueue.length) {
-    const id = rootQueue[head++];
+    const id = rootQueue[head];
+    head += 1;
     if (!id) continue;
 
     pages[id]?.childrenIds?.forEach((childId) => {

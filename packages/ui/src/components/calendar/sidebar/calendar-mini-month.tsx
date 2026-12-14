@@ -166,9 +166,9 @@ export const CalendarMiniMonth: React.FC<CalendarMiniMonthProps> = ({
 
       {/* Mini Calendar Grid */}
       <div className="grid grid-cols-7 text-center gap-y-1 text-[12px]">
-        {miniCalendarCells.map((cell, idx) => (
+        {miniCalendarCells.map((cell) => (
           <button
-            key={idx}
+            key={cell.day}
             type="button"
             onClick={() => onSelectDate(cell.date)}
             className={`flex size-6 mx-auto items-center justify-center rounded-full transition-colors ${

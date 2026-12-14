@@ -82,9 +82,7 @@ const SERVER_DEVICE_INFO: DevicePerformanceInfo = {
 
 function getDeviceSnapshot(): DevicePerformanceInfo {
   if (typeof window === "undefined") return SERVER_DEVICE_INFO;
-  if (!cachedDeviceInfo) {
-    cachedDeviceInfo = getDevicePerformanceInfo();
-  }
+  cachedDeviceInfo ??= getDevicePerformanceInfo();
 
   return cachedDeviceInfo;
 }
