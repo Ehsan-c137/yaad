@@ -13,7 +13,6 @@ export function Footer({ conversationId, activeConversation }: FooterProps) {
   const [draft, setDraft] = useState("");
 
   const sendMessage = useChatStore((s) => s.sendMessage);
-  const retryMessage = useChatStore((s) => s.retryMessage);
 
   const handleSend = () => {
     const trimmed = draft.trim();

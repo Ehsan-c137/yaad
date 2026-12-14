@@ -1,4 +1,4 @@
-import type { IAuthService } from "@yaad/core/services/auth-service";
+import type { IauthService } from "@yaad/core/services/auth-service";
 import type React from "react";
 
 export type AuthMode = "login" | "register";
@@ -11,14 +11,14 @@ export interface ValidationResult {
 export interface AuthFormProps {
   onSuccess: () => void;
   onSwitchMode: (mode: AuthMode) => void;
-  authService?: IAuthService;
+  authService?: IauthService;
 }
 
 export interface AuthModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialMode?: AuthMode;
-  authService?: IAuthService;
+  authService?: IauthService;
 }
 
 export interface AuthViewConfig {

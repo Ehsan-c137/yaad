@@ -8,7 +8,6 @@ import {
 
 class MockWebSocket {
   static instances: MockWebSocket[] = [];
-
   readyState = 0;
   sent: string[] = [];
   onopen: (() => void) | null = null;
@@ -62,7 +61,9 @@ describe("parseServerEvent", () => {
 
   it("parses valid JSON server events", () => {
     expect(
-      parseServerEvent(JSON.stringify({ event: "auth:ok", data: { userId: "u1" } })),
+      parseServerEvent(
+        JSON.stringify({ event: "auth:ok", data: { userId: "u1" } }),
+      ),
     ).toEqual({ event: "auth:ok", data: { userId: "u1" } });
   });
 });
@@ -104,7 +105,9 @@ describe("createChatWsClient", () => {
     ]);
     expect(client.isConnected()).toBe(false);
 
-    ws.emitMessage(JSON.stringify({ event: "auth:ok", data: { userId: "u1" } }));
+    ws.emitMessage(
+      JSON.stringify({ event: "auth:ok", data: { userId: "u1" } }),
+    );
     expect(client.isConnected()).toBe(true);
     expect(onStatusChange).toHaveBeenCalledWith("connected");
     expect(onReconnected).not.toHaveBeenCalled();
@@ -147,7 +150,9 @@ describe("createChatWsClient", () => {
     client.connect();
     const first = MockWebSocket.instances[0]!;
     first.emitOpen();
-    first.emitMessage(JSON.stringify({ event: "auth:ok", data: { userId: "u1" } }));
+    first.emitMessage(
+      JSON.stringify({ event: "auth:ok", data: { userId: "u1" } }),
+    );
     first.emitClose(1006);
 
     expect(client.isConnected()).toBe(false);
@@ -158,7 +163,9 @@ describe("createChatWsClient", () => {
 
     const second = MockWebSocket.instances[1]!;
     second.emitOpen();
-    second.emitMessage(JSON.stringify({ event: "auth:ok", data: { userId: "u1" } }));
+    second.emitMessage(
+      JSON.stringify({ event: "auth:ok", data: { userId: "u1" } }),
+    );
     expect(onReconnected).toHaveBeenCalledTimes(1);
   });
 
