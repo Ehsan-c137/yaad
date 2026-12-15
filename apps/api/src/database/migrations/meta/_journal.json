@@ -5,29 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1792075188299,
-      "tag": "0000_hard_nuke",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1792131725538,
-      "tag": "0001_bitter_zaladane",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1792513360450,
-      "tag": "0002_blue_starhawk",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1796924922684,
-      "tag": "0003_silky_wither",
+      "when": 1797351181823,
+      "tag": "0000_solid_true_believers",
       "breakpoints": true
     }
   ]

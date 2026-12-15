@@ -1,3 +1,5 @@
+import type { OnModuleInit } from '@nestjs/common';
+
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 
 import type { SyncEntityType } from '../dto/sync.dto.js';
@@ -12,7 +14,7 @@ import { WorkspaceMutationHandler } from './workspace-mutation.handler.js';
 import { WorkspaceTreeMutationHandler } from './workspace-tree-mutation.handler.js';
 
 @Injectable()
-export class SyncHandlerRegistry {
+export class SyncHandlerRegistry implements OnModuleInit {
   private readonly handlers = new Map<SyncEntityType, MutationHandler>();
   @Inject(PageMutationHandler)
   private readonly pageHandler!: PageMutationHandler;
@@ -29,7 +31,7 @@ export class SyncHandlerRegistry {
   @Inject(CalendarCategoryMutationHandler)
   private readonly calendarCategoryHandler!: CalendarCategoryMutationHandler;
 
-  constructor() {
+  onModuleInit(): void {
     this.register(this.pageHandler);
     this.register(this.documentHandler);
     this.register(this.treeHandler);
