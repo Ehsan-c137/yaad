@@ -32,6 +32,7 @@ services:
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgrespassword}@postgres:5432/${POSTGRES_DB:-yaad}
       JWT_SECRET: ${JWT_SECRET:-yaad_default_jwt_secret_please_change_in_production}
+      CORS_ORIGIN: ${CORS_ORIGIN:-tauri://localhost,http://tauri.localhost,https://tauri.localhost}
     depends_on:
       postgres:
         condition: service_healthy

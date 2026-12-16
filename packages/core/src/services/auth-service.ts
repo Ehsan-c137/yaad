@@ -39,12 +39,16 @@ interface AuthSessionPayload {
 }
 
 export class AuthService implements IauthService {
-  private readonly baseUrl: string;
+  private readonly explicitBaseUrl?: string;
   private authEpoch = 0;
   private pendingWorkspaceAbort: AbortController | null = null;
 
-  constructor(baseUrl = getDefaultApiBaseUrl()) {
-    this.baseUrl = baseUrl;
+  constructor(baseUrl?: string) {
+    this.explicitBaseUrl = baseUrl;
+  }
+
+  private getBaseUrl(): string {
+    return this.explicitBaseUrl ?? getDefaultApiBaseUrl();
   }
 
   private beginAuthAttempt(): number {
@@ -68,7 +72,7 @@ export class AuthService implements IauthService {
     name?: string,
   ): Promise<AuthResponse> {
     const epoch = this.beginAuthAttempt();
-    const res = await fetch(`${this.baseUrl}/auth/register`, {
+    const res = await fetch(`${this.getBaseUrl()}/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password, name }),
@@ -97,7 +101,7 @@ export class AuthService implements IauthService {
 
   async login(email: string, password: string): Promise<AuthResponse> {
     const epoch = this.beginAuthAttempt();
-    const res = await fetch(`${this.baseUrl}/auth/login`, {
+    const res = await fetch(`${this.getBaseUrl()}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
@@ -139,7 +143,7 @@ export class AuthService implements IauthService {
         this.pendingWorkspaceAbort = controller;
 
         try {
-          const res = await fetch(`${this.baseUrl}/workspaces`, {
+          const res = await fetch(`${this.getBaseUrl()}/workspaces`, {
             headers: { Authorization: `Bearer ${token}` },
             signal: controller.signal,
           });

@@ -13,6 +13,8 @@ import { useTranslation } from "react-i18next";
 
 import type { AuthModalProps, AuthMode } from "./types";
 
+import { ServerUrlConfig } from "./server-url-config";
+
 const LoginForm = lazy(() =>
   import("./login-form").then((m) => ({ default: m.LoginForm })),
 );
@@ -93,6 +95,8 @@ export function AuthModal({
             {t("createAccount")}
           </button>
         </div>
+
+        <ServerUrlConfig />
 
         <Suspense fallback={null}>
           <ActiveFormComponent

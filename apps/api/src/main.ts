@@ -19,9 +19,14 @@ async function bootstrap() {
 
   const corsOrigin = process.env.CORS_ORIGIN;
   const isProduction = process.env.NODE_ENV === 'production';
-  const allowedOrigins = corsOrigin
-    ? corsOrigin.split(',').map((o) => o.trim())
-    : !isProduction;
+  const parsedOrigins = corsOrigin
+    ? corsOrigin
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean)
+    : [];
+  const allowedOrigins =
+    parsedOrigins.length > 0 ? parsedOrigins : !isProduction;
 
   app.enableCors({
     origin: allowedOrigins,

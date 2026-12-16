@@ -32,10 +32,14 @@ export interface PullResult {
 }
 
 export class SyncService {
-  private readonly baseUrl: string;
+  private readonly explicitBaseUrl?: string;
 
-  constructor(baseUrl = getDefaultApiBaseUrl()) {
-    this.baseUrl = baseUrl;
+  constructor(baseUrl?: string) {
+    this.explicitBaseUrl = baseUrl;
+  }
+
+  private getBaseUrl(): string {
+    return this.explicitBaseUrl ?? getDefaultApiBaseUrl();
   }
 
   private getAuthHeader(): Record<string, string> {
@@ -48,7 +52,7 @@ export class SyncService {
     clientId: string,
     mutations: SyncMutation[],
   ): Promise<PushResult> {
-    const res = await fetch(`${this.baseUrl}/sync/push`, {
+    const res = await fetch(`${this.getBaseUrl()}/sync/push`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -74,7 +78,7 @@ export class SyncService {
     sinceVersion = 0,
     limit = 500,
   ): Promise<PullResult> {
-    const res = await fetch(`${this.baseUrl}/sync/pull`, {
+    const res = await fetch(`${this.getBaseUrl()}/sync/pull`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

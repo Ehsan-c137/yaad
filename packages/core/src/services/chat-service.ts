@@ -17,14 +17,18 @@ export interface ChatServiceOptions {
 }
 
 export class ChatService {
-  private readonly baseUrl: string;
+  private readonly explicitBaseUrl?: string;
   private readonly getToken: () => string | null;
   private readonly fetchFn: typeof fetch;
 
   constructor(options: ChatServiceOptions = {}) {
-    this.baseUrl = options.baseUrl ?? getDefaultApiBaseUrl();
+    this.explicitBaseUrl = options.baseUrl;
     this.getToken = options.getToken ?? (() => useUserStore.getState().token);
     this.fetchFn = options.fetchFn ?? fetch.bind(globalThis);
+  }
+
+  private getBaseUrl(): string {
+    return this.explicitBaseUrl ?? getDefaultApiBaseUrl();
   }
 
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -38,7 +42,7 @@ export class ChatService {
     headers.set("Content-Type", "application/json");
     headers.set("Authorization", `Bearer ${token}`);
 
-    const res = await this.fetchFn(`${this.baseUrl}${path}`, {
+    const res = await this.fetchFn(`${this.getBaseUrl()}${path}`, {
       ...init,
       headers,
     });

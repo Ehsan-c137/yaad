@@ -21,10 +21,11 @@ export interface IWorkspaceMemberService {
 }
 
 export function createWorkspaceMemberService(
-  baseUrl = getDefaultApiBaseUrl(),
+  baseUrl?: string,
   getToken: () => string | null = () => useUserStore.getState().token,
   fetchFn: typeof fetch = globalThis.fetch,
 ): IWorkspaceMemberService {
+  const resolveBaseUrl = () => baseUrl ?? getDefaultApiBaseUrl();
   const getHeaders = () => {
     const token = getToken();
     const headers: Record<string, string> = {
@@ -41,7 +42,7 @@ export function createWorkspaceMemberService(
   return {
     async getMembers(workspaceId: string): Promise<WorkspaceMember[]> {
       const res = await fetchFn(
-        `${baseUrl}/workspaces/${workspaceId}/members`,
+        `${resolveBaseUrl()}/workspaces/${workspaceId}/members`,
         {
           headers: getHeaders(),
         },
@@ -60,7 +61,7 @@ export function createWorkspaceMemberService(
       payload: AddMemberPayload,
     ): Promise<WorkspaceMember> {
       const res = await fetchFn(
-        `${baseUrl}/workspaces/${workspaceId}/members`,
+        `${resolveBaseUrl()}/workspaces/${workspaceId}/members`,
         {
           method: "POST",
           headers: getHeaders(),
@@ -81,7 +82,7 @@ export function createWorkspaceMemberService(
       memberUserId: string,
     ): Promise<void> {
       const res = await fetchFn(
-        `${baseUrl}/workspaces/${workspaceId}/members/${memberUserId}`,
+        `${resolveBaseUrl()}/workspaces/${workspaceId}/members/${memberUserId}`,
         {
           method: "DELETE",
           headers: getHeaders(),
@@ -97,10 +98,13 @@ export function createWorkspaceMemberService(
     async joinWorkspace(
       workspaceId: string,
     ): Promise<WorkspaceMember & { workspaceName?: string }> {
-      const res = await fetchFn(`${baseUrl}/workspaces/${workspaceId}/join`, {
-        method: "POST",
-        headers: getHeaders(),
-      });
+      const res = await fetchFn(
+        `${resolveBaseUrl()}/workspaces/${workspaceId}/join`,
+        {
+          method: "POST",
+          headers: getHeaders(),
+        },
+      );
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({ message: res.statusText }));
