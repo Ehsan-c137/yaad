@@ -16,6 +16,11 @@ pnpm-debug.log*
 apps/desktop/src-tauri/target
 apps/desktop/src-tauri/gen
 
+# Environment files (never bake local secrets into images)
+.env
+.env.*
+!.env.example
+
 # Docs and temporary files
 docs
 coverage

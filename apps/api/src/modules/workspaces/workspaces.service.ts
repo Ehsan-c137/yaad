@@ -81,7 +81,7 @@ export class WorkspacesService {
     currentUserId?: string,
   ): Promise<WorkspaceMemberResponseDto> {
     // 1. Authorize caller if user ID provided
-    if (currentUserId && workspaceId !== 'ws_personal') {
+    if (currentUserId) {
       const callerRole = await this.getCallerRole(workspaceId, currentUserId);
 
       if (callerRole !== 'owner') {
@@ -173,11 +173,7 @@ export class WorkspacesService {
     }
 
     // Authorize caller: non-owners can only remove themselves (leave workspace)
-    if (
-      currentUserId &&
-      currentUserId !== targetUserId &&
-      workspaceId !== 'ws_personal'
-    ) {
+    if (currentUserId && currentUserId !== targetUserId) {
       const isOwner = ws?.ownerId === currentUserId;
 
       if (!isOwner) {

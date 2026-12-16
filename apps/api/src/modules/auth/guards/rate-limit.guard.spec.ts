@@ -55,4 +55,25 @@ describe('RateLimitGuard', () => {
     expect(() => guard.canActivate(ctx1)).toThrow(HttpException);
     expect(guard.canActivate(ctx2)).toBe(true);
   });
+
+  it('extracts first IP from comma-separated x-forwarded-for when req.ip is absent', () => {
+    const createForwardedCtx = (forwarded: string) =>
+      ({
+        switchToHttp: () => ({
+          getRequest: () => ({
+            headers: { 'x-forwarded-for': forwarded },
+          }),
+        }),
+      }) as any;
+
+    const ctxA = createForwardedCtx('203.0.113.10, 172.18.0.2');
+    const ctxB = createForwardedCtx('203.0.113.11, 172.18.0.2');
+
+    for (let i = 0; i < 10; i++) {
+      expect(guard.canActivate(ctxA)).toBe(true);
+    }
+
+    expect(() => guard.canActivate(ctxA)).toThrow(HttpException);
+    expect(guard.canActivate(ctxB)).toBe(true);
+  });
 });

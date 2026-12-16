@@ -56,7 +56,7 @@ export function useCollab(
   }, [userId, userName, userColor]);
 
   useEffect(() => {
-    if (!workspaceId || !pageId) return;
+    if (!workspaceId || !pageId || !token) return;
 
     let isCancelled = false;
     let cleanup: (() => void) | undefined;

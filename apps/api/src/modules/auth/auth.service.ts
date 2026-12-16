@@ -254,38 +254,6 @@ export class AuthService {
 
     if (ws && ws.ownerId === userId) return 'owner';
 
-    // Auto-provision and join for personal/local development workspace
-    if (workspaceId === 'ws_personal') {
-      try {
-        await this.db
-          .insert(workspaces)
-          .values({
-            id: workspaceId,
-            name: 'Personal Workspace',
-            ownerId: userId,
-            currentVersion: 0,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .onConflictDoNothing();
-
-        await this.db
-          .insert(workspaceMembers)
-          .values({
-            id: randomUUID(),
-            workspaceId,
-            userId,
-            role: 'owner',
-            createdAt: new Date(),
-          })
-          .onConflictDoNothing();
-
-        return 'owner';
-      } catch {
-        return 'owner';
-      }
-    }
-
     return null;
   }
 }

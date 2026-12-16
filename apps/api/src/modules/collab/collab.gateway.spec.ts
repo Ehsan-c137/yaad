@@ -1,10 +1,12 @@
 import 'reflect-metadata';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CollabConnectionRegistry } from './collab-connection.registry.js';
 import { CollabGateway } from './collab.gateway.js';
 
 describe('CollabGateway', () => {
   let gateway: CollabGateway;
+  let registry: CollabConnectionRegistry;
   let mockRoomManager: any;
 
   beforeEach(() => {
@@ -14,7 +16,8 @@ describe('CollabGateway', () => {
       applyUpdate: vi.fn().mockResolvedValue(undefined),
       getDiffUpdate: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3])),
     };
-    gateway = new CollabGateway(mockRoomManager);
+    registry = new CollabConnectionRegistry();
+    gateway = new CollabGateway(mockRoomManager, undefined, registry);
   });
 
   it('handles client connection and joins room', async () => {
@@ -114,7 +117,7 @@ describe('CollabGateway', () => {
       documentId: 'doc_1',
     });
     // Associate user context
-    (gateway as any).clientContexts.get(mockSocket).userId = 'user_target';
+    registry.getContext(mockSocket)!.userId = 'user_target';
 
     gateway.notifyMemberRoleUpdated('ws_live', 'user_target', 'viewer');
 
@@ -135,7 +138,7 @@ describe('CollabGateway', () => {
       documentId: 'doc_1',
     });
     // Associate user context
-    (gateway as any).clientContexts.get(mockSocket).userId = 'user_kicked';
+    registry.getContext(mockSocket)!.userId = 'user_kicked';
 
     gateway.notifyMemberRemoved('ws_live', 'user_kicked');
 
@@ -180,7 +183,7 @@ describe('CollabGateway', () => {
     });
 
     // Set role to viewer
-    (gateway as any).clientContexts.get(mockSocket).role = 'viewer';
+    registry.getContext(mockSocket)!.role = 'viewer';
 
     await gateway.handleSyncUpdate(mockSocket, {
       workspaceId: 'ws_1',
@@ -194,5 +197,50 @@ describe('CollabGateway', () => {
       ),
     );
     expect(mockRoomManager.applyUpdate).not.toHaveBeenCalled();
+  });
+
+  it('rejects unauthenticated join-room even for ws_personal when authService is present', async () => {
+    const mockAuthService: any = {
+      verifyToken: vi.fn(),
+      isUserMemberOfWorkspace: vi.fn(),
+      getUserRole: vi.fn(),
+    };
+    const secureGateway = new CollabGateway(mockRoomManager, mockAuthService);
+    const mockSocket: any = { send: vi.fn(), close: vi.fn(), readyState: 1 };
+
+    secureGateway.handleConnection(mockSocket);
+
+    await secureGateway.handleJoinRoom(mockSocket, {
+      workspaceId: 'ws_personal',
+      documentId: 'doc_1',
+    });
+
+    expect(mockSocket.send).toHaveBeenCalledWith(
+      expect.stringContaining('Unauthorized: authentication token required'),
+    );
+    expect(mockSocket.close).toHaveBeenCalledWith(4001, 'Unauthorized');
+    expect(mockRoomManager.acquireRoom).not.toHaveBeenCalled();
+  });
+
+  it('rejects sync-update and tree-update from sockets that have not joined the target room', async () => {
+    const mockSocket: any = { send: vi.fn(), readyState: 1 };
+    gateway.handleConnection(mockSocket);
+
+    await gateway.handleSyncUpdate(mockSocket, {
+      workspaceId: 'ws_other',
+      documentId: 'doc_secret',
+      update: Buffer.from([1, 2]).toString('base64'),
+    });
+
+    gateway.handleTreeUpdate(mockSocket, {
+      workspaceId: 'ws_other',
+      tree: [{ id: 'p1' }],
+    });
+
+    expect(mockRoomManager.applyUpdate).not.toHaveBeenCalled();
+    expect(mockSocket.send).toHaveBeenCalledTimes(2);
+    expect(mockSocket.send).toHaveBeenCalledWith(
+      expect.stringContaining('Unauthorized: join room before sending updates'),
+    );
   });
 });

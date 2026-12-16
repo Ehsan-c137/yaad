@@ -235,5 +235,22 @@ describe('AuthService', () => {
       const isMember = await service.isUserMemberOfWorkspace('u1', 'ws1');
       expect(isMember).toBe(false);
     });
+
+    it('does not auto-provision or grant access to ws_personal for non-members', async () => {
+      mockDb.select.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+      });
+
+      const isMember = await service.isUserMemberOfWorkspace(
+        'u1',
+        'ws_personal',
+      );
+      expect(isMember).toBe(false);
+      expect(mockDb.insert).not.toHaveBeenCalled();
+    });
   });
 });
