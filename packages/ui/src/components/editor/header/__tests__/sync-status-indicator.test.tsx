@@ -64,4 +64,34 @@ describe("SyncStatusIndicator (Unit Tests)", () => {
     fireEvent.click(errorBtn);
     expect(triggerSync).toHaveBeenCalledTimes(1);
   });
+
+  it("renders compact offline indicator with count only and aria-label", () => {
+    vi.spyOn(useSyncStatusModule, "useSyncStatus").mockReturnValue({
+      saveState: "offline",
+      pendingCount: 7,
+      syncWorkerStatus: "offline",
+      collabStatus: "disconnected",
+      triggerSync: vi.fn((): void => {}),
+    });
+
+    render(<SyncStatusIndicator compact />);
+    const indicator = screen.getByTestId("sync-status-offline");
+    expect(indicator.textContent).toBe("7");
+    expect(indicator.getAttribute("aria-label")).toMatch(/7 pending sync/i);
+  });
+
+  it("renders compact saved indicator as icon-only with accessible label", () => {
+    vi.spyOn(useSyncStatusModule, "useSyncStatus").mockReturnValue({
+      saveState: "saved",
+      pendingCount: 0,
+      syncWorkerStatus: "idle",
+      collabStatus: "connected",
+      triggerSync: vi.fn((): void => {}),
+    });
+
+    render(<SyncStatusIndicator compact />);
+    const indicator = screen.getByTestId("sync-status-saved");
+    expect(indicator.textContent).toBe("");
+    expect(indicator.getAttribute("aria-label")).toBeTruthy();
+  });
 });

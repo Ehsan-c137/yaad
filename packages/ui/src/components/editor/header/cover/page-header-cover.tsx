@@ -76,12 +76,21 @@ function SidePeekCoverActions({
 
 export function PageHeaderCover({
   sidePeekActions,
+  showEmptyAddButton = true,
+  coverModalOpen,
+  onCoverModalOpenChange,
 }: {
   sidePeekActions?: SidePeekHeaderActions;
+  showEmptyAddButton?: boolean;
+  coverModalOpen?: boolean;
+  onCoverModalOpenChange?: (open: boolean) => void;
 } = {}) {
   const { t } = useTranslation("editor");
   const { isReadOnly } = useEditorPermissions();
-  const [isCoverModalOpen, setIsCoverModalOpen] = useState(false);
+  const [internalCoverModalOpen, setInternalCoverModalOpen] = useState(false);
+  const isCoverModalOpen = coverModalOpen ?? internalCoverModalOpen;
+  const setIsCoverModalOpen =
+    onCoverModalOpenChange ?? setInternalCoverModalOpen;
 
   const coverImage = useDocumentStore(
     (state) => state.currentDocument?.coverImage,
@@ -110,6 +119,21 @@ export function PageHeaderCover({
   if (!hasCover) {
     if (isReadOnly && !sidePeekActions) return null;
 
+    const coverModal = isCoverModalOpen ? (
+      <Suspense fallback={null}>
+        <CoverPickerModal
+          isOpen={isCoverModalOpen}
+          onClose={() => setIsCoverModalOpen(false)}
+          onSelectCover={(url) => void handleSelectCover(url)}
+          currentCover={coverImage}
+        />
+      </Suspense>
+    ) : null;
+
+    if (!showEmptyAddButton && !sidePeekActions) {
+      return coverModal;
+    }
+
     return (
       <>
         <div
@@ -119,7 +143,7 @@ export function PageHeaderCover({
           )}
         >
           <div className="mb-2 flex min-h-8 items-center gap-1.5 animate-page-cover-actions">
-            {!isReadOnly && (
+            {showEmptyAddButton && !isReadOnly && (
               <Button
                 onClick={() => setIsCoverModalOpen(true)}
                 variant="ghost"
@@ -139,16 +163,7 @@ export function PageHeaderCover({
           </div>
         </div>
 
-        {isCoverModalOpen ? (
-          <Suspense fallback={null}>
-            <CoverPickerModal
-              isOpen={isCoverModalOpen}
-              onClose={() => setIsCoverModalOpen(false)}
-              onSelectCover={(url) => void handleSelectCover(url)}
-              currentCover={coverImage}
-            />
-          </Suspense>
-        ) : null}
+        {coverModal}
       </>
     );
   }

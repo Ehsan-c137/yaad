@@ -30,6 +30,7 @@ vi.mock("@/components/search/search-command", () => ({
 describe("BottomMobileNav", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPathname = "/workspace/workspace-1";
     useWorkspaceStore.setState({ activeWorkspaceId: "workspace-1" });
     useSidebarStore.setState({ isSidebarOpen: false });
   });
@@ -97,5 +98,35 @@ describe("BottomMobileNav", () => {
     expect(screen.getByText("Today")).toBeDefined();
     expect(screen.getByText("Upcoming")).toBeDefined();
     expect(screen.getByText("Browse")).toBeDefined();
+  });
+
+  it("does not inline background or boxShadow so dark mode dock classes take effect", () => {
+    vi.mocked(useMediaQuery).mockReturnValue(true);
+    useSidebarStore.setState({ isSidebarOpen: false });
+
+    const { rerender } = render(<BottomMobileNav />);
+    const workspaceDock = screen.getByRole("navigation", {
+      name: "Mobile navigation",
+    });
+
+    expect(workspaceDock.style.background).toBe("");
+    expect(workspaceDock.style.boxShadow).toBe("");
+    expect(workspaceDock.className).toContain("dark:bg-background/85");
+    expect(workspaceDock.className).toContain("dark:border-white/12");
+    expect(workspaceDock.className).toContain("dark:shadow-black/30");
+
+    mockPathname = "/workspace/workspace-1/calendar";
+    rerender(<BottomMobileNav />);
+    const calendarDock = screen.getByRole("navigation", {
+      name: "Mobile navigation",
+    });
+
+    expect(calendarDock.style.background).toBe("");
+    expect(calendarDock.style.boxShadow).toBe("");
+    expect(calendarDock.className).toContain("dark:bg-[#18181b]/85");
+    expect(calendarDock.className).toContain("dark:border-white/12");
+    expect(calendarDock.className).toContain(
+      "dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]",
+    );
   });
 });

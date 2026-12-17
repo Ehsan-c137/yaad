@@ -180,8 +180,6 @@ export function BottomMobileNav() {
       <nav
         style={{
           height: `${MOBILE_NAV_HEIGHT}px`,
-          background: "rgba(255, 255, 255, 0.95)",
-          boxShadow: "0 -4px 20px rgba(0, 0, 0, 0.06)",
           bottom: "max(1rem, calc(0.75rem + env(safe-area-inset-bottom, 0px)))",
         }}
         aria-label="Mobile navigation"
@@ -190,7 +188,7 @@ export function BottomMobileNav() {
         className={cn(
           "fixed inset-x-4 z-30 mx-auto flex items-center",
           isCalendar
-            ? "max-w-sm justify-around rounded-full border border-border/60 px-3 py-1.5 dark:border-white/12 dark:bg-[#18181b]/85 dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]"
+            ? "max-w-sm justify-around rounded-full border border-border/60 bg-white/95 px-3 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-md dark:border-white/12 dark:bg-[#18181b]/85 dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]"
             : "max-w-md justify-between rounded-full border border-border/60 bg-background/90 px-3.5 py-1.5 shadow-lg shadow-black/5 backdrop-blur-xl dark:border-white/12 dark:bg-background/85 dark:shadow-black/30",
           "transition-all duration-300 ease-(--spring)",
           isSidebarOpen &&
@@ -209,7 +207,7 @@ export function BottomMobileNav() {
               variant="ghost"
               onClick={() => setMobileTab("inbox")}
               className={cn(
-                "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+                "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent dark:hover:bg-transparent",
                 mobileTab === "inbox"
                   ? "font-bold text-foreground"
                   : "font-normal text-muted-foreground hover:text-foreground",
@@ -228,7 +226,7 @@ export function BottomMobileNav() {
               variant="ghost"
               onClick={() => setMobileTab("today")}
               className={cn(
-                "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+                "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent dark:hover:bg-transparent",
                 mobileTab === "today"
                   ? "font-bold text-foreground"
                   : "font-normal text-muted-foreground hover:text-foreground",
@@ -247,7 +245,7 @@ export function BottomMobileNav() {
               variant="ghost"
               onClick={() => setMobileTab("upcoming")}
               className={cn(
-                "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+                "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent dark:hover:bg-transparent",
                 mobileTab === "upcoming"
                   ? "font-bold text-foreground"
                   : "font-normal text-muted-foreground hover:text-foreground",
@@ -269,7 +267,7 @@ export function BottomMobileNav() {
                 setIsProviderModalOpen(true);
               }}
               className={cn(
-                "relative flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+                "relative flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent dark:hover:bg-transparent",
                 mobileTab === "browse"
                   ? "font-bold text-foreground"
                   : "font-normal text-muted-foreground hover:text-foreground",

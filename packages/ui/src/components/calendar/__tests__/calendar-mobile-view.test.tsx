@@ -251,6 +251,14 @@ describe("CalendarMobileView", () => {
     );
 
     expect(screen.getByLabelText("Mobile Calendar Navigation")).toBeDefined();
+    const dock = screen.getByLabelText("Mobile Calendar Navigation");
+    expect(dock.style.background).toBe("");
+    expect(dock.style.boxShadow).toBe("");
+    expect(dock.className).toContain("dark:bg-[#18181b]/85");
+    expect(dock.className).toContain("dark:border-white/12");
+    expect(dock.className).toContain(
+      "dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]",
+    );
     expect(screen.getAllByText("Inbox").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Today").length).toBeGreaterThan(0);
     expect(screen.getByText("Upcoming")).toBeDefined();

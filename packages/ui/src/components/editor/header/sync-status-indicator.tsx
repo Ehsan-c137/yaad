@@ -6,11 +6,30 @@ import { useTranslation } from "react-i18next";
 import { useSyncStatus } from "@/hooks/editor/use-sync-status";
 import { cn } from "@/lib/utils";
 
-export function SyncStatusIndicator() {
+interface SyncStatusIndicatorProps {
+  compact?: boolean;
+}
+
+export function SyncStatusIndicator({
+  compact = false,
+}: SyncStatusIndicatorProps = {}) {
   const { t } = useTranslation("common");
   const { saveState, pendingCount, triggerSync } = useSyncStatus();
 
   if (saveState === "saved") {
+    if (compact) {
+      return (
+        <div
+          data-testid="sync-status-saved"
+          className="flex size-7 items-center justify-center rounded-md text-emerald-600 select-none dark:text-emerald-400"
+          title={t("allChangesSaved")}
+          aria-label={t("allChangesSaved")}
+        >
+          <Check className="size-3.5 stroke-[2.5]" />
+        </div>
+      );
+    }
+
     return (
       <div
         data-testid="sync-status-saved"
@@ -26,6 +45,21 @@ export function SyncStatusIndicator() {
   }
 
   if (saveState === "syncing") {
+    if (compact) {
+      return (
+        <div
+          data-testid="sync-status-syncing"
+          className="flex size-7 items-center justify-center rounded-md text-sky-600 select-none dark:text-sky-400"
+          title={t("syncing")}
+          aria-label={t("syncing")}
+        >
+          <span className="inline-flex animate-spin">
+            <RotateCw className="size-3.5" />
+          </span>
+        </div>
+      );
+    }
+
     return (
       <div
         data-testid="sync-status-syncing"
@@ -46,6 +80,22 @@ export function SyncStatusIndicator() {
         ? t("savedOfflineWithCount", { count: pendingCount })
         : t("savedOffline");
 
+    if (compact) {
+      return (
+        <div
+          data-testid="sync-status-offline"
+          className="flex h-7 items-center gap-1 px-1.5 text-xs font-medium text-amber-600 select-none dark:text-amber-400"
+          title={label}
+          aria-label={label}
+        >
+          <CloudOff className="size-3.5 shrink-0" />
+          {pendingCount > 0 && (
+            <span className="tabular-nums">{pendingCount}</span>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div
         data-testid="sync-status-offline"
@@ -55,6 +105,21 @@ export function SyncStatusIndicator() {
         <CloudOff className="size-3.5" />
         <span>{label}</span>
       </div>
+    );
+  }
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        data-testid="sync-status-error"
+        onClick={triggerSync}
+        className="flex size-7 cursor-pointer items-center justify-center rounded-md text-rose-600 transition-colors hover:bg-rose-500/10 select-none dark:text-rose-400"
+        title={t("retrySync")}
+        aria-label={t("retrySync")}
+      >
+        <AlertCircle className="size-3.5" />
+      </button>
     );
   }
 

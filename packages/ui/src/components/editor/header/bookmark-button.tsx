@@ -7,7 +7,15 @@ import { Button } from "@/components/ui/button";
 import { useEditorPageIdContext } from "@/context/use-editor-context";
 import { cn } from "@/lib/utils";
 
-export const BookmarkButton = () => {
+export interface BookmarkButtonProps {
+  size?: "icon" | "icon-sm" | "icon-xs";
+  className?: string;
+}
+
+export const BookmarkButton = ({
+  size = "icon",
+  className,
+}: BookmarkButtonProps = {}) => {
   const { t } = useTranslation("editor");
   const { pageId: routePageId } = useParams<{ pageId?: string }>();
   const contextPageId = useEditorPageIdContext();
@@ -22,11 +30,11 @@ export const BookmarkButton = () => {
 
   return (
     <Button
-      size="icon"
+      size={size}
       title={label}
       aria-label={label}
       variant="ghost"
-      className={cn("animate-page-bookmark")}
+      className={cn("animate-page-bookmark", className)}
       disabled={!pageId}
       onClick={() => {
         if (pageId) toggleBookmarked(pageId);

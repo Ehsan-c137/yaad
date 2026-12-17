@@ -6,16 +6,31 @@ import {
 } from "@yaad/core/store/document/use-document-store";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useUserStore } from "@yaad/core/store/use-user-store";
+import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  MobileHeaderSlotProvider,
+  useMobileHeaderSlot,
+} from "@/components/layout/window-header/mobile-header-slot";
 import { EditorPageIdProvider } from "@/providers/document-provider";
 
 import { PageHeader } from "../page-header";
 
 vi.mock("react-router", () => ({
   useParams: () => ({ pageId: "page-1" }),
-  Link: ({ children, href }: { children: React.ReactNode; href?: string }) => (
-    <a href={href}>{children}</a>
+  Link: ({
+    children,
+    href,
+    to,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & {
+    href?: string;
+    to?: string;
+  }) => (
+    <a href={href ?? to} {...props}>
+      {children}
+    </a>
   ),
 }));
 
@@ -247,5 +262,103 @@ describe("PageHeader", () => {
     expect(
       screen.getByLabelText(/add to bookmarks|addtobookmarks/i),
     ).toBeDefined();
+
+    // Offline collab pill is not rendered when working solo (sync status still shows Saved offline)
+    expect(screen.getByTestId("sync-status-offline")).toBeDefined();
+    expect(screen.queryByText(/^offline$/i)).toBeNull();
+  });
+
+  it("portals page actions into the mobile header slot when available and not in side peek", () => {
+    useUserStore.setState({
+      token: "mock-jwt-token",
+      userId: "user-123",
+      userName: "Ehsan",
+      email: "test@example.com",
+    });
+
+    function MobileSlotHost({ children }: { children: React.ReactNode }) {
+      const { setSlotElement } = useMobileHeaderSlot();
+      useEffect(() => () => setSlotElement(null), [setSlotElement]);
+      return (
+        <div>
+          <div ref={setSlotElement} data-testid="test-mobile-slot" />
+          <div data-testid="test-page-canvas">{children}</div>
+        </div>
+      );
+    }
+
+    render(
+      <MobileHeaderSlotProvider>
+        <MobileSlotHost>
+          <EditorPageIdProvider pageId="page-1">
+            <PageHeader />
+          </EditorPageIdProvider>
+        </MobileSlotHost>
+      </MobileHeaderSlotProvider>,
+    );
+
+    const slot = screen.getByTestId("test-mobile-slot");
+    const canvas = screen.getByTestId("test-page-canvas");
+
+    const shareBtn = screen.getByRole("button", { name: /share/i });
+    const bookmarkBtn = screen.getByRole("button", {
+      name: /add to bookmarks/i,
+    });
+    const graphLink = screen.getByRole("link", { name: /graph view/i });
+    const pageActionsBtn = screen.getByRole("button", {
+      name: /page actions/i,
+    });
+    const addCoverBtn = screen.getByRole("button", { name: /add cover/i });
+
+    expect(slot.contains(shareBtn)).toBe(true);
+    expect(slot.contains(bookmarkBtn)).toBe(true);
+    expect(slot.contains(graphLink)).toBe(true);
+    expect(slot.contains(pageActionsBtn)).toBe(true);
+
+    // Add cover remains quietly inline below the title in the canvas
+    expect(canvas.contains(addCoverBtn)).toBe(true);
+    expect(canvas.contains(shareBtn)).toBe(false);
+  });
+
+  it("keeps actions inside PageHeader instead of portaling when rendered in side peek", () => {
+    useUserStore.setState({
+      token: "mock-jwt-token",
+      userId: "user-123",
+      userName: "Ehsan",
+      email: "test@example.com",
+    });
+
+    function MobileSlotHost({ children }: { children: React.ReactNode }) {
+      const { setSlotElement } = useMobileHeaderSlot();
+      useEffect(() => () => setSlotElement(null), [setSlotElement]);
+      return (
+        <div>
+          <div ref={setSlotElement} data-testid="test-mobile-slot" />
+          <div data-testid="test-side-peek">{children}</div>
+        </div>
+      );
+    }
+
+    render(
+      <MobileHeaderSlotProvider>
+        <MobileSlotHost>
+          <EditorPageIdProvider pageId="page-1">
+            <PageHeader
+              sidePeekActions={{
+                fullPageHref: "/workspace/ws-1/page-1",
+                onClose: () => undefined,
+              }}
+            />
+          </EditorPageIdProvider>
+        </MobileSlotHost>
+      </MobileHeaderSlotProvider>,
+    );
+
+    const slot = screen.getByTestId("test-mobile-slot");
+    const sidePeek = screen.getByTestId("test-side-peek");
+    const shareBtn = screen.getByRole("button", { name: /share/i });
+
+    expect(slot.contains(shareBtn)).toBe(false);
+    expect(sidePeek.contains(shareBtn)).toBe(true);
   });
 });

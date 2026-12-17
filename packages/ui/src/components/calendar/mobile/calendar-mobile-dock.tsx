@@ -40,15 +40,11 @@ export const CalendarMobileDock: React.FC<CalendarMobileDockProps> = ({
       aria-label="Mobile Calendar Navigation"
       style={{
         height: "68px",
-        background: "rgba(255, 255, 255, 0.85)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-        boxShadow: "0 -4px 20px rgba(0, 0, 0, 0.06)",
         bottom: "max(1rem, calc(0.75rem + env(safe-area-inset-bottom, 0px)))",
       }}
       className={cn(
         "fixed inset-x-4 max-w-sm mx-auto z-30 flex items-center justify-around",
-        "rounded-full border border-border/60 px-3 py-1.5",
+        "rounded-full border border-border/60 bg-white/85 px-3 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-md",
         "dark:border-white/12 dark:bg-[#18181b]/85 dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]",
         "transition-all duration-300 ease-(--spring)",
       )}
@@ -63,7 +59,7 @@ export const CalendarMobileDock: React.FC<CalendarMobileDockProps> = ({
             variant="ghost"
             onClick={() => onTabClick(id)}
             className={cn(
-              "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent",
+              "flex h-auto flex-col items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] transition-all select-none hover:bg-transparent dark:hover:bg-transparent",
               isActive
                 ? "font-bold text-foreground"
                 : "font-normal text-muted-foreground hover:text-foreground",

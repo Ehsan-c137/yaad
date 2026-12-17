@@ -2,12 +2,13 @@ import type { Tag } from "@yaad/core/types/document";
 
 import { useEditorPermissions } from "@/context/use-editor-permissions";
 import { useDocumentStore } from "@/hooks/editor/use-document-store-ui";
+import { cn } from "@/lib/utils";
 
 import { TagList } from "../tags/tag-list";
 
 const EMPTY_TAGS: Tag[] = [];
 
-export function PageHeaderTags() {
+export function PageHeaderTags({ className }: { className?: string } = {}) {
   const { isReadOnly } = useEditorPermissions();
   const rootBlock = useDocumentStore((state) => {
     const doc = state.currentDocument;
@@ -26,7 +27,7 @@ export function PageHeaderTags() {
   if (!rootBlock) return null;
 
   return (
-    <div className="mb-4 flex items-center">
+    <div className={cn("mb-4 flex items-center", className)}>
       <TagList
         tags={rootBlock.tags ?? EMPTY_TAGS}
         readOnly={isReadOnly}

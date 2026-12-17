@@ -2,14 +2,24 @@ import { useUserStore } from "@yaad/core/store/use-user-store";
 import { useTranslation } from "react-i18next";
 
 import { useCollabContext } from "@/context/use-collab";
+import { cn } from "@/lib/utils";
 
-export function CollabPresence() {
+interface CollabPresenceProps {
+  compact?: boolean;
+}
+
+export function CollabPresence({ compact = false }: CollabPresenceProps = {}) {
   const { t } = useTranslation();
   const { status, peers } = useCollabContext();
-  const currentUser = useUserStore((s) => s.userName);
   const token = useUserStore((s) => s.token);
 
   if (!token) {
+    return null;
+  }
+
+  // Avoid showing a redundant "Offline (User)" pill when working solo offline;
+  // SyncStatusIndicator already communicates offline / pending sync state.
+  if (status !== "connected" && peers.length === 0) {
     return null;
   }
 
@@ -28,26 +38,33 @@ export function CollabPresence() {
         : t("offline");
 
   return (
-    <div className="flex items-center gap-2">
-      {/* Status Pill */}
-      <div
-        className="flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-600 dark:text-zinc-300"
-        title={
-          status === "connected" ? t("collabConnected") : t("collabStatus")
-        }
-      >
-        <span className={`h-2 w-2 rounded-full ${statusColor}`} />
-        <span>{statusText}</span>
-        {currentUser && (
-          <span className="text-zinc-400 font-normal">({currentUser})</span>
-        )}
-      </div>
+    <div className="flex items-center gap-1.5">
+      {!compact && status === "connected" && (
+        <div
+          className="flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/30 px-2.5 py-1 text-xs font-medium text-muted-foreground select-none"
+          title={t("collabConnected")}
+        >
+          <span className={cn("h-2 w-2 rounded-full", statusColor)} />
+          <span>{statusText}</span>
+        </div>
+      )}
+
+      {compact && status === "connected" && peers.length === 0 && (
+        <span
+          className={cn("mx-1 h-2 w-2 rounded-full", statusColor)}
+          title={t("collabConnected")}
+          aria-label={t("collabConnected")}
+        />
+      )}
 
       {/* Collaborator Avatars */}
       {peers.map((peer) => (
         <div
           key={peer.id}
-          className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-sm ring-2 ring-white dark:ring-zinc-950"
+          className={cn(
+            "flex items-center justify-center rounded-full font-bold text-white shadow-sm ring-2 ring-background",
+            compact ? "size-5 text-[10px]" : "size-6 text-[11px]",
+          )}
           style={{ backgroundColor: peer.color }}
           title={t("userIsEditing", { name: peer.name })}
         >
