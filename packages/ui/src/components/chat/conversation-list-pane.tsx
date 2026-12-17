@@ -53,17 +53,19 @@ export function ConversationListPane({
   return (
     <aside
       className={cn(
-        "flex h-full min-h-0 w-full shrink-0 flex-col border-r border-border/70 md:w-80",
+        "relative flex h-full min-h-0 w-full shrink-0 flex-col overflow-hidden border-r border-border/50 bg-background md:w-80 dark:border-white/8 dark:bg-[#111318]",
         activeConversationId ? "hidden md:flex" : "flex",
       )}
     >
-      <ListPaneHeader onOpenNewChat={onOpenNewChat} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 px-3 pt-2.5">
+        <ListPaneHeader onOpenNewChat={onOpenNewChat} />
 
-      <div className="p-2.5">
-        <SearchInput filterText={filterText} onFilterChange={setFilterText} />
+        <div className="pointer-events-auto">
+          <SearchInput filterText={filterText} onFilterChange={setFilterText} />
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2 pb-3">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pt-26 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
         {isLoading && conversations.length === 0 ? (
           <LoadingConversations />
         ) : filteredConversations.length === 0 ? (
@@ -85,8 +87,8 @@ export function ConversationListPane({
 
 function NoConversations() {
   return (
-    <div className="px-3 py-10 text-center">
-      <p className="text-sm font-medium text-muted-foreground">
+    <div className="mx-2 my-6 rounded-2xl border border-border/40 bg-muted/30 px-4 py-8 text-center dark:border-white/8 dark:bg-white/4">
+      <p className="text-sm font-medium text-foreground/80">
         No conversations yet
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
@@ -98,7 +100,7 @@ function NoConversations() {
 
 function LoadingConversations() {
   return (
-    <div className="flex items-center justify-center py-10 text-xs text-muted-foreground">
+    <div className="flex items-center justify-center py-12 text-xs text-muted-foreground">
       <Loader2 className="mr-2 size-4 animate-spin" />
       Loading conversations...
     </div>
@@ -108,9 +110,9 @@ function LoadingConversations() {
 function ListPaneHeader({ onOpenNewChat }: { onOpenNewChat: () => void }) {
   const connectionStatus = useChatStore((s) => s.connectionStatus);
   return (
-    <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
-      <div className="flex items-center gap-2">
-        <h1 className="text-sm font-semibold">Messages</h1>
+    <div className="flex items-center justify-between gap-2">
+      <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/50 bg-background/75 py-1.5 pr-3.5 pl-3 backdrop-blur-xl dark:border-white/12 dark:bg-[#1a1c22]/80">
+        <h1 className="text-sm font-semibold tracking-tight">Messages</h1>
         <span
           role="status"
           aria-label={`Connection: ${connectionStatus}`}
@@ -123,10 +125,19 @@ function ListPaneHeader({ onOpenNewChat }: { onOpenNewChat: () => void }) {
           )}
         />
       </div>
-      <Button type="button" size="sm" variant="outline" onClick={onOpenNewChat}>
-        <MessageSquarePlus className="mr-1.5 size-4" />
-        New
-      </Button>
+
+      <div className="pointer-events-auto flex items-center rounded-full border border-border/50 bg-background/75 p-1 backdrop-blur-xl dark:border-white/12 dark:bg-[#1a1c22]/80">
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={onOpenNewChat}
+          className="h-7 rounded-full px-2.5 text-xs font-medium hover:bg-foreground/10 dark:hover:bg-white/10"
+        >
+          <MessageSquarePlus className="mr-1.5 size-3.5 text-[#2b7de9] dark:text-[#5b9bff]" />
+          New
+        </Button>
+      </div>
     </div>
   );
 }

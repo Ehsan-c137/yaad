@@ -4,9 +4,13 @@ import { Button } from "@ui/button";
 import { useChatStore } from "@yaad/core/store/use-chat-store";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { Loader2 } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 
-import { isMessageReadByPeer } from "../chat-helpers";
+import {
+  formatDateSeparator,
+  isMessageReadByPeer,
+  isSameCalendarDay,
+} from "../chat-helpers";
 import {
   createMockMessages,
   isDevPreviewEnvironment,
@@ -18,9 +22,13 @@ const BOTTOM_STICKY_THRESHOLD_PX = 120;
 
 interface MessageThreadProps {
   conversation: ChatConversation;
+  searchQuery?: string;
 }
 
-export function MessageThread({ conversation }: MessageThreadProps) {
+export function MessageThread({
+  conversation,
+  searchQuery = "",
+}: MessageThreadProps) {
   const conversationId = conversation.id;
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -35,7 +43,9 @@ export function MessageThread({ conversation }: MessageThreadProps) {
   );
   const retryMessage = useChatStore((s) => s.retryMessage);
 
-  const currentUserId = useUserStore((s) => s.userId);
+  const userId = useUserStore((s) => s.userId);
+  const currentUserId =
+    userId ?? (isDevPreviewEnvironment() ? MOCK_USER_ID : null);
   const activePagination = conversationId
     ? paginationByConversationId[conversationId]
     : undefined;
@@ -55,6 +65,12 @@ export function MessageThread({ conversation }: MessageThreadProps) {
       conversationId ? (messagesByConversationId[conversationId] ?? []) : [],
     [messagesByConversationId, conversationId],
   );
+
+  const visibleMessages = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return messages;
+    return messages.filter((m) => m.body.toLowerCase().includes(q));
+  }, [messages, searchQuery]);
 
   useEffect(() => {
     const lastMsg = messages.at(-1);
@@ -80,13 +96,15 @@ export function MessageThread({ conversation }: MessageThreadProps) {
     }
   }, [conversationId, messages, currentUserId]);
 
+  const showPeerAvatars = conversation.type !== "direct";
+
   return (
     <div
       ref={scrollContainerRef}
       onScroll={handleScroll}
       role="log"
       aria-live="polite"
-      className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-4"
+      className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 pt-16 pb-20"
     >
       {activePagination?.hasMore ? (
         <div className="flex justify-center pb-2">
@@ -94,6 +112,7 @@ export function MessageThread({ conversation }: MessageThreadProps) {
             type="button"
             size="sm"
             variant="ghost"
+            className="rounded-full bg-background/60 backdrop-blur-md"
             disabled={activePagination.isLoading}
             onClick={() => void loadMessages(conversationId, true)}
           >
@@ -110,14 +129,19 @@ export function MessageThread({ conversation }: MessageThreadProps) {
           <Loader2 className="mr-2 size-4 animate-spin" />
           Loading messages...
         </div>
-      ) : messages.length === 0 ? (
+      ) : visibleMessages.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-12 text-center text-xs text-muted-foreground">
-          <span>No messages yet. Say hello!</span>
-          {isDevPreviewEnvironment() ? (
+          <span className="rounded-full bg-background/70 px-3.5 py-1.5 backdrop-blur-md dark:bg-white/10">
+            {searchQuery.trim()
+              ? "No matching messages"
+              : "No messages yet. Say hello!"}
+          </span>
+          {!searchQuery.trim() && isDevPreviewEnvironment() ? (
             <Button
               type="button"
               size="sm"
               variant="outline"
+              className="rounded-full"
               onClick={() => {
                 const mockMsgs = createMockMessages(
                   conversationId,
@@ -136,26 +160,46 @@ export function MessageThread({ conversation }: MessageThreadProps) {
           ) : null}
         </div>
       ) : (
-        messages.map((msg, idx) => {
+        visibleMessages.map((msg, idx) => {
           const isMine = msg.senderId === currentUserId;
-          const prevMsg = idx > 0 ? messages[idx - 1] : undefined;
+          const prevMsg = idx > 0 ? visibleMessages[idx - 1] : undefined;
+          const nextMsg =
+            idx < visibleMessages.length - 1
+              ? visibleMessages[idx + 1]
+              : undefined;
+          const showDatePill =
+            !prevMsg || !isSameCalendarDay(prevMsg.createdAt, msg.createdAt);
           const showSenderLabel =
             !isMine &&
             conversation.type !== "direct" &&
-            prevMsg?.senderId !== msg.senderId;
+            (showDatePill || prevMsg.senderId !== msg.senderId);
+          const isGroupTail =
+            nextMsg?.senderId !== msg.senderId ||
+            !isSameCalendarDay(msg.createdAt, nextMsg.createdAt);
           const isRead = isMessageReadByPeer(conversation, msg, currentUserId);
 
           return (
-            <MessageItem
-              key={msg.id}
-              msg={msg}
-              isMine={isMine}
-              showSenderLabel={showSenderLabel}
-              isRead={isRead}
-              onRetry={() => {
-                retryMessage(conversationId, msg.clientMessageId);
-              }}
-            />
+            <Fragment key={msg.id}>
+              {showDatePill ? (
+                <div className="my-2 flex justify-center">
+                  <span className="rounded-full border border-border/40 bg-background/75 px-3 py-0.5 text-[11px] font-medium text-foreground/80 backdrop-blur-md dark:border-white/10 dark:bg-[#1a1c22]/80">
+                    {formatDateSeparator(msg.createdAt)}
+                  </span>
+                </div>
+              ) : null}
+
+              <MessageItem
+                msg={msg}
+                isMine={isMine}
+                showSenderLabel={showSenderLabel}
+                showAvatar={showPeerAvatars}
+                isGroupTail={isGroupTail}
+                isRead={isRead}
+                onRetry={() => {
+                  retryMessage(conversationId, msg.clientMessageId);
+                }}
+              />
+            </Fragment>
           );
         })
       )}

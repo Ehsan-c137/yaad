@@ -27,97 +27,54 @@ export function createMockMessages(
   currentUserId: string,
 ): ChatMessage[] {
   const now = Date.now();
+  const oneDayMs = 86_400_000;
   const lines = [
     {
-      fromSelf: false,
+      offsetMs: -oneDayMs - 900_000,
       senderId: MOCK_PEER_SARA,
       senderEmail: "sara@yaad.app",
-      text: "Hey! Did you get a chance to test the mobile chat layout?",
+      text: "Hey! Did you get a chance to test the mobile chat layout?\n#Mobile #UI #Chat",
     },
     {
-      fromSelf: true,
+      offsetMs: -oneDayMs - 600_000,
       senderId: currentUserId,
       senderEmail: "you@yaad.app",
-      text: "Just pushed a fix for it.",
+      text: "Just pushed the redesign with floating frosted-glass pills and a bottom-pinned composer.",
     },
     {
-      fromSelf: true,
-      senderId: currentUserId,
-      senderEmail: "you@yaad.app",
-      text: "The bottom dock should now stay hidden inside chat, and the composer should stay pinned to the bottom.",
-    },
-    {
-      fromSelf: false,
+      offsetMs: -oneDayMs - 300_000,
       senderId: MOCK_PEER_SARA,
       senderEmail: "sara@yaad.app",
-      text: "Nice! Let's send enough messages to make sure the thread scrolls properly.",
+      text: "Nice! Let's check hashtags and long threads too.\n#Favorite #Design #Yaad",
     },
     {
-      fromSelf: false,
+      offsetMs: -720_000,
       senderId: MOCK_PEER_SARA,
       senderEmail: "sara@yaad.app",
-      text: "Especially on smaller mobile viewports when the list overflows.",
+      text: "The floating header lets messages scroll smoothly behind the glass pills.",
     },
     {
-      fromSelf: true,
+      offsetMs: -540_000,
       senderId: currentUserId,
       senderEmail: "you@yaad.app",
-      text: "Agreed. Testing long message threads is the best way to verify flex min-h-0 constraints.",
+      text: "https://yaad-app-27fl.onrender.com/workspace/ws_personal",
     },
     {
-      fromSelf: false,
+      offsetMs: -360_000,
+      senderId: currentUserId,
+      senderEmail: "you@yaad.app",
+      text: "https://yaad-app-27fl.onrender.com/",
+    },
+    {
+      offsetMs: -180_000,
       senderId: MOCK_PEER_SARA,
       senderEmail: "sara@yaad.app",
-      text: "Also checking safe-area bottom padding on iOS / Android.",
-    },
-    {
-      fromSelf: true,
-      senderId: currentUserId,
-      senderEmail: "you@yaad.app",
-      text: "Added env(safe-area-inset-bottom) padding on the footer too.",
-    },
-    {
-      fromSelf: false,
-      senderId: MOCK_PEER_SARA,
-      senderEmail: "sara@yaad.app",
-      text: "How does it behave when you type a multi-line message?",
-    },
-    {
-      fromSelf: true,
-      senderId: currentUserId,
-      senderEmail: "you@yaad.app",
-      text: "The textarea grows up to max-h-32 without pushing the header off-screen.",
-    },
-    {
-      fromSelf: false,
-      senderId: MOCK_PEER_SARA,
-      senderEmail: "sara@yaad.app",
-      text: "And when you scroll up to read older messages?",
-    },
-    {
-      fromSelf: true,
-      senderId: currentUserId,
-      senderEmail: "you@yaad.app",
-      text: "Only the message list scrolls; header and input stay fixed in place.",
-    },
-    {
-      fromSelf: false,
-      senderId: MOCK_PEER_SARA,
-      senderEmail: "sara@yaad.app",
-      text: "Looks super clean!",
-    },
-    {
-      fromSelf: true,
-      senderId: currentUserId,
-      senderEmail: "you@yaad.app",
-      text: "Try typing a message below to test it live.",
+      text: "Looks super clean! Try typing a message below to test the pill composer live.",
     },
   ];
 
   return lines.map((entry, index) => {
-    const timestamp = new Date(
-      now - (lines.length - index) * 60_000,
-    ).toISOString();
+    const timestamp = new Date(now + entry.offsetMs).toISOString();
     const id = `msg_mock_${conversationId}_${index + 1}`;
 
     return {

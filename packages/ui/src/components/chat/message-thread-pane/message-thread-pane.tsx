@@ -2,6 +2,7 @@ import type { ChatConversation } from "@yaad/core/types/chat";
 
 import { useChatStore } from "@yaad/core/store/use-chat-store";
 import { MessageSquarePlus } from "lucide-react";
+import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -24,22 +25,36 @@ export function MessageThreadPane({
 }: MessageThreadPaneProps) {
   const error = useChatStore((s) => s.error);
   const clearError = useChatStore((s) => s.clearError);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [prevConvId, setPrevConvId] = useState<string | undefined>(
+    conversation?.id,
+  );
+
+  if (conversation?.id !== prevConvId) {
+    setPrevConvId(conversation?.id);
+    setIsSearchOpen(false);
+    setSearchQuery("");
+  }
+
   return (
     <section
       className={cn(
-        "flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+        "chat-wallpaper relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
         !conversation ? "hidden md:flex" : "flex",
       )}
     >
       {!conversation ? (
         <div className="flex h-full flex-col items-center justify-center p-6 text-center text-muted-foreground">
-          <MessageSquarePlus className="mb-3 size-8 opacity-40" />
-          <p className="text-sm font-medium text-foreground">
-            Select a conversation
-          </p>
-          <p className="mt-1 text-xs">
-            Choose an existing thread or start a new chat.
-          </p>
+          <div className="rounded-2xl border border-border/50 bg-background/75 px-6 py-5 backdrop-blur-xl dark:border-white/10 dark:bg-[#1a1c22]/80">
+            <MessageSquarePlus className="mx-auto mb-3 size-8 opacity-50" />
+            <p className="text-sm font-medium text-foreground">
+              Select a conversation
+            </p>
+            <p className="mt-1 text-xs">
+              Choose an existing thread or start a new chat.
+            </p>
+          </div>
         </div>
       ) : (
         <>
@@ -47,12 +62,21 @@ export function MessageThreadPane({
             onBack={onBack}
             conversation={conversation}
             currentUserId={currentUserId!}
+            isSearchOpen={isSearchOpen}
+            searchQuery={searchQuery}
+            onToggleSearch={() => {
+              setIsSearchOpen((prev) => {
+                if (prev) setSearchQuery("");
+                return !prev;
+              });
+            }}
+            onSearchQueryChange={setSearchQuery}
           />
 
           {error ? (
             <div
               role="alert"
-              className="flex items-center justify-between border-b border-destructive/20 bg-destructive/10 px-4 py-1.5 text-xs text-destructive"
+              className="z-10 mx-3 mt-14 flex items-center justify-between rounded-full border border-destructive/30 bg-destructive/15 px-4 py-1.5 text-xs text-destructive backdrop-blur-md"
             >
               <span>{error}</span>
               <button
@@ -65,7 +89,10 @@ export function MessageThreadPane({
             </div>
           ) : null}
 
-          <MessageThread conversation={conversation} />
+          <MessageThread
+            conversation={conversation}
+            searchQuery={searchQuery}
+          />
 
           <Footer
             conversationId={conversation.id}
