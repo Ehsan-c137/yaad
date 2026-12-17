@@ -14,6 +14,8 @@ import { useLocation } from "react-router";
 
 import { SearchBox } from "@/components/search/search-command";
 import { Link } from "@/components/ui/link";
+import { useSidebarToggle } from "@/hooks/sidebar/use-sidebar-toggle";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { isFirefox } from "@/lib/browser";
 import { cn } from "@/lib/utils";
 
@@ -24,11 +26,19 @@ export function SidebarNav() {
     (store) => store.activeWorkspaceId,
   );
   const isSidebarOpen = useSidebarStore((store) => store.isSidebarOpen);
+  const isMobile = useMediaQuery("(max-width: 767px)");
+  const toggleSidebar = useSidebarToggle();
   const totalUnread = useChatStore((store) =>
     store.conversations.reduce((sum, conv) => sum + conv.unreadCount, 0),
   );
 
   if (!activeWorkspaceId) return null;
+
+  const handleRouteClick = () => {
+    if (isMobile && useSidebarStore.getState().isSidebarOpen) {
+      toggleSidebar();
+    }
+  };
 
   const isGraphActive =
     Boolean(activeWorkspaceId) &&
@@ -58,6 +68,7 @@ export function SidebarNav() {
           href={`/workspace/${activeWorkspaceId}`}
           aria-label={t("pages") || "Pages"}
           title={t("pages") || "Pages"}
+          onClick={handleRouteClick}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
             isNotesActive && "bg-muted text-foreground",
@@ -69,6 +80,7 @@ export function SidebarNav() {
           href={`/workspace/${activeWorkspaceId}/graph`}
           aria-label={t("graphView")}
           title={t("graphView")}
+          onClick={handleRouteClick}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
             isGraphActive && "bg-muted text-foreground",
@@ -80,6 +92,7 @@ export function SidebarNav() {
           href={`/workspace/${activeWorkspaceId}/trash`}
           aria-label={t("goToTrash")}
           title={t("trashPage")}
+          onClick={handleRouteClick}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
             isTrashActive && "bg-muted text-foreground",
@@ -91,6 +104,7 @@ export function SidebarNav() {
           href={`/workspace/${activeWorkspaceId}/calendar`}
           aria-label="Calendar"
           title="Calendar"
+          onClick={handleRouteClick}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
             isCalendarActive && "bg-muted text-foreground",
@@ -102,6 +116,7 @@ export function SidebarNav() {
           href={`/workspace/${activeWorkspaceId}/chat`}
           aria-label="Chat"
           title="Chat"
+          onClick={handleRouteClick}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
             "relative",
