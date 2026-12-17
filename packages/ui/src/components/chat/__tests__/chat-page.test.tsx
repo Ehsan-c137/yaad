@@ -168,4 +168,24 @@ describe("Chat", () => {
     fireEvent.change(filterInput, { target: { value: "nonexistent" } });
     expect(await screen.findByText(/no conversations yet/i)).toBeDefined();
   });
+
+  it("pins the composer footer to the bottom with a bounded scrollable thread", () => {
+    vi.mocked(useUserStore).mockImplementation((selector: any) =>
+      selector({ token: "jwt-123", userId: "user_1" }),
+    );
+    mockStoreState();
+
+    const { container } = render(<Chat />);
+
+    const section = container.querySelector("section");
+    const log = screen.getByRole("log");
+    const footer = container.querySelector("footer");
+
+    expect(section?.className).toContain("h-full");
+    expect(section?.className).toContain("min-h-0");
+    expect(section?.className).toContain("overflow-hidden");
+    expect(log.className).toContain("min-h-0");
+    expect(log.className).toContain("flex-1");
+    expect(footer?.className).toContain("shrink-0");
+  });
 });

@@ -7,17 +7,27 @@ import { useState } from "react";
 interface FooterProps {
   conversationId: string;
   activeConversation: boolean;
+  onSendMessage?: (conversationId: string, body: string) => void;
 }
 
-export function Footer({ conversationId, activeConversation }: FooterProps) {
+export function Footer({
+  conversationId,
+  activeConversation,
+  onSendMessage,
+}: FooterProps) {
   const [draft, setDraft] = useState("");
 
-  const sendMessage = useChatStore((s) => s.sendMessage);
+  const storeSendMessage = useChatStore((s) => s.sendMessage);
 
   const handleSend = () => {
     const trimmed = draft.trim();
     if (!trimmed || !activeConversation) return;
-    sendMessage(conversationId, trimmed);
+    if (onSendMessage) {
+      onSendMessage(conversationId, trimmed);
+    } else {
+      storeSendMessage(conversationId, trimmed);
+    }
+
     setDraft("");
   };
 
@@ -31,7 +41,7 @@ export function Footer({ conversationId, activeConversation }: FooterProps) {
   };
 
   return (
-    <footer className="border-t border-border/70 p-3">
+    <footer className="shrink-0 border-t border-border/70 bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
       <div className="flex items-end gap-2">
         <Textarea
           value={draft}

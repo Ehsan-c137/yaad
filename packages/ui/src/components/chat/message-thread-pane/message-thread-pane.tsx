@@ -13,19 +13,21 @@ export interface MessageThreadPaneProps {
   currentUserId: string | null;
   conversation: ChatConversation | undefined;
   onBack: () => void;
+  onSendMessage?: (conversationId: string, body: string) => void;
 }
 
 export function MessageThreadPane({
   conversation,
   currentUserId,
   onBack,
+  onSendMessage,
 }: MessageThreadPaneProps) {
   const error = useChatStore((s) => s.error);
   const clearError = useChatStore((s) => s.clearError);
   return (
     <section
       className={cn(
-        "flex min-w-0 flex-1 flex-col",
+        "flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
         !conversation ? "hidden md:flex" : "flex",
       )}
     >
@@ -68,6 +70,7 @@ export function MessageThreadPane({
           <Footer
             conversationId={conversation.id}
             activeConversation={!!conversation.id}
+            onSendMessage={onSendMessage}
           />
         </>
       )}

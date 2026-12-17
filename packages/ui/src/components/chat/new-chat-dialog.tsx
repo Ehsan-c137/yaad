@@ -146,7 +146,7 @@ export function NewChatDialog({ open, onOpenChange }: NewChatDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md flex flex-col">
+      <DialogContent className="sm:max-w-md max-h-[85vh] flex flex-col gap-4 overflow-hidden rounded-4xl p-5">
         <DialogHeader>
           <DialogTitle>New Conversation</DialogTitle>
           <DialogDescription>
@@ -158,6 +158,7 @@ export function NewChatDialog({ open, onOpenChange }: NewChatDialogProps) {
         <Tabs
           value={tab}
           onValueChange={(v) => setTab(v as "channel" | "direct")}
+          className="flex min-h-0 w-full flex-1 flex-col gap-3"
         >
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="direct">
@@ -170,7 +171,7 @@ export function NewChatDialog({ open, onOpenChange }: NewChatDialogProps) {
             </TabsTrigger>
           </TabsList>
 
-          <div className="relative mt-3">
+          <div className="relative shrink-0">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
@@ -180,7 +181,7 @@ export function NewChatDialog({ open, onOpenChange }: NewChatDialogProps) {
             />
           </div>
 
-          <TabsContent value="direct" className="mt-3">
+          <TabsContent value="direct" className="min-h-0">
             <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
               {isSearching ? (
                 <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
@@ -225,7 +226,7 @@ export function NewChatDialog({ open, onOpenChange }: NewChatDialogProps) {
             </div>
           </TabsContent>
 
-          <TabsContent value="channel" className="mt-3">
+          <TabsContent value="channel" className="min-h-0">
             <form
               onSubmit={(e) => void handleCreateChannel(e)}
               className="space-y-3"

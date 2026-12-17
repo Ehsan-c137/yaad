@@ -7,6 +7,11 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 
 import { isMessageReadByPeer } from "../chat-helpers";
+import {
+  createMockMessages,
+  isDevPreviewEnvironment,
+  MOCK_USER_ID,
+} from "../mock-chat-data";
 import { MessageItem } from "./message-item";
 
 const BOTTOM_STICKY_THRESHOLD_PX = 120;
@@ -81,7 +86,7 @@ export function MessageThread({ conversation }: MessageThreadProps) {
       onScroll={handleScroll}
       role="log"
       aria-live="polite"
-      className="flex-1 space-y-2.5 overflow-y-auto px-4 py-4"
+      className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-4"
     >
       {activePagination?.hasMore ? (
         <div className="flex justify-center pb-2">
@@ -106,8 +111,29 @@ export function MessageThread({ conversation }: MessageThreadProps) {
           Loading messages...
         </div>
       ) : messages.length === 0 ? (
-        <div className="py-12 text-center text-xs text-muted-foreground">
-          No messages yet. Say hello!
+        <div className="flex flex-col items-center gap-3 py-12 text-center text-xs text-muted-foreground">
+          <span>No messages yet. Say hello!</span>
+          {isDevPreviewEnvironment() ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                const mockMsgs = createMockMessages(
+                  conversationId,
+                  currentUserId ?? MOCK_USER_ID,
+                );
+                useChatStore.setState((state) => ({
+                  messagesByConversationId: {
+                    ...state.messagesByConversationId,
+                    [conversationId]: mockMsgs,
+                  },
+                }));
+              }}
+            >
+              Load mock messages
+            </Button>
+          ) : null}
         </div>
       ) : (
         messages.map((msg, idx) => {

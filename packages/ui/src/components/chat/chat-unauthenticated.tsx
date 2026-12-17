@@ -3,13 +3,20 @@ import { LogIn, MessageCircle } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { isDevPreviewEnvironment } from "./mock-chat-data";
+
 const AuthModal = lazy(() =>
   import("../auth/auth-modal").then((m) => ({ default: m.AuthModal })),
 );
 
-export function ChatUnauthenticated() {
+export function ChatUnauthenticated({
+  onPreviewMock,
+}: {
+  onPreviewMock?: () => void;
+} = {}) {
   const { t } = useTranslation();
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const showMockPreview = Boolean(onPreviewMock && isDevPreviewEnvironment());
 
   return (
     <div className="flex h-full min-h-0 w-full items-center justify-center p-6">
@@ -37,6 +44,18 @@ export function ChatUnauthenticated() {
           <LogIn className="size-4" />
           <span>{t("signIn")}</span>
         </Button>
+
+        {showMockPreview ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onPreviewMock}
+            className="mt-2 text-xs text-muted-foreground"
+          >
+            Preview mock messages
+          </Button>
+        ) : null}
       </div>
 
       {isAuthOpen ? (

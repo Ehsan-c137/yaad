@@ -50,6 +50,19 @@ describe("BottomMobileNav", () => {
     expect(container.firstChild).toBeNull();
   });
 
+  it("renders null on chat routes (/chat and /workspace/:workspaceId/chat)", () => {
+    vi.mocked(useMediaQuery).mockReturnValue(true);
+    useSidebarStore.setState({ isSidebarOpen: false });
+
+    mockPathname = "/chat";
+    const { container, rerender } = render(<BottomMobileNav />);
+    expect(container.firstChild).toBeNull();
+
+    mockPathname = "/workspace/workspace-1/chat";
+    rerender(<BottomMobileNav />);
+    expect(container.firstChild).toBeNull();
+  });
+
   it("renders in mobile view with z-30 when sidebar is closed", () => {
     vi.mocked(useMediaQuery).mockReturnValue(true);
     useSidebarStore.setState({ isSidebarOpen: false });

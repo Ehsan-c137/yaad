@@ -53,7 +53,7 @@ export function ConversationListPane({
   return (
     <aside
       className={cn(
-        "flex w-full shrink-0 flex-col border-r border-border/70 md:w-80",
+        "flex h-full min-h-0 w-full shrink-0 flex-col border-r border-border/70 md:w-80",
         activeConversationId ? "hidden md:flex" : "flex",
       )}
     >

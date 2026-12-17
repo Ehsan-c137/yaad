@@ -16,7 +16,7 @@ interface HeaderProps {
 
 export function Header({ onBack, currentUserId, conversation }: HeaderProps) {
   return (
-    <header className="flex items-center justify-between border-b border-border/70 px-4 py-3">
+    <header className="flex shrink-0 items-center justify-between border-b border-border/70 px-4 py-3">
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
           type="button"

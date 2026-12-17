@@ -138,7 +138,11 @@ export function BottomMobileNav() {
     (activeWorkspace !== null &&
       pathname === `/workspace/${activeWorkspace}/calendar`);
 
-  if (!isMobile || (!activeWorkspace && !isCalendar)) return null;
+  const isChat =
+    pathname === `/${ROUTES.chat}` ||
+    /^\/workspace\/[^/]+\/chat\/?$/.test(pathname);
+
+  if (!isMobile || isChat || (!activeWorkspace && !isCalendar)) return null;
 
   const handleNewAction = () => {
     if (isReadOnly) return;
