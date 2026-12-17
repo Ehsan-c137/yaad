@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { GroupMembersDialog } from "../group-members-dialog";
 import { Footer } from "./footer";
 import { Header } from "./header";
 import { MessageThread } from "./message-thread";
@@ -15,6 +16,7 @@ export interface MessageThreadPaneProps {
   conversation: ChatConversation | undefined;
   onBack: () => void;
   onSendMessage?: (conversationId: string, body: string) => void;
+  isMockConversation?: boolean;
 }
 
 export function MessageThreadPane({
@@ -22,11 +24,13 @@ export function MessageThreadPane({
   currentUserId,
   onBack,
   onSendMessage,
+  isMockConversation = false,
 }: MessageThreadPaneProps) {
   const error = useChatStore((s) => s.error);
   const clearError = useChatStore((s) => s.clearError);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isMembersOpen, setIsMembersOpen] = useState(false);
   const [prevConvId, setPrevConvId] = useState<string | undefined>(
     conversation?.id,
   );
@@ -35,6 +39,7 @@ export function MessageThreadPane({
     setPrevConvId(conversation?.id);
     setIsSearchOpen(false);
     setSearchQuery("");
+    setIsMembersOpen(false);
   }
 
   return (
@@ -71,6 +76,11 @@ export function MessageThreadPane({
               });
             }}
             onSearchQueryChange={setSearchQuery}
+            onOpenMembers={
+              conversation.type !== "direct"
+                ? () => setIsMembersOpen(true)
+                : undefined
+            }
           />
 
           {error ? (
@@ -99,6 +109,16 @@ export function MessageThreadPane({
             activeConversation={!!conversation.id}
             onSendMessage={onSendMessage}
           />
+
+          {conversation.type !== "direct" ? (
+            <GroupMembersDialog
+              open={isMembersOpen}
+              onOpenChange={setIsMembersOpen}
+              conversation={conversation}
+              currentUserId={currentUserId}
+              isMockConversation={isMockConversation}
+            />
+          ) : null}
         </>
       )}
     </section>

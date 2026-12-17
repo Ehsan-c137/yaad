@@ -9,6 +9,7 @@ import type {
 
 import {
   applyAckMessageState,
+  applyConversationRemovedState,
   applyIncomingMessageState,
   applyReadUpdate,
   createInitialChatData,
@@ -97,6 +98,13 @@ export function createConnectionSlice(
               event.data.conversation,
             ),
           }));
+          break;
+        }
+
+        case "conversation:removed": {
+          set((state) =>
+            applyConversationRemovedState(state, event.data.conversationId),
+          );
           break;
         }
 

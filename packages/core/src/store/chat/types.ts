@@ -6,6 +6,7 @@ import type { ChatService } from "../../services/chat-service.js";
 import type {
   ChatConversation,
   ChatMessage,
+  ChatParticipantRole,
   ChatWsServerEvent,
   CreateConversationRequest,
 } from "../../types/chat.js";
@@ -52,11 +53,14 @@ export interface ChatSocketSession {
 
 export type ChatServicePort = Pick<
   ChatService,
+  | "addConversationMember"
   | "createConversation"
   | "getMessages"
   | "getOrCreateDirectConversation"
   | "listConversations"
   | "markRead"
+  | "removeConversationMember"
+  | "updateConversationMemberRole"
 >;
 
 export interface ChatStoreDeps {
@@ -93,6 +97,20 @@ export interface ChatConversationSlice {
     conversationId: string,
     lastReadMessageId: string,
   ) => Promise<void>;
+  addConversationMember: (
+    conversationId: string,
+    userId: string,
+    role?: ChatParticipantRole,
+  ) => Promise<ChatConversation>;
+  removeConversationMember: (
+    conversationId: string,
+    memberUserId: string,
+  ) => Promise<void>;
+  updateConversationMemberRole: (
+    conversationId: string,
+    memberUserId: string,
+    role: ChatParticipantRole,
+  ) => Promise<ChatConversation>;
 }
 
 export interface ChatMessageSlice {

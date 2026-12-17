@@ -84,6 +84,7 @@ export function ChatPage({
         currentUserId={currentUserId}
         onBack={() => void selectConversation(null)}
         onSendMessage={isMockConversation ? handleSendMockMessage : undefined}
+        isMockConversation={isMockConversation}
       />
 
       <NewChatDialog open={isNewChatOpen} onOpenChange={setIsNewChatOpen} />

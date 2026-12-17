@@ -87,6 +87,15 @@ function createMockChatService(
       lastReadMessageId: "msg_1",
       lastReadAt: "2026-12-10T10:00:00.000Z",
     }),
+    addConversationMember: vi.fn().mockResolvedValue(sampleConversation()),
+    removeConversationMember: vi.fn().mockResolvedValue({
+      conversationId: "conv_1",
+      removedUserId: "user_2",
+      conversation: sampleConversation(),
+    }),
+    updateConversationMemberRole: vi
+      .fn()
+      .mockResolvedValue(sampleConversation()),
     ...overrides,
   };
 }
@@ -421,5 +430,90 @@ describe("useChatStore", () => {
     expect(store.getState().conversations.map((c) => c.id)).toEqual([
       "conv_group",
     ]);
+  });
+
+  it("adds, updates role, kicks members, and handles conversation:removed", async () => {
+    const initialGroup = sampleConversation({
+      id: "conv_group",
+      type: "group",
+      title: "Design Sync",
+    });
+
+    const withCharlie = sampleConversation({
+      id: "conv_group",
+      type: "group",
+      title: "Design Sync",
+      participants: [
+        ...initialGroup.participants,
+        {
+          userId: "user_3",
+          email: "charlie@yaad.app",
+          role: "member",
+          lastReadMessageId: null,
+          lastReadAt: null,
+          joinedAt: "2026-12-10T11:00:00.000Z",
+        },
+      ],
+    });
+
+    const charlieAdmin = {
+      ...withCharlie,
+      participants: withCharlie.participants.map((p) =>
+        p.userId === "user_3" ? { ...p, role: "admin" as const } : p,
+      ),
+    };
+
+    const addConversationMember = vi.fn().mockResolvedValue(withCharlie);
+    const updateConversationMemberRole = vi
+      .fn()
+      .mockResolvedValue(charlieAdmin);
+    const removeConversationMember = vi.fn().mockResolvedValue({
+      conversationId: "conv_group",
+      removedUserId: "user_3",
+      conversation: initialGroup,
+    });
+
+    const store = createChatStore({
+      chatService: createMockChatService({
+        addConversationMember,
+        updateConversationMemberRole,
+        removeConversationMember,
+      }),
+      getUserAuth: () => ({
+        token: "jwt-token",
+        userId: "user_1",
+        email: "alice@yaad.app",
+      }),
+    });
+
+    store.setState({
+      conversations: [initialGroup],
+      activeConversationId: "conv_group",
+    });
+
+    await store
+      .getState()
+      .addConversationMember("conv_group", "user_3", "member");
+    expect(store.getState().conversations[0].participants).toHaveLength(3);
+
+    await store
+      .getState()
+      .updateConversationMemberRole("conv_group", "user_3", "admin");
+    expect(
+      store
+        .getState()
+        .conversations[0].participants.find((p) => p.userId === "user_3")?.role,
+    ).toBe("admin");
+
+    await store.getState().removeConversationMember("conv_group", "user_3");
+    expect(store.getState().conversations[0].participants).toHaveLength(2);
+
+    store.getState().handleWsEvent({
+      event: "conversation:removed",
+      data: { conversationId: "conv_group" },
+    });
+
+    expect(store.getState().conversations).toHaveLength(0);
+    expect(store.getState().activeConversationId).toBeNull();
   });
 });

@@ -2,15 +2,18 @@ import type {
   ChatContact,
   ChatConversation,
   PaginatedMessagesResponse,
+  RemoveConversationMemberResponse,
 } from '@yaad/core/types/chat.js';
 
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -21,10 +24,13 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { ChatGateway } from './chat.gateway.js';
 import { ChatService } from './chat.service.js';
 import {
+  AddConversationMemberDto,
+  ConversationMemberParamsDto,
   CreateConversationDto,
   CreateDirectConversationDto,
   GetMessagesQueryDto,
   MarkReadDto,
+  UpdateConversationMemberRoleDto,
 } from './dto/chat.dto.js';
 
 interface AuthenticatedRequest {
@@ -166,5 +172,79 @@ export class ChatController {
       lastReadMessageId: result.lastReadMessageId,
       lastReadAt: result.lastReadAt,
     };
+  }
+
+  /**
+   * Adds a member to a group or workspace channel conversation.
+   */
+  @Post('conversations/:conversationId/members')
+  @HttpCode(HttpStatus.OK)
+  async addMember(
+    @Req() req: AuthenticatedRequest,
+    @Param('conversationId') conversationId: string,
+    @Body() dto: AddConversationMemberDto,
+  ): Promise<ChatConversation> {
+    const result = await this.chatService.addParticipant({
+      callerId: req.user.id,
+      conversationId,
+      targetUserId: dto.userId,
+      requestedRole: dto.role,
+    });
+
+    await this.broadcastConversationUpsert(result.conversation);
+    return result.conversation;
+  }
+
+  /**
+   * Removes (kicks) a member from a group/workspace conversation, or lets the caller leave.
+   */
+  @Delete('conversations/:conversationId/members/:memberUserId')
+  @HttpCode(HttpStatus.OK)
+  async removeMember(
+    @Req() req: AuthenticatedRequest,
+    @Param('conversationId') conversationId: string,
+    @Param('memberUserId') memberUserId: string,
+  ): Promise<RemoveConversationMemberResponse> {
+    const result = await this.chatService.removeParticipant(
+      req.user.id,
+      conversationId,
+      memberUserId,
+    );
+
+    this.chatGateway.emitToUser(result.removedUserId, {
+      event: 'conversation:removed',
+      data: { conversationId },
+    });
+
+    if (result.conversation) {
+      await this.broadcastConversationUpsert(result.conversation);
+    }
+
+    return {
+      conversationId,
+      removedUserId: result.removedUserId,
+      conversation: result.conversation,
+    };
+  }
+
+  /**
+   * Updates a participant's role in a group or workspace channel conversation.
+   */
+  @Patch('conversations/:conversationId/members/:memberUserId')
+  @HttpCode(HttpStatus.OK)
+  async updateMemberRole(
+    @Req() req: AuthenticatedRequest,
+    @Param() params: ConversationMemberParamsDto,
+    @Body() dto: UpdateConversationMemberRoleDto,
+  ): Promise<ChatConversation> {
+    const result = await this.chatService.updateParticipantRole({
+      callerId: req.user.id,
+      conversationId: params.conversationId,
+      targetUserId: params.memberUserId,
+      newRole: dto.role,
+    });
+
+    await this.broadcastConversationUpsert(result.conversation);
+    return result.conversation;
   }
 }

@@ -57,6 +57,48 @@ export function upsertConversation(
   return sortConversations(next);
 }
 
+function omitRecordKey<T>(
+  record: Partial<Record<string, T>>,
+  keyToRemove: string,
+): Partial<Record<string, T>> {
+  return Object.fromEntries(
+    Object.entries(record).filter(([key]) => key !== keyToRemove),
+  );
+}
+
+export function applyConversationRemovedState(
+  state: Pick<
+    ChatState,
+    | "activeConversationId"
+    | "conversations"
+    | "messagesByConversationId"
+    | "paginationByConversationId"
+  >,
+  conversationId: string,
+): Pick<
+  ChatState,
+  | "activeConversationId"
+  | "conversations"
+  | "messagesByConversationId"
+  | "paginationByConversationId"
+> {
+  return {
+    conversations: state.conversations.filter((c) => c.id !== conversationId),
+    activeConversationId:
+      state.activeConversationId === conversationId
+        ? null
+        : state.activeConversationId,
+    messagesByConversationId: omitRecordKey(
+      state.messagesByConversationId,
+      conversationId,
+    ),
+    paginationByConversationId: omitRecordKey(
+      state.paginationByConversationId,
+      conversationId,
+    ),
+  };
+}
+
 export function reconcileMessageList(
   existing: ChatMessage[],
   incoming: ChatMessage,

@@ -1,10 +1,13 @@
 import type {
+  AddConversationMemberRequest,
   ChatContact,
   ChatConversation,
   CreateConversationRequest,
   CreateDirectConversationRequest,
   MarkConversationReadRequest,
   PaginatedMessagesResponse,
+  RemoveConversationMemberResponse,
+  UpdateConversationMemberRoleRequest,
 } from "../types/chat.ts";
 
 import { getDefaultApiBaseUrl } from "../constants/endpoints.ts";
@@ -112,6 +115,45 @@ export class ChatService {
       `/chat/conversations/${encodeURIComponent(conversationId)}/read`,
       {
         method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  async addConversationMember(
+    conversationId: string,
+    payload: AddConversationMemberRequest,
+  ): Promise<ChatConversation> {
+    return this.request<ChatConversation>(
+      `/chat/conversations/${encodeURIComponent(conversationId)}/members`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  async removeConversationMember(
+    conversationId: string,
+    memberUserId: string,
+  ): Promise<RemoveConversationMemberResponse> {
+    return this.request<RemoveConversationMemberResponse>(
+      `/chat/conversations/${encodeURIComponent(conversationId)}/members/${encodeURIComponent(memberUserId)}`,
+      {
+        method: "DELETE",
+      },
+    );
+  }
+
+  async updateConversationMemberRole(
+    conversationId: string,
+    memberUserId: string,
+    payload: UpdateConversationMemberRoleRequest,
+  ): Promise<ChatConversation> {
+    return this.request<ChatConversation>(
+      `/chat/conversations/${encodeURIComponent(conversationId)}/members/${encodeURIComponent(memberUserId)}`,
+      {
+        method: "PATCH",
         body: JSON.stringify(payload),
       },
     );

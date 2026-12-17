@@ -20,6 +20,7 @@ interface HeaderProps {
   isSearchOpen?: boolean;
   onToggleSearch?: () => void;
   onSearchQueryChange?: (value: string) => void;
+  onOpenMembers?: () => void;
 }
 
 export function Header({
@@ -30,10 +31,44 @@ export function Header({
   isSearchOpen = false,
   onToggleSearch,
   onSearchQueryChange,
+  onOpenMembers,
 }: HeaderProps) {
   const title = getConversationDisplayTitle(conversation, currentUserId);
   const subtitle = getConversationSubtitle(conversation, currentUserId);
   const avatarBg = getAvatarColorClass(conversation.id);
+  const canOpenMembers =
+    conversation.type !== "direct" && Boolean(onOpenMembers);
+
+  const infoContent = (
+    <>
+      <span
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white",
+          avatarBg,
+        )}
+        aria-hidden="true"
+      >
+        {conversation.type === "workspace" ? (
+          <Hash className="size-4" />
+        ) : conversation.type === "group" ? (
+          <Users className="size-4" />
+        ) : (
+          getInitials(title)
+        )}
+      </span>
+
+      <div className="min-w-0 text-left">
+        <h2 className="truncate text-sm leading-tight font-semibold">
+          {title}
+        </h2>
+        {subtitle ? (
+          <p className="truncate text-[11px] leading-tight text-muted-foreground">
+            {subtitle}
+          </p>
+        ) : null}
+      </div>
+    </>
+  );
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 px-3 pt-2.5">
@@ -50,55 +85,57 @@ export function Header({
             <ArrowLeft className="size-4.5" />
           </Button>
 
-          <div className="flex min-w-0 items-center gap-2.5 rounded-full border border-border/50 bg-background/75 py-1 pr-4 pl-1.5 backdrop-blur-xl dark:border-white/12 dark:bg-[#1a1c22]/80">
-            <span
-              className={cn(
-                "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white",
-                avatarBg,
-              )}
-              aria-hidden="true"
+          {canOpenMembers ? (
+            <button
+              type="button"
+              onClick={onOpenMembers}
+              aria-label={`Open ${title} members`}
+              className="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-full border border-border/50 bg-background/75 py-1 pr-4 pl-1.5 backdrop-blur-xl transition-colors hover:bg-background/90 dark:border-white/12 dark:bg-[#1a1c22]/80 dark:hover:bg-[#23262f]/90"
             >
-              {conversation.type === "workspace" ? (
-                <Hash className="size-4" />
-              ) : conversation.type === "group" ? (
-                <Users className="size-4" />
-              ) : (
-                getInitials(title)
-              )}
-            </span>
-
-            <div className="min-w-0">
-              <h2 className="truncate text-sm leading-tight font-semibold">
-                {title}
-              </h2>
-              {subtitle ? (
-                <p className="truncate text-[11px] leading-tight text-muted-foreground">
-                  {subtitle}
-                </p>
-              ) : null}
+              {infoContent}
+            </button>
+          ) : (
+            <div className="flex min-w-0 items-center gap-2.5 rounded-full border border-border/50 bg-background/75 py-1 pr-4 pl-1.5 backdrop-blur-xl dark:border-white/12 dark:bg-[#1a1c22]/80">
+              {infoContent}
             </div>
-          </div>
+          )}
         </div>
 
-        {onToggleSearch ? (
-          <div className="pointer-events-auto flex shrink-0 items-center rounded-full border border-border/50 bg-background/75 p-1 backdrop-blur-xl dark:border-white/12 dark:bg-[#1a1c22]/80">
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-8 rounded-full hover:bg-foreground/10 dark:hover:bg-white/10"
-              onClick={onToggleSearch}
-              aria-label={
-                isSearchOpen ? "Close message search" : "Search messages"
-              }
-              aria-pressed={isSearchOpen}
-            >
-              {isSearchOpen ? (
-                <X className="size-4" />
-              ) : (
-                <Search className="size-4" />
-              )}
-            </Button>
+        {Boolean(onToggleSearch) || canOpenMembers ? (
+          <div className="pointer-events-auto flex shrink-0 items-center gap-0.5 rounded-full border border-border/50 bg-background/75 p-1 backdrop-blur-xl dark:border-white/12 dark:bg-[#1a1c22]/80">
+            {canOpenMembers ? (
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8 rounded-full hover:bg-foreground/10 dark:hover:bg-white/10"
+                onClick={onOpenMembers}
+                aria-label="Manage group members"
+                title="Manage group members"
+              >
+                <Users className="size-4" />
+              </Button>
+            ) : null}
+
+            {onToggleSearch ? (
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8 rounded-full hover:bg-foreground/10 dark:hover:bg-white/10"
+                onClick={onToggleSearch}
+                aria-label={
+                  isSearchOpen ? "Close message search" : "Search messages"
+                }
+                aria-pressed={isSearchOpen}
+              >
+                {isSearchOpen ? (
+                  <X className="size-4" />
+                ) : (
+                  <Search className="size-4" />
+                )}
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </div>

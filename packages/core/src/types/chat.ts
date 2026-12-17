@@ -1,6 +1,6 @@
 export type ChatConversationType = "direct" | "group" | "workspace";
 
-export type ChatParticipantRole = "member" | "owner";
+export type ChatParticipantRole = "admin" | "member" | "owner";
 
 export type ChatMessageStatus = "failed" | "sending" | "sent";
 
@@ -68,6 +68,21 @@ export interface MarkConversationReadRequest {
   lastReadMessageId: string;
 }
 
+export interface AddConversationMemberRequest {
+  userId: string;
+  role?: ChatParticipantRole;
+}
+
+export interface UpdateConversationMemberRoleRequest {
+  role: ChatParticipantRole;
+}
+
+export interface RemoveConversationMemberResponse {
+  conversationId: string;
+  removedUserId: string;
+  conversation: ChatConversation | null;
+}
+
 export type ChatWsClientEvent =
   | { event: "auth"; data: { token: string } }
   | {
@@ -82,6 +97,7 @@ export type ChatWsClientEvent =
 
 export type ChatWsServerEvent =
   | { event: "auth:ok"; data: { userId: string } }
+  | { event: "conversation:removed"; data: { conversationId: string } }
   | { event: "conversation:upsert"; data: { conversation: ChatConversation } }
   | {
       event: "error";

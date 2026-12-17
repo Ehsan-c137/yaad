@@ -51,3 +51,26 @@ export class GetMessagesQueryDto {
   @Max(100)
   limit?: number;
 }
+
+export class ConversationMemberParamsDto {
+  @IsString()
+  @IsNotEmpty()
+  conversationId!: string;
+  @IsString()
+  @IsNotEmpty()
+  memberUserId!: string;
+}
+
+export class AddConversationMemberDto {
+  @IsString()
+  @IsNotEmpty()
+  userId!: string;
+  @IsOptional()
+  @IsIn(['owner', 'admin', 'member'])
+  role?: 'admin' | 'member' | 'owner';
+}
+
+export class UpdateConversationMemberRoleDto {
+  @IsIn(['owner', 'admin', 'member'])
+  role!: 'admin' | 'member' | 'owner';
+}

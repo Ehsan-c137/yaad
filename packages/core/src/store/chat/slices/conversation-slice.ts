@@ -9,6 +9,7 @@ import type {
 } from "../types.ts";
 
 import {
+  applyConversationRemovedState,
   findLatestSentMessage,
   getErrorMessage,
   sortConversations,
@@ -16,7 +17,7 @@ import {
 } from "../chat-reducers.ts";
 
 export function createConversationSlice(
-  deps: Pick<ChatStoreDeps, "chatService">,
+  deps: Pick<ChatStoreDeps, "chatService" | "getUserAuth">,
   socket: ChatSocketSession,
 ): StateCreator<ChatState, [], [], ChatConversationSlice> {
   return (set, get) => {
@@ -99,6 +100,51 @@ export function createConversationSlice(
             lastReadMessageId,
           });
         }
+      },
+
+      addConversationMember: async (conversationId, userId, role) => {
+        const updated = await deps.chatService.addConversationMember(
+          conversationId,
+          { userId, ...(role ? { role } : {}) },
+        );
+        set((state) => ({
+          conversations: upsertConversation(state.conversations, updated),
+        }));
+        return updated;
+      },
+
+      removeConversationMember: async (conversationId, memberUserId) => {
+        const result = await deps.chatService.removeConversationMember(
+          conversationId,
+          memberUserId,
+        );
+        const currentUserId = deps.getUserAuth().userId;
+
+        if (memberUserId === currentUserId || !result.conversation) {
+          set((state) => applyConversationRemovedState(state, conversationId));
+          return;
+        }
+
+        const updated = result.conversation;
+        set((state) => ({
+          conversations: upsertConversation(state.conversations, updated),
+        }));
+      },
+
+      updateConversationMemberRole: async (
+        conversationId,
+        memberUserId,
+        role,
+      ) => {
+        const updated = await deps.chatService.updateConversationMemberRole(
+          conversationId,
+          memberUserId,
+          { role },
+        );
+        set((state) => ({
+          conversations: upsertConversation(state.conversations, updated),
+        }));
+        return updated;
       },
     };
   };

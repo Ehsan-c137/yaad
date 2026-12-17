@@ -1,9 +1,6 @@
 import type {
   ChatContact,
   ChatConversation,
-  ChatConversationType,
-  ChatMessage,
-  ChatParticipant,
   ChatParticipantRole,
   PaginatedMessagesResponse,
 } from '@yaad/core/types/chat.js';
@@ -15,24 +12,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  gt,
-  ilike,
-  inArray,
-  isNotNull,
-  isNull,
-  lt,
-  ne,
-  or,
-  sql,
-} from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 
 import type { Database } from '../../database/database.module.js';
+import type {
+  ManageParticipantsResult,
+  MarkReadResult,
+  RemoveParticipantResult,
+  SendMessageResult,
+} from './chat-utils.js';
 import type { CreateConversationDto } from './dto/chat.dto.js';
 
 import {
@@ -40,274 +29,44 @@ import {
   conversations,
   messages,
   users,
-  workspaceMembers,
-  workspaces,
 } from '../../database/schema.js';
+import { getWorkspaceUserIds, queryChatContacts } from './chat-contacts.js';
+import {
+  assertParticipant,
+  getParticipantUserIds as fetchParticipantUserIds,
+  hydrateConversations,
+  loadHydratedConversationForUser,
+} from './chat-hydration.js';
+import {
+  addGroupParticipant,
+  removeGroupParticipant,
+  updateGroupParticipantRole,
+} from './chat-participants.js';
+import {
+  buildDirectKey,
+  decodeCursor,
+  encodeCursor,
+  mapMessageRow,
+  MAX_MESSAGE_LENGTH,
+} from './chat-utils.js';
 
-const MAX_MESSAGE_LENGTH = 4000;
-const MAX_EMAIL_SEARCH_RESULTS = 10;
-const MIN_EMAIL_QUERY_LENGTH = 3;
-
-interface MessageCursor {
-  createdAt: string;
-  id: string;
-}
-
-interface RawMessageRow {
-  id: string;
-  conversationId: string;
-  senderId: string;
-  senderEmail: string | null;
-  clientMessageId: string;
-  body: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface SendMessageResult {
-  message: ChatMessage;
-  participantUserIds: string[];
-  isDuplicate: boolean;
-}
-
-export interface MarkReadResult {
-  conversationId: string;
-  userId: string;
-  lastReadMessageId: string;
-  lastReadAt: string;
-  participantUserIds: string[];
-}
+export type {
+  ManageParticipantsResult,
+  MarkReadResult,
+  RemoveParticipantResult,
+  SendMessageResult,
+};
 
 @Injectable()
 export class ChatService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
-
-  private encodeCursor(createdAt: Date, id: string): string {
-    const payload: MessageCursor = {
-      createdAt: createdAt.toISOString(),
-      id,
-    };
-    return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
-  }
-
-  private decodeCursor(cursor: string): { createdAt: Date; id: string } {
-    try {
-      const parsed = JSON.parse(
-        Buffer.from(cursor, 'base64url').toString('utf8'),
-      ) as Partial<MessageCursor>;
-
-      if (!parsed.createdAt || !parsed.id) {
-        throw new Error('Missing cursor fields');
-      }
-
-      const date = new Date(parsed.createdAt);
-
-      if (Number.isNaN(date.getTime())) {
-        throw new Error('Invalid cursor timestamp');
-      }
-
-      return { createdAt: date, id: parsed.id };
-    } catch {
-      throw new BadRequestException('Invalid pagination cursor');
-    }
-  }
-
-  private toDisplayName(email: string): string {
-    const local = email.split('@')[0];
-    return local || email;
-  }
-
-  private mapMessageRow(row: RawMessageRow): ChatMessage {
-    return {
-      id: row.id,
-      conversationId: row.conversationId,
-      senderId: row.senderId,
-      ...(row.senderEmail ? { senderEmail: row.senderEmail } : {}),
-      clientMessageId: row.clientMessageId,
-      body: row.body,
-      createdAt: row.createdAt.toISOString(),
-      updatedAt: row.updatedAt.toISOString(),
-      status: 'sent',
-    };
-  }
-
-  private buildDirectKey(userA: string, userB: string): string {
-    return userA < userB ? `${userA}:${userB}` : `${userB}:${userA}`;
-  }
-
-  private async assertParticipant(
-    conversationId: string,
-    userId: string,
-  ): Promise<typeof conversationParticipants.$inferSelect> {
-    const rows = await this.db
-      .select()
-      .from(conversationParticipants)
-      .where(
-        and(
-          eq(conversationParticipants.conversationId, conversationId),
-          eq(conversationParticipants.userId, userId),
-        ),
-      )
-      .limit(1);
-
-    const participant = rows.at(0);
-
-    if (!participant) {
-      throw new ForbiddenException(
-        'You are not a participant of this conversation',
-      );
-    }
-
-    return participant;
-  }
-
-  private async getWorkspaceUserIds(workspaceId: string): Promise<Set<string>> {
-    const wsRows = await this.db
-      .select({ ownerId: workspaces.ownerId, isDeleted: workspaces.isDeleted })
-      .from(workspaces)
-      .where(eq(workspaces.id, workspaceId))
-      .limit(1);
-
-    const ws = wsRows.at(0);
-
-    if (!ws || ws.isDeleted) {
-      throw new NotFoundException(`Workspace ${workspaceId} not found`);
-    }
-
-    const members = await this.db
-      .select({ userId: workspaceMembers.userId })
-      .from(workspaceMembers)
-      .where(eq(workspaceMembers.workspaceId, workspaceId));
-
-    const ids = new Set<string>([ws.ownerId]);
-
-    for (const m of members) {
-      ids.add(m.userId);
-    }
-
-    return ids;
-  }
 
   /**
    * Lists workspace collaborators for the current user and optionally searches
    * signed-up users by email when query length >= 3.
    */
   async getContacts(userId: string, query?: string): Promise<ChatContact[]> {
-    const [ownedRows, memberRows] = await Promise.all([
-      this.db
-        .select({ id: workspaces.id, name: workspaces.name })
-        .from(workspaces)
-        .where(
-          and(eq(workspaces.ownerId, userId), eq(workspaces.isDeleted, false)),
-        ),
-      this.db
-        .select({ id: workspaces.id, name: workspaces.name })
-        .from(workspaceMembers)
-        .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
-        .where(
-          and(
-            eq(workspaceMembers.userId, userId),
-            eq(workspaces.isDeleted, false),
-          ),
-        ),
-    ]);
-
-    const workspaceNameById = new Map<string, string>();
-
-    for (const row of [...ownedRows, ...memberRows]) {
-      workspaceNameById.set(row.id, row.name);
-    }
-
-    const contactsMap = new Map<string, ChatContact>();
-    const workspaceIds = Array.from(workspaceNameById.keys());
-
-    if (workspaceIds.length > 0) {
-      const [collabMembers, collabOwners] = await Promise.all([
-        this.db
-          .select({
-            userId: users.id,
-            email: users.email,
-            workspaceId: workspaceMembers.workspaceId,
-          })
-          .from(workspaceMembers)
-          .innerJoin(users, eq(users.id, workspaceMembers.userId))
-          .where(
-            and(
-              inArray(workspaceMembers.workspaceId, workspaceIds),
-              ne(users.id, userId),
-            ),
-          ),
-        this.db
-          .select({
-            userId: users.id,
-            email: users.email,
-            workspaceId: workspaces.id,
-          })
-          .from(workspaces)
-          .innerJoin(users, eq(users.id, workspaces.ownerId))
-          .where(
-            and(inArray(workspaces.id, workspaceIds), ne(users.id, userId)),
-          ),
-      ]);
-
-      for (const row of [...collabMembers, ...collabOwners]) {
-        const wsName = workspaceNameById.get(row.workspaceId);
-        const existing = contactsMap.get(row.userId);
-
-        if (existing) {
-          if (wsName && !existing.workspaceNames.includes(wsName)) {
-            existing.workspaceNames.push(wsName);
-          }
-        } else {
-          contactsMap.set(row.userId, {
-            userId: row.userId,
-            email: row.email,
-            displayName: this.toDisplayName(row.email),
-            isCollaborator: true,
-            workspaceNames: wsName ? [wsName] : [],
-          });
-        }
-      }
-    }
-
-    const trimmed = query?.trim().toLowerCase() ?? '';
-    let result = Array.from(contactsMap.values());
-
-    if (trimmed) {
-      result = result.filter(
-        (c) =>
-          c.email.toLowerCase().includes(trimmed) ||
-          c.displayName.toLowerCase().includes(trimmed),
-      );
-
-      if (trimmed.length >= MIN_EMAIL_QUERY_LENGTH) {
-        const matchedUsers = await this.db
-          .select({ id: users.id, email: users.email })
-          .from(users)
-          .where(and(ilike(users.email, `%${trimmed}%`), ne(users.id, userId)))
-          .limit(MAX_EMAIL_SEARCH_RESULTS);
-
-        for (const u of matchedUsers) {
-          if (!contactsMap.has(u.id)) {
-            result.push({
-              userId: u.id,
-              email: u.email,
-              displayName: this.toDisplayName(u.email),
-              isCollaborator: false,
-              workspaceNames: [],
-            });
-          }
-        }
-      }
-    }
-
-    return result.sort((a, b) => {
-      if (a.isCollaborator !== b.isCollaborator) {
-        return a.isCollaborator ? -1 : 1;
-      }
-
-      return a.email.localeCompare(b.email);
-    });
+    return queryChatContacts(this.db, userId, query);
   }
 
   /**
@@ -335,7 +94,7 @@ export class ChatService {
         ),
       );
 
-    return this.hydrateConversations(convRows, userId);
+    return hydrateConversations(this.db, convRows, userId);
   }
 
   /**
@@ -345,149 +104,7 @@ export class ChatService {
     conversationId: string,
     userId: string,
   ): Promise<ChatConversation> {
-    await this.assertParticipant(conversationId, userId);
-
-    const convRows = await this.db
-      .select()
-      .from(conversations)
-      .where(eq(conversations.id, conversationId))
-      .limit(1);
-
-    const conv = convRows.at(0);
-
-    if (!conv) {
-      throw new NotFoundException(`Conversation ${conversationId} not found`);
-    }
-
-    const hydrated = await this.hydrateConversations([conv], userId);
-    const first = hydrated.at(0);
-
-    if (!first) {
-      throw new NotFoundException(`Conversation ${conversationId} not found`);
-    }
-
-    return first;
-  }
-
-  /**
-   * Hydrates conversations in a constant number of batched queries (participants,
-   * latest messages via DISTINCT ON, and grouped unread counts) to avoid N+1 queries.
-   */
-  private async hydrateConversations(
-    convRows: (typeof conversations.$inferSelect)[],
-    viewerUserId: string,
-  ): Promise<ChatConversation[]> {
-    if (convRows.length === 0) return [];
-    const convIds = convRows.map((c) => c.id);
-
-    const [participantRows, latestRows, unreadRows] = await Promise.all([
-      this.db
-        .select({
-          conversationId: conversationParticipants.conversationId,
-          userId: conversationParticipants.userId,
-          email: users.email,
-          role: conversationParticipants.role,
-          lastReadMessageId: conversationParticipants.lastReadMessageId,
-          lastReadAt: conversationParticipants.lastReadAt,
-          joinedAt: conversationParticipants.joinedAt,
-        })
-        .from(conversationParticipants)
-        .innerJoin(users, eq(users.id, conversationParticipants.userId))
-        .where(inArray(conversationParticipants.conversationId, convIds)),
-      this.db
-        .selectDistinctOn([messages.conversationId], {
-          id: messages.id,
-          conversationId: messages.conversationId,
-          senderId: messages.senderId,
-          senderEmail: users.email,
-          clientMessageId: messages.clientMessageId,
-          body: messages.body,
-          createdAt: messages.createdAt,
-          updatedAt: messages.updatedAt,
-        })
-        .from(messages)
-        .innerJoin(users, eq(users.id, messages.senderId))
-        .where(inArray(messages.conversationId, convIds))
-        .orderBy(
-          asc(messages.conversationId),
-          desc(messages.createdAt),
-          desc(messages.id),
-        ),
-      this.db
-        .select({
-          conversationId: messages.conversationId,
-          count: sql<number>`count(*)::int`,
-        })
-        .from(messages)
-        .innerJoin(
-          conversationParticipants,
-          and(
-            eq(
-              conversationParticipants.conversationId,
-              messages.conversationId,
-            ),
-            eq(conversationParticipants.userId, viewerUserId),
-          ),
-        )
-        .where(
-          and(
-            inArray(messages.conversationId, convIds),
-            ne(messages.senderId, viewerUserId),
-            or(
-              isNull(conversationParticipants.lastReadAt),
-              gt(messages.createdAt, conversationParticipants.lastReadAt),
-              and(
-                eq(messages.createdAt, conversationParticipants.lastReadAt),
-                isNotNull(conversationParticipants.lastReadMessageId),
-                gt(messages.id, conversationParticipants.lastReadMessageId),
-              ),
-            ),
-          ),
-        )
-        .groupBy(messages.conversationId),
-    ]);
-
-    const participantsByConv = new Map<string, ChatParticipant[]>();
-
-    for (const p of participantRows) {
-      const list = participantsByConv.get(p.conversationId) ?? [];
-      list.push({
-        userId: p.userId,
-        email: p.email,
-        role: p.role as ChatParticipantRole,
-        lastReadMessageId: p.lastReadMessageId,
-        lastReadAt: p.lastReadAt ? p.lastReadAt.toISOString() : null,
-        joinedAt: p.joinedAt.toISOString(),
-      });
-      participantsByConv.set(p.conversationId, list);
-    }
-
-    const latestByConv = new Map<string, ChatMessage>();
-
-    for (const row of latestRows) {
-      latestByConv.set(row.conversationId, this.mapMessageRow(row));
-    }
-
-    const unreadByConv = new Map<string, number>();
-
-    for (const row of unreadRows) {
-      unreadByConv.set(row.conversationId, row.count);
-    }
-
-    return convRows.map((conv) => ({
-      id: conv.id,
-      type: conv.type as ChatConversationType,
-      workspaceId: conv.workspaceId,
-      title: conv.title,
-      lastMessageAt: conv.lastMessageAt
-        ? conv.lastMessageAt.toISOString()
-        : null,
-      createdAt: conv.createdAt.toISOString(),
-      updatedAt: conv.updatedAt.toISOString(),
-      participants: participantsByConv.get(conv.id) ?? [],
-      lastMessage: latestByConv.get(conv.id) ?? null,
-      unreadCount: unreadByConv.get(conv.id) ?? 0,
-    }));
+    return loadHydratedConversationForUser(this.db, conversationId, userId);
   }
 
   /**
@@ -513,7 +130,7 @@ export class ChatService {
       throw new NotFoundException('Target user not found');
     }
 
-    const directKey = this.buildDirectKey(userId, targetUserId);
+    const directKey = buildDirectKey(userId, targetUserId);
     const existingRows = await this.db
       .select()
       .from(conversations)
@@ -523,7 +140,11 @@ export class ChatService {
     const existing = existingRows.at(0);
 
     if (existing) {
-      const [hydrated] = await this.hydrateConversations([existing], userId);
+      const [hydrated] = await hydrateConversations(
+        this.db,
+        [existing],
+        userId,
+      );
       return { conversation: hydrated, created: false };
     }
 
@@ -578,7 +199,7 @@ export class ChatService {
       throw new NotFoundException('Failed to resolve direct conversation');
     }
 
-    const [hydrated] = await this.hydrateConversations([resolved], userId);
+    const [hydrated] = await hydrateConversations(this.db, [resolved], userId);
     return { conversation: hydrated, created };
   }
 
@@ -604,7 +225,7 @@ export class ChatService {
         );
       }
 
-      const wsUserIds = await this.getWorkspaceUserIds(dto.workspaceId);
+      const wsUserIds = await getWorkspaceUserIds(this.db, dto.workspaceId);
 
       if (!wsUserIds.has(userId)) {
         throw new ForbiddenException('You are not a member of this workspace');
@@ -678,13 +299,13 @@ export class ChatService {
     options: { cursor?: string; limit?: number } = {},
   ): Promise<PaginatedMessagesResponse> {
     const { cursor, limit = 50 } = options;
-    await this.assertParticipant(conversationId, userId);
+    await assertParticipant(this.db, conversationId, userId);
 
     const safeLimit = Math.min(Math.max(1, limit), 100);
     const conditions = [eq(messages.conversationId, conversationId)];
 
     if (cursor) {
-      const decoded = this.decodeCursor(cursor);
+      const decoded = decodeCursor(cursor);
       const cursorFilter = or(
         lt(messages.createdAt, decoded.createdAt),
         and(
@@ -720,11 +341,11 @@ export class ChatService {
     const oldestRow = pageRows.at(-1);
     const nextCursor =
       hasMore && oldestRow
-        ? this.encodeCursor(oldestRow.createdAt, oldestRow.id)
+        ? encodeCursor(oldestRow.createdAt, oldestRow.id)
         : null;
 
     return {
-      messages: pageRows.reverse().map((row) => this.mapMessageRow(row)),
+      messages: pageRows.reverse().map((row) => mapMessageRow(row)),
       nextCursor,
       hasMore,
     };
@@ -757,7 +378,7 @@ export class ChatService {
       throw new BadRequestException('Valid clientMessageId is required');
     }
 
-    await this.assertParticipant(conversationId, senderId);
+    await assertParticipant(this.db, conversationId, senderId);
 
     const messageId = `msg_${randomUUID()}`;
     const now = new Date();
@@ -847,7 +468,7 @@ export class ChatService {
     const participantUserIds = await this.getParticipantUserIds(conversationId);
 
     return {
-      message: this.mapMessageRow(saved),
+      message: mapMessageRow(saved),
       participantUserIds,
       isDuplicate,
     };
@@ -861,7 +482,11 @@ export class ChatService {
     conversationId: string,
     lastReadMessageId: string,
   ): Promise<MarkReadResult> {
-    const participant = await this.assertParticipant(conversationId, userId);
+    const participant = await assertParticipant(
+      this.db,
+      conversationId,
+      userId,
+    );
 
     const targetRows = await this.db
       .select({ id: messages.id, createdAt: messages.createdAt })
@@ -918,10 +543,45 @@ export class ChatService {
   }
 
   async getParticipantUserIds(conversationId: string): Promise<string[]> {
-    const rows = await this.db
-      .select({ userId: conversationParticipants.userId })
-      .from(conversationParticipants)
-      .where(eq(conversationParticipants.conversationId, conversationId));
-    return rows.map((r) => r.userId);
+    return fetchParticipantUserIds(this.db, conversationId);
+  }
+
+  /**
+   * Adds a new member to a group or workspace channel conversation.
+   */
+  async addParticipant(params: {
+    callerId: string;
+    conversationId: string;
+    targetUserId: string;
+    requestedRole?: ChatParticipantRole;
+  }): Promise<ManageParticipantsResult> {
+    return addGroupParticipant(this.db, params);
+  }
+
+  /**
+   * Kicks a member from a group/workspace conversation, or allows a member to leave.
+   */
+  async removeParticipant(
+    callerId: string,
+    conversationId: string,
+    targetUserId: string,
+  ): Promise<RemoveParticipantResult> {
+    return removeGroupParticipant(this.db, {
+      callerId,
+      conversationId,
+      targetUserId,
+    });
+  }
+
+  /**
+   * Updates a participant's role in a group or workspace channel conversation.
+   */
+  async updateParticipantRole(params: {
+    callerId: string;
+    conversationId: string;
+    targetUserId: string;
+    newRole: ChatParticipantRole;
+  }): Promise<ManageParticipantsResult> {
+    return updateGroupParticipantRole(this.db, params);
   }
 }

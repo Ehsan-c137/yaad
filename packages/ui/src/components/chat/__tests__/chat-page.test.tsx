@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { chatService } from "@yaad/core/services/chat-service";
 import { useChatStore } from "@yaad/core/store/use-chat-store";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,11 @@ import { Chat } from "../chat";
 
 vi.mock("@yaad/core/store/use-chat-store");
 vi.mock("@yaad/core/store/use-user-store");
+vi.mock("@yaad/core/services/chat-service", () => ({
+  chatService: {
+    getContacts: vi.fn().mockResolvedValue([]),
+  },
+}));
 
 describe("Chat", () => {
   const mockConnect = vi.fn();
@@ -17,6 +23,9 @@ describe("Chat", () => {
   const mockSendMessage = vi.fn();
   const mockRetryMessage = vi.fn();
   const mockClearError = vi.fn();
+  const mockAddConversationMember = vi.fn().mockResolvedValue(undefined);
+  const mockRemoveConversationMember = vi.fn().mockResolvedValue(undefined);
+  const mockUpdateConversationMemberRole = vi.fn().mockResolvedValue(undefined);
 
   const mockStoreState = (overrides: Record<string, unknown> = {}) => {
     const state = {
@@ -89,6 +98,9 @@ describe("Chat", () => {
       sendMessage: mockSendMessage,
       retryMessage: mockRetryMessage,
       clearError: mockClearError,
+      addConversationMember: mockAddConversationMember,
+      removeConversationMember: mockRemoveConversationMember,
+      updateConversationMemberRole: mockUpdateConversationMemberRole,
       ...overrides,
     };
 
@@ -187,5 +199,99 @@ describe("Chat", () => {
     expect(log.className).toContain("min-h-0");
     expect(log.className).toContain("flex-1");
     expect(footer?.className).toContain("shrink-0");
+  });
+
+  it("opens group members dialog to add, kick, and change member roles", async () => {
+    vi.mocked(useUserStore).mockImplementation((selector: any) =>
+      selector({ token: "jwt-123", userId: "user_1" }),
+    );
+    vi.mocked(chatService.getContacts).mockResolvedValue([
+      {
+        userId: "user_3",
+        email: "charlie@yaad.app",
+        displayName: "charlie",
+        isCollaborator: true,
+        workspaceNames: ["Team"],
+      },
+    ]);
+
+    mockStoreState({
+      activeConversationId: "conv_group",
+      conversations: [
+        {
+          id: "conv_group",
+          type: "group",
+          workspaceId: null,
+          title: "Design Sync",
+          lastMessageAt: "2026-12-10T10:00:00.000Z",
+          createdAt: "2026-12-10T09:00:00.000Z",
+          updatedAt: "2026-12-10T10:00:00.000Z",
+          participants: [
+            {
+              userId: "user_1",
+              email: "alice@yaad.app",
+              role: "owner",
+              lastReadMessageId: null,
+              lastReadAt: null,
+              joinedAt: "2026-12-10T09:00:00.000Z",
+            },
+            {
+              userId: "user_2",
+              email: "bob@yaad.app",
+              role: "member",
+              lastReadMessageId: null,
+              lastReadAt: null,
+              joinedAt: "2026-12-10T09:00:00.000Z",
+            },
+          ],
+          lastMessage: null,
+          unreadCount: 0,
+        },
+      ],
+      messagesByConversationId: { conv_group: [] },
+    });
+
+    render(<Chat />);
+
+    fireEvent.click(screen.getByLabelText("Manage group members"));
+
+    expect(await screen.findByText("Members (2)")).toBeDefined();
+
+    // Open search-and-add member flow via button
+    expect(screen.queryByLabelText("Search users to add")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /add member/i }));
+
+    const searchInput = screen.getByLabelText("Search users to add");
+    fireEvent.change(searchInput, { target: { value: "charlie" } });
+
+    const addBtn = await screen.findByLabelText("Add charlie@yaad.app");
+    fireEvent.click(addBtn);
+    await waitFor(() => {
+      expect(mockAddConversationMember).toHaveBeenCalledWith(
+        "conv_group",
+        "user_3",
+        "member",
+      );
+    });
+
+    // Change role
+    const roleSelect = screen.getByLabelText("Role for bob@yaad.app");
+    fireEvent.change(roleSelect, { target: { value: "admin" } });
+    await waitFor(() => {
+      expect(mockUpdateConversationMemberRole).toHaveBeenCalledWith(
+        "conv_group",
+        "user_2",
+        "admin",
+      );
+    });
+
+    // Kick member
+    fireEvent.click(screen.getByLabelText("Kick bob@yaad.app"));
+    await waitFor(() => {
+      expect(mockRemoveConversationMember).toHaveBeenCalledWith(
+        "conv_group",
+        "user_2",
+      );
+    });
   });
 });
