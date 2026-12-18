@@ -9,6 +9,7 @@ import {
   Calendar,
   FileText,
   Network,
+  NotebookPen,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -49,11 +50,19 @@ export function SidebarRail() {
     pathname === "/calendar" ||
     (activeWorkspaceId !== null &&
       pathname === `/workspace/${activeWorkspaceId}/calendar`);
+  const isMarkdownActive =
+    pathname === `/${ROUTES.markdown}` ||
+    (activeWorkspaceId !== null &&
+      (pathname === `/workspace/${activeWorkspaceId}/${ROUTES.markdown}` ||
+        pathname.startsWith(
+          `/workspace/${activeWorkspaceId}/${ROUTES.markdown}/`,
+        )));
   const isNotesActive =
     activeWorkspaceId !== null &&
     !isGraphActive &&
     !isTrashActive &&
-    !isCalendarActive;
+    !isCalendarActive &&
+    !isMarkdownActive;
   const isBookmarkedActive = isSidebarOpen && sidebarTab === "bookmarked";
 
   const handleBookmarkClick = () => {
@@ -99,6 +108,27 @@ export function SidebarRail() {
               aria-label={t("pages") || "Pages"}
             >
               <FileText className="size-4" strokeWidth={1.5} />
+            </Button>
+          </Link>
+        )}
+
+        {activeWorkspaceId && (
+          <Link
+            href={`/workspace/${activeWorkspaceId}/${ROUTES.markdown}`}
+            aria-label={t("markdownNotes") || "Markdown"}
+            className={cn(
+              "rounded-full transition-colors",
+              isMarkdownActive && "bg-muted text-foreground",
+            )}
+          >
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full"
+              title={t("markdownNotes") || "Markdown"}
+              aria-label={t("markdownNotes") || "Markdown"}
+            >
+              <NotebookPen className="size-4" strokeWidth={1.5} />
             </Button>
           </Link>
         )}

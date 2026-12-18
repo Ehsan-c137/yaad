@@ -394,6 +394,37 @@ export class SyncWorker implements ISyncWorker {
               }),
             );
           }
+        } else if (change.entityType === "markdown_note") {
+          if (change.operation === "delete") {
+            await adapter.deleteMarkdownNote?.(change.entityId);
+          } else if (change.patch) {
+            await adapter.saveMarkdownNote?.(change.patch);
+          }
+
+          try {
+            const { useMarkdownStore } =
+              await import("../../store/use-markdown-store");
+
+            if (change.operation === "delete") {
+              useMarkdownStore.getState().removeNoteFromRemote(change.entityId);
+            } else if (change.patch) {
+              useMarkdownStore.getState().upsertNoteFromRemote(change.patch);
+            }
+          } catch {
+            // Markdown store not loaded yet
+          }
+
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("yaad:sync:markdown-note-updated", {
+                detail: {
+                  noteId: change.entityId,
+                  patch: change.patch,
+                  operation: change.operation,
+                },
+              }),
+            );
+          }
         }
       }
 

@@ -81,5 +81,6 @@
   "createAccount": "ایجاد حساب",
   "guestMode": "حالت مهمان",
   "guestModeDesc": "برای همگام‌سازی در دستگاه‌ها وارد شوید",
-  "moveToRoot": "انتقال به ریشه"
+  "moveToRoot": "انتقال به ریشه",
+  "markdownNotes": "مارک‌داون"
 }

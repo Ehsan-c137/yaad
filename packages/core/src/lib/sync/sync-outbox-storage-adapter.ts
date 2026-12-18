@@ -212,6 +212,38 @@ export function createSyncOutboxAdapter(
         payload: { id },
       });
     },
+
+    saveMarkdownNote: async (note: any) => {
+      if (inner.saveMarkdownNote) {
+        await inner.saveMarkdownNote(note);
+      }
+
+      const wsId = await resolveActiveWorkspaceId(note.workspaceId);
+
+      await enqueue({
+        workspaceId: wsId,
+        entityType: "markdown_note",
+        entityId: note.id,
+        operation: "upsert",
+        payload: note,
+      });
+    },
+
+    deleteMarkdownNote: async (id: string) => {
+      if (inner.deleteMarkdownNote) {
+        await inner.deleteMarkdownNote(id);
+      }
+
+      const wsId = await resolveActiveWorkspaceId();
+
+      await enqueue({
+        workspaceId: wsId,
+        entityType: "markdown_note",
+        entityId: id,
+        operation: "delete",
+        payload: { id },
+      });
+    },
   };
 
   return new Proxy(inner as SyncOutboxAdapter, {

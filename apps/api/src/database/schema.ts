@@ -3,6 +3,7 @@ import type {
   CalendarEvent,
 } from '@yaad/core/store/calendar/types.js';
 import type { DocumentJSON } from '@yaad/core/types/document.js';
+import type { MarkdownNote } from '@yaad/core/types/markdown.js';
 import type { WorkspacePageMeta } from '@yaad/core/types/workspace.js';
 
 import {
@@ -141,6 +142,21 @@ export const calendarEvents = pgTable(
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
   (table) => [index('calendar_events_workspace_id_idx').on(table.workspaceId)],
+);
+
+// --- Markdown Notes ---
+export const markdownNotes = pgTable(
+  'markdown_notes',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    workspaceId: varchar('workspace_id', { length: 64 })
+      .references(() => workspaces.id, { onDelete: 'cascade' })
+      .notNull(),
+    version: bigint('version', { mode: 'number' }).default(1).notNull(),
+    content: jsonb('content').$type<MarkdownNote>().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [index('markdown_notes_workspace_id_idx').on(table.workspaceId)],
 );
 
 // --- Append-Only Sync Log (The heart of local-first delta replication) ---

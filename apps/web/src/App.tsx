@@ -69,6 +69,12 @@ const Chat = lazy(() =>
   })),
 );
 
+const MarkdownWorkspace = lazy(() =>
+  import("@/components/markdown/markdown-workspace").then((m) => ({
+    default: m.MarkdownWorkspace,
+  })),
+);
+
 function RootRedirect() {
   const [isStandalone] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -124,6 +130,16 @@ function PageGraphRoute() {
   return <GraphPage workspaceId={workspaceId ?? ""} pageId={pageId} />;
 }
 
+function MarkdownSectionRoute() {
+  const { workspaceId, noteId } = useParams();
+  return (
+    <MarkdownWorkspace
+      workspaceId={workspaceId ?? DEFAULT_WORKSPACE}
+      noteId={noteId}
+    />
+  );
+}
+
 export default function App() {
   const [hasHydrated, setHasHydrated] = useState(false);
 
@@ -152,10 +168,19 @@ export default function App() {
           >
             <Route path="/calendar" element={<DaymarkCalendar />} />
             <Route path="/chat" element={<Chat />} />
+            <Route path="/markdown" element={<MarkdownSectionRoute />} />
             <Route path="/app" element={<HomePage />} />
             <Route
               path="/workspace/:workspaceId"
               element={<WorkspaceHomeRoute />}
+            />
+            <Route
+              path="/workspace/:workspaceId/markdown"
+              element={<MarkdownSectionRoute />}
+            />
+            <Route
+              path="/workspace/:workspaceId/markdown/:noteId"
+              element={<MarkdownSectionRoute />}
             />
             <Route
               path="/workspace/:workspaceId/calendar"

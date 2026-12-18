@@ -2,10 +2,11 @@
 
 import type { CSSProperties } from "react";
 
+import { ROUTES } from "@yaad/core/constants/routes";
 import { WINDOW_HEADER_HEIGHT } from "@yaad/core/constants/sizes";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
@@ -22,6 +23,12 @@ import { SidebarRail } from "./sidebar-rail";
 import { SidebarTabs } from "./sidebar-tabs";
 import { SidebarToggleButton } from "./sidebar-toggle-button";
 import { WorkspaceSwitcher } from "./workspace/workspace-switch";
+
+const SidebarMarkdown = lazy(() =>
+  import("@/components/markdown/sidebar-markdown").then((m) => ({
+    default: m.SidebarMarkdown,
+  })),
+);
 
 type AnimationPhase = "closing" | "idle" | "opening";
 
@@ -108,6 +115,13 @@ function SidebarExpandedPanel({
     pathname === "/calendar" ||
     (Boolean(activeWorkspaceId) &&
       pathname === `/workspace/${activeWorkspaceId!}/calendar`);
+  const isMarkdownActive =
+    pathname === `/${ROUTES.markdown}` ||
+    (Boolean(activeWorkspaceId) &&
+      (pathname === `/workspace/${activeWorkspaceId!}/${ROUTES.markdown}` ||
+        pathname.startsWith(
+          `/workspace/${activeWorkspaceId!}/${ROUTES.markdown}/`,
+        )));
 
   return (
     <div
@@ -125,7 +139,15 @@ function SidebarExpandedPanel({
 
       <SidebarNav />
 
-      {isCalendarActive ? <SidebarCalendar /> : <SidebarTabs />}
+      {isCalendarActive ? (
+        <SidebarCalendar />
+      ) : isMarkdownActive ? (
+        <Suspense fallback={null}>
+          <SidebarMarkdown />
+        </Suspense>
+      ) : (
+        <SidebarTabs />
+      )}
 
       <div>
         <Profile />

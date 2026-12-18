@@ -7,6 +7,7 @@ import type {
   DocumentJSON,
   Tag,
 } from "@yaad/core/types/document";
+import type { MarkdownNote } from "@yaad/core/types/markdown";
 import type { Workspace, WorkspacePageMeta } from "@yaad/core/types/workspace";
 
 export interface PageTreeNode {
@@ -64,4 +65,8 @@ export interface StorageAdapter {
   getCalendarCategories?: () => Promise<CalendarCategory[]>;
   saveCalendarCategory?: (category: CalendarCategory) => Promise<void>;
   deleteCalendarCategory?: (id: string) => Promise<void>;
+  // Markdown Note Operations
+  getMarkdownNotes?: (workspaceId?: string) => Promise<MarkdownNote[]>;
+  saveMarkdownNote?: (note: MarkdownNote) => Promise<void>;
+  deleteMarkdownNote?: (id: string) => Promise<void>;
 }

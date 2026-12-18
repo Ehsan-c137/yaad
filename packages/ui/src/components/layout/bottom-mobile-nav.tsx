@@ -3,6 +3,7 @@ import { Button } from "@ui/button";
 import { ROUTES } from "@yaad/core/constants/routes";
 import { MOBILE_NAV_HEIGHT } from "@yaad/core/constants/sizes";
 import { useCalendarStore } from "@yaad/core/store/use-calendar-store";
+import { useMarkdownStore } from "@yaad/core/store/use-markdown-store";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import {
@@ -142,6 +143,15 @@ export function BottomMobileNav() {
     pathname === `/${ROUTES.chat}` ||
     /^\/workspace\/[^/]+\/chat\/?$/.test(pathname);
 
+  const isMarkdown =
+    pathname === `/${ROUTES.markdown}` ||
+    pathname.startsWith(`/${ROUTES.markdown}/`) ||
+    (activeWorkspace !== null &&
+      (pathname === `/workspace/${activeWorkspace}/${ROUTES.markdown}` ||
+        pathname.startsWith(
+          `/workspace/${activeWorkspace}/${ROUTES.markdown}/`,
+        )));
+
   if (!isMobile || isChat || (!activeWorkspace && !isCalendar)) return null;
 
   const handleNewAction = () => {
@@ -151,6 +161,17 @@ export function BottomMobileNav() {
       return;
     }
     if (!activeWorkspace) return;
+
+    if (isMarkdown) {
+      const newNote = useMarkdownStore
+        .getState()
+        .createNote(activeWorkspace, {});
+      navigate(
+        `/${ROUTES.workspace}/${activeWorkspace}/${ROUTES.markdown}/${newNote.id}`,
+      );
+      return;
+    }
+
     const newPageId = createPage(null);
     navigate(`/${ROUTES.workspace}/${activeWorkspace}/${newPageId}`);
   };

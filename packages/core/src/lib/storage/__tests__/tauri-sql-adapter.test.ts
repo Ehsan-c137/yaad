@@ -25,6 +25,7 @@ class MockDatabaseDriver implements DatabaseDriver {
     this.tables.set("tags", new Map());
     this.tables.set("calendar_events", new Map());
     this.tables.set("calendar_categories", new Map());
+    this.tables.set("markdown_notes", new Map());
   }
 
   async execute(
@@ -110,6 +111,38 @@ class MockDatabaseDriver implements DatabaseDriver {
     if (q.startsWith("DELETE FROM calendar_categories")) {
       const [id] = bindValues as [string];
       this.tables.get("calendar_categories")!.delete(id);
+      return { rowsAffected: 1 };
+    }
+
+    if (q.startsWith("INSERT INTO markdown_notes")) {
+      const [id, , json, updatedAt] = bindValues as [
+        string,
+        string,
+        string,
+        number,
+      ];
+      this.tables
+        .get("markdown_notes")!
+        .set(id, { json, updated_at: updatedAt });
+      return { rowsAffected: 1 };
+    }
+
+    if (q.startsWith("DELETE FROM markdown_notes WHERE workspace_id")) {
+      const [wsId] = bindValues as [string];
+      const map = this.tables.get("markdown_notes")!;
+
+      for (const [key, val] of map.entries()) {
+        if (val.json && JSON.parse(val.json).workspaceId === wsId) {
+          map.delete(key);
+        }
+      }
+
+      return { rowsAffected: 1 };
+    }
+
+    if (q.startsWith("DELETE FROM markdown_notes")) {
+      const [id] = bindValues as [string];
+      this.tables.get("markdown_notes")!.delete(id);
       return { rowsAffected: 1 };
     }
 
@@ -222,6 +255,23 @@ class MockDatabaseDriver implements DatabaseDriver {
       ).map((row) => ({
         json: row.json!,
       }));
+      return rows as unknown as T;
+    }
+
+    if (q.startsWith("SELECT json FROM markdown_notes WHERE workspace_id")) {
+      const [wsId] = bindValues as [string];
+      const rows = Array.from(this.tables.get("markdown_notes")!.values())
+        .filter((row) => row.json && JSON.parse(row.json).workspaceId === wsId)
+        .map((row) => ({ json: row.json! }));
+      return rows as unknown as T;
+    }
+
+    if (q.startsWith("SELECT json FROM markdown_notes")) {
+      const rows = Array.from(this.tables.get("markdown_notes")!.values()).map(
+        (row) => ({
+          json: row.json!,
+        }),
+      );
       return rows as unknown as T;
     }
 
@@ -385,5 +435,24 @@ describe("TauriSqlAdapter (Unit Test)", () => {
 
     await adapter.deleteCalendarCategory("work");
     expect(await adapter.getCalendarCategories()).toEqual([]);
+  });
+
+  it("saves, retrieves and deletes markdown notes in SQLite", async () => {
+    const note = {
+      id: "md_sql_1",
+      workspaceId: "ws_sql_1",
+      title: "Agent Prompt",
+      folder: "prompts",
+      content: "# Agent Prompt\nUse [[Memory]]",
+      createdAt: 100,
+      updatedAt: 200,
+    };
+
+    await adapter.saveMarkdownNote(note);
+    expect(await adapter.getMarkdownNotes("ws_sql_1")).toEqual([note]);
+    expect(await adapter.getMarkdownNotes("other_ws")).toEqual([]);
+
+    await adapter.deleteMarkdownNote("md_sql_1");
+    expect(await adapter.getMarkdownNotes("ws_sql_1")).toEqual([]);
   });
 });

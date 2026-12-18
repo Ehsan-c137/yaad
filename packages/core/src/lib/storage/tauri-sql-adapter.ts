@@ -3,6 +3,7 @@ import type {
   CalendarEvent,
 } from "@yaad/core/store/calendar/types";
 import type { DocumentJSON, Tag } from "@yaad/core/types/document";
+import type { MarkdownNote } from "@yaad/core/types/markdown";
 import type { Workspace, WorkspacePageMeta } from "@yaad/core/types/workspace";
 
 import type { DatabaseDriver } from "./sql/schema";
@@ -23,6 +24,11 @@ import {
   getDocument,
   saveDocument,
 } from "./sql/document-ops";
+import {
+  deleteMarkdownNote,
+  getMarkdownNotes,
+  saveMarkdownNote,
+} from "./sql/markdown-ops";
 import { ALL_DDL } from "./sql/schema";
 import { deleteDocTags, getTagsIndex, saveDocTags } from "./sql/tag-index-ops";
 import { getTags, saveTags } from "./sql/tag-ops";
@@ -214,5 +220,21 @@ export class TauriSqlAdapter implements StorageAdapter {
 
   async deleteCalendarCategory(id: string): Promise<void> {
     return deleteCalendarCategory(await this.getDb(), id);
+  }
+
+  // -------------------------------------------------------------------------
+  // MARKDOWN NOTE OPERATIONS
+  // -------------------------------------------------------------------------
+
+  async getMarkdownNotes(workspaceId?: string): Promise<MarkdownNote[]> {
+    return getMarkdownNotes(await this.getDb(), workspaceId);
+  }
+
+  async saveMarkdownNote(note: MarkdownNote): Promise<void> {
+    return saveMarkdownNote(await this.getDb(), note);
+  }
+
+  async deleteMarkdownNote(id: string): Promise<void> {
+    return deleteMarkdownNote(await this.getDb(), id);
   }
 }

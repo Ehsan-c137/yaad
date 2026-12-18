@@ -280,6 +280,58 @@ describe("SyncWorker (Background Sync Engine)", () => {
     expect(mockAdapter.saveCalendarEvent).toHaveBeenCalledWith(remoteEvent);
   });
 
+  it("pulls remote markdown notes and applies them to adapter", async () => {
+    useUserStore.setState({ token: "valid-jwt-token" });
+
+    mockAdapter.saveMarkdownNote = vi.fn().mockResolvedValue(undefined);
+    mockAdapter.deleteMarkdownNote = vi.fn().mockResolvedValue(undefined);
+
+    const remoteNote = {
+      id: "md_remote_1",
+      workspaceId: "ws_1",
+      title: "Remote Prompt",
+      folder: "ai",
+      content: "# Remote Prompt",
+      createdAt: 100,
+      updatedAt: 200,
+    };
+
+    mockSyncClient.pull.mockResolvedValueOnce({
+      changes: [
+        {
+          id: "log_md_1",
+          workspaceId: "ws_1",
+          version: 12,
+          entityType: "markdown_note",
+          entityId: "md_remote_1",
+          operation: "upsert",
+          patch: remoteNote,
+          clientMutationId: "other_peer_md_1",
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: "log_md_2",
+          workspaceId: "ws_1",
+          version: 13,
+          entityType: "markdown_note",
+          entityId: "md_remote_old",
+          operation: "delete",
+          patch: { id: "md_remote_old" },
+          clientMutationId: "other_peer_md_2",
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      latestVersion: 13,
+    });
+
+    await worker.syncNow("ws_1");
+
+    expect(mockAdapter.saveMarkdownNote).toHaveBeenCalledWith(remoteNote);
+    expect(mockAdapter.deleteMarkdownNote).toHaveBeenCalledWith(
+      "md_remote_old",
+    );
+  });
+
   it("coalesces overlapping syncNow calls and syncs the requested workspace after current pass", async () => {
     useUserStore.setState({ token: "valid-jwt-token" });
 

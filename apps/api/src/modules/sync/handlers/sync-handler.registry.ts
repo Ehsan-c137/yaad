@@ -8,6 +8,7 @@ import type { MutationHandler } from './mutation-handler.interface.js';
 import { CalendarCategoryMutationHandler } from './calendar-category-mutation.handler.js';
 import { CalendarEventMutationHandler } from './calendar-event-mutation.handler.js';
 import { DocumentMutationHandler } from './document-mutation.handler.js';
+import { MarkdownNoteMutationHandler } from './markdown-note-mutation.handler.js';
 import { PageMutationHandler } from './page-mutation.handler.js';
 import { TagMutationHandler } from './tag-mutation.handler.js';
 import { WorkspaceMutationHandler } from './workspace-mutation.handler.js';
@@ -30,6 +31,8 @@ export class SyncHandlerRegistry implements OnModuleInit {
   private readonly calendarEventHandler!: CalendarEventMutationHandler;
   @Inject(CalendarCategoryMutationHandler)
   private readonly calendarCategoryHandler!: CalendarCategoryMutationHandler;
+  @Inject(MarkdownNoteMutationHandler)
+  private readonly markdownNoteHandler!: MarkdownNoteMutationHandler;
 
   onModuleInit(): void {
     this.register(this.pageHandler);
@@ -39,6 +42,7 @@ export class SyncHandlerRegistry implements OnModuleInit {
     this.register(this.tagHandler);
     this.register(this.calendarEventHandler);
     this.register(this.calendarCategoryHandler);
+    this.register(this.markdownNoteHandler);
   }
 
   register(handler: MutationHandler): void {

@@ -1,5 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { WorkspaceLayoutSkeleton } from "@ui/skeleton";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
@@ -60,6 +61,12 @@ const Chat = lazy(() =>
   })),
 );
 
+const MarkdownWorkspace = lazy(() =>
+  import("@/components/markdown/markdown-workspace").then((m) => ({
+    default: m.MarkdownWorkspace,
+  })),
+);
+
 function WorkspaceHomeRoute() {
   const { workspaceId } = useParams();
   const workspace = useWorkspaceStore((s) =>
@@ -88,6 +95,16 @@ function PageGraphRoute() {
   return <GraphPage workspaceId={workspaceId ?? ""} pageId={pageId} />;
 }
 
+function MarkdownSectionRoute() {
+  const { workspaceId, noteId } = useParams();
+  return (
+    <MarkdownWorkspace
+      workspaceId={workspaceId ?? DEFAULT_WORKSPACE}
+      noteId={noteId}
+    />
+  );
+}
+
 const desktopWindowControls = {
   minimize: () => void getCurrentWindow().minimize(),
   toggleMaximize: () => void getCurrentWindow().toggleMaximize(),
@@ -109,9 +126,18 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/calendar" element={<DaymarkCalendar />} />
             <Route path="/chat" element={<Chat />} />
+            <Route path="/markdown" element={<MarkdownSectionRoute />} />
             <Route
               path="/workspace/:workspaceId"
               element={<WorkspaceHomeRoute />}
+            />
+            <Route
+              path="/workspace/:workspaceId/markdown"
+              element={<MarkdownSectionRoute />}
+            />
+            <Route
+              path="/workspace/:workspaceId/markdown/:noteId"
+              element={<MarkdownSectionRoute />}
             />
             <Route
               path="/workspace/:workspaceId/calendar"

@@ -81,5 +81,6 @@
   "createAccount": "Konto erstellen",
   "guestMode": "Gastmodus",
   "guestModeDesc": "Anmelden, um geräteübergreifend zu synchronisieren",
-  "moveToRoot": "Auf oberste Ebene verschieben"
+  "moveToRoot": "Auf oberste Ebene verschieben",
+  "markdownNotes": "Markdown"
 }

@@ -2,6 +2,7 @@ export type SyncEntityType =
   | "calendar_category"
   | "calendar_event"
   | "document"
+  | "markdown_note"
   | "page"
   | "tag"
   | "workspace_tree"

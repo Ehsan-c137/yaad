@@ -33,6 +33,7 @@ describe("SidebarNav", () => {
     );
 
     expect(screen.getByRole("link", { name: /pages/i })).toBeDefined();
+    expect(screen.getByRole("link", { name: /markdown/i })).toBeDefined();
     expect(screen.getByRole("link", { name: /graph/i })).toBeDefined();
     expect(screen.getByRole("link", { name: /trash/i })).toBeDefined();
     expect(screen.getByRole("link", { name: /calendar/i })).toBeDefined();
@@ -52,6 +53,9 @@ describe("SidebarNav", () => {
     expect(
       screen.getByRole("link", { name: /pages/i }).getAttribute("href"),
     ).toBe(`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`);
+    expect(
+      screen.getByRole("link", { name: /markdown/i }).getAttribute("href"),
+    ).toBe(`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}/markdown`);
     expect(
       screen.getByRole("link", { name: /graph/i }).getAttribute("href"),
     ).toBe(`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}/graph`);

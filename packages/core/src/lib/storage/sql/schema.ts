@@ -86,8 +86,21 @@ export const DDL_CALENDAR_CATEGORIES = `
   );
 `;
 
+export const DDL_MARKDOWN_NOTES = `
+  CREATE TABLE IF NOT EXISTS markdown_notes (
+    id           TEXT PRIMARY KEY,
+    workspace_id TEXT    NOT NULL,
+    json         TEXT    NOT NULL,
+    updated_at   INTEGER
+  );
+`;
+
 export const DDL_IDX_BLOCK_TAGS_TAG_ID = `
   CREATE INDEX IF NOT EXISTS idx_block_tags_tag_id ON block_tags(tag_id);
+`;
+
+export const DDL_IDX_MARKDOWN_NOTES_WS_ID = `
+  CREATE INDEX IF NOT EXISTS idx_markdown_notes_workspace_id ON markdown_notes(workspace_id);
 `;
 
 export const ALL_DDL = [
@@ -99,5 +112,7 @@ export const ALL_DDL = [
   DDL_TAGS,
   DDL_CALENDAR_EVENTS,
   DDL_CALENDAR_CATEGORIES,
+  DDL_MARKDOWN_NOTES,
   DDL_IDX_BLOCK_TAGS_TAG_ID,
+  DDL_IDX_MARKDOWN_NOTES_WS_ID,
 ] as const;

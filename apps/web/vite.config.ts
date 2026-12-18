@@ -99,7 +99,9 @@ function mpaDevPlugin(): Plugin {
           url.startsWith("/app/") ||
           url.startsWith("/workspace") ||
           url === "/calendar" ||
-          url.startsWith("/calendar/")
+          url.startsWith("/calendar/") ||
+          url === "/markdown" ||
+          url.startsWith("/markdown/")
         ) {
           req.url = "/app.html";
         }

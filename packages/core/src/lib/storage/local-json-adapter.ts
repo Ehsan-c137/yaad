@@ -3,6 +3,7 @@ import type {
   CalendarEvent,
 } from "@yaad/core/store/calendar/types";
 import type { DocumentJSON, Tag } from "@yaad/core/types/document";
+import type { MarkdownNote } from "@yaad/core/types/markdown";
 import type { Workspace, WorkspacePageMeta } from "@yaad/core/types/workspace";
 
 import { del, get, keys, set } from "idb-keyval";
@@ -16,6 +17,7 @@ const TAG_INDEX_KEY = "app_tag_index_v1";
 const TAGS_KEY = "app_tags_v1";
 const CALENDAR_EVENTS_KEY = "app_calendar_events_v1";
 const CALENDAR_CATEGORIES_KEY = "app_calendar_categories_v1";
+const MARKDOWN_NOTE_PREFIX = "mdnote_";
 
 export class LocalJsonAdapter implements StorageAdapter {
   async getWorkspaces(): Promise<Workspace[]> {
@@ -68,6 +70,11 @@ export class LocalJsonAdapter implements StorageAdapter {
         await del(`doc_${page.id}`);
         await this.deleteDocTags(page.id);
       }),
+    );
+
+    const workspaceNotes = await this.getMarkdownNotes(id);
+    await Promise.all(
+      workspaceNotes.map((note) => del(`${MARKDOWN_NOTE_PREFIX}${note.id}`)),
     );
 
     await del(`tree_${id}`);
@@ -337,5 +344,44 @@ export class LocalJsonAdapter implements StorageAdapter {
         error,
       );
     }
+  }
+
+  // MARKDOWN NOTE OPERATIONS
+  async getMarkdownNotes(workspaceId?: string): Promise<MarkdownNote[]> {
+    try {
+      const allKeys = await keys();
+      const noteKeys = allKeys.filter(
+        (k): k is string =>
+          typeof k === "string" && k.startsWith(MARKDOWN_NOTE_PREFIX),
+      );
+      const notes: MarkdownNote[] = [];
+      const CHUNK_SIZE = 25;
+
+      for (let i = 0; i < noteKeys.length; i += CHUNK_SIZE) {
+        const chunk = noteKeys.slice(i, i + CHUNK_SIZE);
+        const chunkNotes = await Promise.all(
+          chunk.map((k) => get<MarkdownNote>(k)),
+        );
+
+        for (const note of chunkNotes) {
+          if (note && (!workspaceId || note.workspaceId === workspaceId)) {
+            notes.push(note);
+          }
+        }
+      }
+
+      return notes.sort((a, b) => b.updatedAt - a.updatedAt);
+    } catch (error) {
+      console.error("[LocalJsonAdapter] Error fetching markdown notes:", error);
+      return [];
+    }
+  }
+
+  async saveMarkdownNote(note: MarkdownNote): Promise<void> {
+    await set(`${MARKDOWN_NOTE_PREFIX}${note.id}`, note);
+  }
+
+  async deleteMarkdownNote(id: string): Promise<void> {
+    await del(`${MARKDOWN_NOTE_PREFIX}${id}`);
   }
 }

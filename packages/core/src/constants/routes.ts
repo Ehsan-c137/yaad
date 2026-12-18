@@ -3,4 +3,5 @@ export const ROUTES = {
   trash: "trash",
   calendar: "calendar",
   chat: "chat",
+  markdown: "markdown",
 };

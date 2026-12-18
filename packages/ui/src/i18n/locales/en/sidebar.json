@@ -81,5 +81,6 @@
   "createAccount": "Create account",
   "guestMode": "Guest Mode",
   "guestModeDesc": "Sign in to sync across devices",
-  "moveToRoot": "Move to root"
+  "moveToRoot": "Move to root",
+  "markdownNotes": "Markdown"
 }

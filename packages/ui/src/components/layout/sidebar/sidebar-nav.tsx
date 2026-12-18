@@ -1,4 +1,5 @@
 import { buttonVariants } from "@ui/button";
+import { ROUTES } from "@yaad/core/constants/routes";
 import { useChatStore } from "@yaad/core/store/use-chat-store";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
@@ -7,6 +8,7 @@ import {
   FileText,
   MessageCircle,
   Network,
+  NotebookPen,
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -54,12 +56,20 @@ export function SidebarNav() {
     pathname === "/chat" ||
     (Boolean(activeWorkspaceId) &&
       pathname === `/workspace/${activeWorkspaceId}/chat`);
+  const isMarkdownActive =
+    pathname === `/${ROUTES.markdown}` ||
+    (Boolean(activeWorkspaceId) &&
+      (pathname === `/workspace/${activeWorkspaceId}/${ROUTES.markdown}` ||
+        pathname.startsWith(
+          `/workspace/${activeWorkspaceId}/${ROUTES.markdown}/`,
+        )));
   const isNotesActive =
     Boolean(activeWorkspaceId) &&
     !isGraphActive &&
     !isTrashActive &&
     !isCalendarActive &&
-    !isChatActive;
+    !isChatActive &&
+    !isMarkdownActive;
 
   return (
     <div className="flex items-center justify-between px-1 pt-1.5 pb-0.5">
@@ -75,6 +85,18 @@ export function SidebarNav() {
           )}
         >
           <FileText className="size-4" strokeWidth={1.5} />
+        </Link>
+        <Link
+          href={`/workspace/${activeWorkspaceId}/${ROUTES.markdown}`}
+          aria-label={t("markdownNotes") || "Markdown"}
+          title={t("markdownNotes") || "Markdown"}
+          onClick={handleRouteClick}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon" }),
+            isMarkdownActive && "bg-muted text-foreground",
+          )}
+        >
+          <NotebookPen className="size-4" strokeWidth={1.5} />
         </Link>
         <Link
           href={`/workspace/${activeWorkspaceId}/graph`}

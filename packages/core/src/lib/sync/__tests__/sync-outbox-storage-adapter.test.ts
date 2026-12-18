@@ -171,4 +171,38 @@ describe("createSyncOutboxAdapter (Functional Decorator)", () => {
 
     expect(await queue.size()).toBe(4);
   });
+
+  it("writes to inner adapter AND enqueues to outbox for markdown notes", async () => {
+    mockInner.saveMarkdownNote = vi.fn().mockResolvedValue(undefined);
+    mockInner.deleteMarkdownNote = vi.fn().mockResolvedValue(undefined);
+
+    const note = {
+      id: "md_1",
+      workspaceId: "ws_1",
+      title: "Prompt",
+      folder: "",
+      content: "# Prompt",
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    await adapter.saveMarkdownNote!(note);
+    expect(mockInner.saveMarkdownNote).toHaveBeenCalledWith(note);
+
+    await adapter.deleteMarkdownNote!("md_1");
+    expect(mockInner.deleteMarkdownNote).toHaveBeenCalledWith("md_1");
+
+    const items = await queue.peek(2);
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatchObject({
+      workspaceId: "ws_1",
+      entityType: "markdown_note",
+      entityId: "md_1",
+      operation: "upsert",
+    });
+    expect(items[1]).toMatchObject({
+      entityType: "markdown_note",
+      entityId: "md_1",
+      operation: "delete",
+    });
+  });
 });

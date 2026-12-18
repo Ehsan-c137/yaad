@@ -53,4 +53,5 @@ export async function deleteWorkspace(
   await db.execute("DELETE FROM workspace_trees WHERE workspace_id = $1;", [
     id,
   ]);
+  await db.execute("DELETE FROM markdown_notes WHERE workspace_id = $1;", [id]);
 }

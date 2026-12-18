@@ -6,6 +6,7 @@ import { SYNC_ENTITY_TYPES } from '../../dto/sync.dto.js';
 import { CalendarCategoryMutationHandler } from '../calendar-category-mutation.handler.js';
 import { CalendarEventMutationHandler } from '../calendar-event-mutation.handler.js';
 import { DocumentMutationHandler } from '../document-mutation.handler.js';
+import { MarkdownNoteMutationHandler } from '../markdown-note-mutation.handler.js';
 import { PageMutationHandler } from '../page-mutation.handler.js';
 import { SyncHandlerRegistry } from '../sync-handler.registry.js';
 import { TagMutationHandler } from '../tag-mutation.handler.js';
@@ -26,6 +27,7 @@ describe('SyncHandlerRegistry', () => {
         TagMutationHandler,
         CalendarEventMutationHandler,
         CalendarCategoryMutationHandler,
+        MarkdownNoteMutationHandler,
         SyncHandlerRegistry,
       ],
     }).compile();

@@ -216,4 +216,34 @@ describe("LocalJsonAdapter (Integration Test)", () => {
     await adapter.deleteCalendarCategory("work");
     expect(await adapter.getCalendarCategories()).toEqual([]);
   });
+
+  it("saves, retrieves, scopes and deletes markdown notes in IndexedDB", async () => {
+    const note1 = {
+      id: "md_1",
+      workspaceId: "ws_1",
+      title: "AI Context",
+      folder: "prompts",
+      content: "# AI Context",
+      createdAt: 10,
+      updatedAt: 20,
+    };
+    const note2 = {
+      id: "md_2",
+      workspaceId: "ws_2",
+      title: "Other WS",
+      folder: "",
+      content: "Other",
+      createdAt: 10,
+      updatedAt: 30,
+    };
+
+    await adapter.saveMarkdownNote(note1);
+    await adapter.saveMarkdownNote(note2);
+
+    expect(await adapter.getMarkdownNotes("ws_1")).toEqual([note1]);
+    expect(await adapter.getMarkdownNotes()).toHaveLength(2);
+
+    await adapter.deleteMarkdownNote("md_1");
+    expect(await adapter.getMarkdownNotes("ws_1")).toEqual([]);
+  });
 });
