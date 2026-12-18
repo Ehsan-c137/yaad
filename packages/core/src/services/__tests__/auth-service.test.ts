@@ -107,6 +107,7 @@ describe("AuthService", () => {
       id: "ws_1",
       name: "Server Name",
       icon: "🚀",
+      role: "owner",
       createdAt: Date.parse(serverCreatedAt),
       updatedAt: Date.parse(serverUpdatedAt),
     });
@@ -173,6 +174,7 @@ describe("AuthService", () => {
       id: DEFAULT_WORKSPACE,
       name: "Personal Workspace",
       icon: "🏠",
+      role: "owner",
       createdAt: existingCreatedAt,
       updatedAt: existingUpdatedAt,
     });

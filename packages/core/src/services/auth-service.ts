@@ -1,5 +1,7 @@
 import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 
+import type { WorkspaceRole } from "../types/workspace";
+
 import { getDefaultApiBaseUrl } from "../constants/endpoints.js";
 import { toTimestampMs } from "../lib/date-formatter";
 import { useUserStore } from "../store/use-user-store";
@@ -197,6 +199,7 @@ export class AuthService implements IauthService {
               id: ws.id,
               name: ws.name,
               icon: existing?.icon || fallbackIcon,
+              ...(ws.role ? { role: ws.role as WorkspaceRole } : {}),
               createdAt:
                 toTimestampMs(ws.createdAt) ?? existing?.createdAt ?? now,
               updatedAt:

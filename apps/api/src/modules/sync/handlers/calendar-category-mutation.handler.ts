@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import type { SyncEntityType } from '../dto/sync.dto.js';
 import type {
@@ -34,16 +34,21 @@ export class CalendarCategoryMutationHandler implements MutationHandler {
         .onConflictDoUpdate({
           target: calendarCategories.id,
           set: {
-            workspaceId,
             version,
             content: mutation.payload,
             updatedAt: new Date(),
           },
+          setWhere: eq(calendarCategories.workspaceId, workspaceId),
         });
     } else if (mutation.operation === 'delete') {
       await tx
         .delete(calendarCategories)
-        .where(eq(calendarCategories.id, mutation.entityId));
+        .where(
+          and(
+            eq(calendarCategories.id, mutation.entityId),
+            eq(calendarCategories.workspaceId, workspaceId),
+          ),
+        );
     }
   }
 }

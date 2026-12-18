@@ -1,6 +1,7 @@
 /* eslint-disable @eslint-react/dom-no-missing-button-type */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
+import { useUserStore } from "@yaad/core/store/use-user-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { useNavigate } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,6 +47,7 @@ describe("TrashPage", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    useUserStore.getState().clearAuth();
 
     vi.mocked(useNavigate).mockReturnValue(mockNavigate);
 
@@ -174,5 +176,37 @@ describe("TrashPage", () => {
 
     expect(screen.getAllByText("Apple").length).toBeGreaterThan(0);
     expect(screen.queryByText("Banana")).toBeNull();
+  });
+
+  it("hides restore and delete actions for read-only viewer", () => {
+    useUserStore.setState({
+      userId: "u_viewer",
+      token: "jwt-token",
+    });
+
+    vi.mocked(useWorkspaceStore).mockReturnValue({
+      ws_ro: { id: "ws_ro", name: "Shared Workspace", role: "viewer" },
+    });
+
+    vi.mocked(useSidebarStore).mockImplementation((selector: any) => {
+      const state = {
+        pages: {
+          page1: { id: "page1", title: "Deleted Page 1", isDeleted: true },
+        },
+        restorePage: mockRestorePage,
+        permanentlyDeletePage: mockPermanentlyDeletePage,
+        emptyTrash: mockEmptyTrash,
+      };
+      return selector(state);
+    });
+
+    render(<TrashPage workspaceId="ws_ro" />);
+
+    expect(screen.getAllByText("Deleted Page 1").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Empty Trash")).toBeNull();
+    expect(screen.queryByRole("button", { name: /restore page/i })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /delete permanently/i }),
+    ).toBeNull();
   });
 });

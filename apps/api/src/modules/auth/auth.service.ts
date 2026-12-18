@@ -244,8 +244,6 @@ export class AuthService {
       )
       .limit(1);
 
-    if (membership) return membership.role;
-
     const [ws] = await this.db
       .select({ ownerId: workspaces.ownerId })
       .from(workspaces)
@@ -253,6 +251,7 @@ export class AuthService {
       .limit(1);
 
     if (ws && ws.ownerId === userId) return 'owner';
+    if (membership) return membership.role ?? 'member';
 
     return null;
   }

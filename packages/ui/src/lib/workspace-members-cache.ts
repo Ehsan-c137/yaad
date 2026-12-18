@@ -1,4 +1,4 @@
-import type { IWorkspaceMemberService } from "@yaad/core/services/workspace-member-service";
+import type { IworkspaceMemberService } from "@yaad/core/services/workspace-member-service";
 import type { WorkspaceMember } from "@yaad/core/types/workspace";
 
 import { workspaceMemberService } from "@yaad/core/services/workspace-member-service";
@@ -10,11 +10,11 @@ interface CacheEntry {
 
 const CACHE_TTL_MS = 10_000;
 const inFlightByService = new WeakMap<
-  IWorkspaceMemberService,
+  IworkspaceMemberService,
   Map<string, Promise<WorkspaceMember[]>>
 >();
 const cacheByService = new WeakMap<
-  IWorkspaceMemberService,
+  IworkspaceMemberService,
   Map<string, CacheEntry>
 >();
 
@@ -24,7 +24,7 @@ const cacheByService = new WeakMap<
  */
 export function fetchWorkspaceMembersDeduped(
   workspaceId: string,
-  memberService: IWorkspaceMemberService = workspaceMemberService,
+  memberService: IworkspaceMemberService = workspaceMemberService,
 ): Promise<WorkspaceMember[]> {
   if (memberService === workspaceMemberService) {
     const cached = cacheByService.get(memberService)?.get(workspaceId);
@@ -76,7 +76,7 @@ export function fetchWorkspaceMembersDeduped(
 
 export function invalidateWorkspaceMembersCache(
   workspaceId: string,
-  memberService: IWorkspaceMemberService = workspaceMemberService,
+  memberService: IworkspaceMemberService = workspaceMemberService,
 ): void {
   cacheByService.get(memberService)?.delete(workspaceId);
 }

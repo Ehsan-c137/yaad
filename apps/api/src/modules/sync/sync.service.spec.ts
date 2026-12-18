@@ -53,6 +53,66 @@ describe('SyncService', () => {
       );
     });
 
+    it('throws ForbiddenException when non-owner member pushes a workspace mutation', async () => {
+      const mockAuthService: any = {
+        getUserRole: vi.fn().mockResolvedValue('member'),
+      };
+      const secureSyncService = new SyncService(
+        mockDb,
+        mockRegistry,
+        mockAuthService,
+      );
+
+      await expect(
+        secureSyncService.push(
+          {
+            workspaceId: 'ws_team',
+            clientId: 'client_1',
+            mutations: [
+              {
+                clientMutationId: 'mut_ws_del',
+                entityType: 'workspace',
+                entityId: 'ws_team',
+                operation: 'delete',
+                payload: {},
+              },
+            ],
+          },
+          'user_member',
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('throws ForbiddenException when workspace mutation targets a different workspaceId', async () => {
+      const mockAuthService: any = {
+        getUserRole: vi.fn().mockResolvedValue('owner'),
+      };
+      const secureSyncService = new SyncService(
+        mockDb,
+        mockRegistry,
+        mockAuthService,
+      );
+
+      await expect(
+        secureSyncService.push(
+          {
+            workspaceId: 'ws_owner',
+            clientId: 'client_1',
+            mutations: [
+              {
+                clientMutationId: 'mut_idor',
+                entityType: 'workspace',
+                entityId: 'ws_victim',
+                operation: 'delete',
+                payload: {},
+              },
+            ],
+          },
+          'user_owner',
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
     it('throws NotFoundException when workspace does not exist', async () => {
       mockDb.select.mockReturnValue({
         from: vi.fn().mockReturnValue({

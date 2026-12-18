@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { eq } from 'drizzle-orm';
 
 import type { SyncEntityType } from '../dto/sync.dto.js';
 import type {
@@ -66,6 +67,7 @@ export class WorkspaceTreeMutationHandler implements MutationHandler {
               version,
               updatedAt: new Date(),
             },
+            setWhere: eq(pages.workspaceId, workspaceId),
           });
       }
     }

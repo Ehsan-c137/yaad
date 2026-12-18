@@ -2,6 +2,7 @@ export interface Workspace {
   id: string;
   name: string;
   icon: string;
+  role?: WorkspaceRole;
   createdAt: number;
   updatedAt: number;
 }

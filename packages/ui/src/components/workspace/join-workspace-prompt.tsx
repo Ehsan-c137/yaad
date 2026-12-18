@@ -41,11 +41,18 @@ export function JoinWorkspacePrompt({
     setIsJoining(true);
 
     try {
-      const res = await workspaceMemberService.joinWorkspace(workspaceId);
+      const inviteToken =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("invite")
+          : null;
+      const res = inviteToken
+        ? await workspaceMemberService.joinWorkspace(workspaceId, inviteToken)
+        : await workspaceMemberService.joinWorkspace(workspaceId);
       const newWorkspace: Workspace = {
         id: workspaceId,
         name: res.workspaceName ?? "Shared Workspace",
         icon: "🤝",
+        role: res.role,
         createdAt: Date.now(),
         updatedAt: Date.now(),
       };

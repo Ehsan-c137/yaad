@@ -91,7 +91,15 @@ describe("ShareModal", () => {
       email: "owner@yaad.app",
     });
 
-    mockMemberService.getMembers.mockResolvedValue([]);
+    mockMemberService.getMembers.mockResolvedValue([
+      {
+        id: "m1",
+        userId: "u_owner",
+        email: "owner@yaad.app",
+        role: "owner",
+        createdAt: new Date(),
+      },
+    ]);
     mockMemberService.addMember.mockResolvedValue({
       id: "m3",
       userId: "u_new",
@@ -110,10 +118,12 @@ describe("ShareModal", () => {
       />,
     );
 
-    const emailInput = screen.getByPlaceholderText("colleague@example.com");
+    const emailInput = await screen.findByPlaceholderText(
+      "colleague@example.com",
+    );
     fireEvent.change(emailInput, { target: { value: "alice@yaad.app" } });
 
-    const roleSelect = screen.getByLabelText("Collaborator role");
+    const roleSelect = screen.getAllByLabelText("Collaborator role")[0];
     fireEvent.change(roleSelect, { target: { value: "viewer" } });
 
     const inviteButton = screen.getByRole("button", { name: /invite/i });
@@ -136,6 +146,13 @@ describe("ShareModal", () => {
     });
 
     mockMemberService.getMembers.mockResolvedValue([
+      {
+        id: "m1",
+        userId: "u_owner",
+        email: "owner@yaad.app",
+        role: "owner",
+        createdAt: new Date(),
+      },
       {
         id: "m2",
         userId: "u_editor",
@@ -253,5 +270,47 @@ describe("ShareModal", () => {
         role: "viewer",
       });
     });
+  });
+
+  it("hides invite form and role controls for non-owner members", async () => {
+    useUserStore.getState().setAuth({
+      token: "jwt-token-123",
+      userId: "u_viewer",
+      email: "viewer@yaad.app",
+    });
+
+    mockMemberService.getMembers.mockResolvedValue([
+      {
+        id: "m1",
+        userId: "u_owner",
+        email: "owner@yaad.app",
+        role: "owner",
+        createdAt: new Date(),
+      },
+      {
+        id: "m2",
+        userId: "u_viewer",
+        email: "viewer@yaad.app",
+        role: "viewer",
+        createdAt: new Date(),
+      },
+    ]);
+
+    render(
+      <ShareModal
+        open={true}
+        onOpenChange={() => void vi.fn()}
+        workspaceId="ws_1"
+        workspaceName="Engineering"
+        memberService={mockMemberService}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("viewer@yaad.app")).toBeDefined();
+    });
+
+    expect(screen.queryByPlaceholderText("colleague@example.com")).toBeNull();
+    expect(screen.queryByLabelText("Collaborator role")).toBeNull();
   });
 });

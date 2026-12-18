@@ -11,11 +11,18 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import type { WorkspaceMemberResponseDto } from './dto/workspace-member.dto.js';
+import type {
+  WorkspaceInviteResponseDto,
+  WorkspaceMemberResponseDto,
+} from './dto/workspace-member.dto.js';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { WorkspaceMemberGuard } from '../auth/guards/workspace-member.guard.js';
-import { AddMemberDto } from './dto/workspace-member.dto.js';
+import {
+  AddMemberDto,
+  CreateInviteDto,
+  JoinWorkspaceDto,
+} from './dto/workspace-member.dto.js';
 import { WorkspacesService } from './workspaces.service.js';
 
 @UseGuards(JwtAuthGuard)
@@ -75,14 +82,38 @@ export class WorkspacesController {
   }
 
   /**
-   * Joins the workspace using the current user session.
+   * Generates a signed invite token for joining the workspace.
+   * Restricted to workspace owners.
+   */
+  @UseGuards(WorkspaceMemberGuard)
+  @Post(':workspaceId/invite')
+  @HttpCode(HttpStatus.OK)
+  async createInvite(
+    @Param('workspaceId') workspaceId: string,
+    @Body() dto: CreateInviteDto,
+    @Req() req: any,
+  ): Promise<WorkspaceInviteResponseDto> {
+    return this.workspacesService.createInvite(
+      workspaceId,
+      req.user?.id,
+      dto?.role,
+    );
+  }
+
+  /**
+   * Joins the workspace using an existing membership or a valid invite token.
    */
   @Post(':workspaceId/join')
   @HttpCode(HttpStatus.OK)
   async joinWorkspace(
     @Param('workspaceId') workspaceId: string,
+    @Body() dto: JoinWorkspaceDto,
     @Req() req: any,
   ): Promise<WorkspaceMemberResponseDto> {
-    return this.workspacesService.joinWorkspace(workspaceId, req.user?.id);
+    return this.workspacesService.joinWorkspace(
+      workspaceId,
+      req.user?.id,
+      dto?.inviteToken,
+    );
   }
 }

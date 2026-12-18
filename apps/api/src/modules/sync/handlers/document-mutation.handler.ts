@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { eq } from 'drizzle-orm';
 
 import type { SyncEntityType } from '../dto/sync.dto.js';
 import type {
@@ -48,6 +49,7 @@ export class DocumentMutationHandler implements MutationHandler {
           content: mutation.payload,
           updatedAt: new Date(),
         },
+        setWhere: eq(documents.workspaceId, workspaceId),
       });
   }
 }

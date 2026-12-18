@@ -1,4 +1,4 @@
-import type { IWorkspaceMemberService } from "@yaad/core/services/workspace-member-service";
+import type { IworkspaceMemberService } from "@yaad/core/services/workspace-member-service";
 
 import { renderHook, waitFor } from "@testing-library/react";
 import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
@@ -48,7 +48,7 @@ describe("useWorkspacePermissions (Unit Test)", () => {
       token: "jwt_token",
     });
 
-    const mockMemberService: IWorkspaceMemberService = {
+    const mockMemberService: IworkspaceMemberService = {
       getMembers: vi.fn().mockResolvedValue([
         {
           id: "m_1",
@@ -84,7 +84,7 @@ describe("useWorkspacePermissions (Unit Test)", () => {
       token: "jwt_token",
     });
 
-    const mockMemberService: IWorkspaceMemberService = {
+    const mockMemberService: IworkspaceMemberService = {
       getMembers: vi.fn().mockResolvedValue([
         {
           id: "m_2",
@@ -120,7 +120,7 @@ describe("useWorkspacePermissions (Unit Test)", () => {
       token: "jwt_token",
     });
 
-    const mockMemberService: IWorkspaceMemberService = {
+    const mockMemberService: IworkspaceMemberService = {
       getMembers: vi.fn().mockResolvedValue([
         {
           id: "m_2",
@@ -153,6 +153,87 @@ describe("useWorkspacePermissions (Unit Test)", () => {
       expect(result.current.role).toBe("viewer");
       expect(result.current.isReadOnly).toBe(true);
       expect(result.current.canEdit).toBe(false);
+    });
+  });
+
+  it("fails closed to viewer when authenticated and member lookup fails without cache", async () => {
+    useUserStore.setState({
+      userId: "user_unknown_offline",
+      token: "jwt_token",
+    });
+
+    const mockMemberService: IworkspaceMemberService = {
+      getMembers: vi.fn().mockRejectedValue(new Error("Network error")),
+      addMember: vi.fn(),
+      removeMember: vi.fn(),
+      joinWorkspace: vi.fn(),
+    };
+
+    const { result } = renderHook(() =>
+      useWorkspacePermissions("ws_offline_unknown", {
+        memberService: mockMemberService,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(result.current.role).toBe("viewer");
+      expect(result.current.isReadOnly).toBe(true);
+      expect(result.current.canEdit).toBe(false);
+      expect(result.current.canManage).toBe(false);
+      expect(result.current.isLoading).toBe(false);
+    });
+  });
+
+  it("preserves cached viewer role when subsequent member lookup fails offline", async () => {
+    useUserStore.setState({
+      userId: "user_cached_viewer",
+      token: "jwt_token",
+    });
+
+    const onlineService: IworkspaceMemberService = {
+      getMembers: vi.fn().mockResolvedValue([
+        {
+          id: "m_v",
+          userId: "user_cached_viewer",
+          email: "viewer@example.com",
+          role: "viewer",
+          createdAt: new Date(),
+        },
+      ]),
+      addMember: vi.fn(),
+      removeMember: vi.fn(),
+      joinWorkspace: vi.fn(),
+    };
+
+    const { unmount } = renderHook(() =>
+      useWorkspacePermissions("ws_cached_offline", {
+        memberService: onlineService,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(onlineService.getMembers).toHaveBeenCalled();
+    });
+    unmount();
+
+    const offlineService: IworkspaceMemberService = {
+      getMembers: vi.fn().mockRejectedValue(new Error("Offline")),
+      addMember: vi.fn(),
+      removeMember: vi.fn(),
+      joinWorkspace: vi.fn(),
+    };
+
+    const { result } = renderHook(() =>
+      useWorkspacePermissions("ws_cached_offline", {
+        memberService: offlineService,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(result.current.role).toBe("viewer");
+      expect(result.current.isReadOnly).toBe(true);
+      expect(result.current.canEdit).toBe(false);
+      expect(result.current.isLoading).toBe(false);
     });
   });
 });

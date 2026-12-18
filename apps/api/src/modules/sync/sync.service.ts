@@ -34,13 +34,36 @@ export class SyncService {
    * Applies a batch of local mutations atomically and appends them to the sync log.
    */
   async push(dto: PushSyncDto, userId?: string): Promise<PushResultDto> {
-    // Authorize caller: reject pushes if caller is a viewer
+    // Authorize caller: reject pushes from viewers or non-members,
+    // and restrict workspace-level mutations to owners.
     if (userId && this.authService) {
       const role = await this.authService.getUserRole(userId, dto.workspaceId);
 
-      if (role === 'viewer') {
+      if (!role || role === 'viewer') {
         throw new ForbiddenException(
           'Forbidden: read-only members (viewers) cannot push mutations to this workspace',
+        );
+      }
+
+      const hasWorkspaceMutation = dto.mutations.some(
+        (m) => m.entityType === 'workspace',
+      );
+
+      if (hasWorkspaceMutation && role !== 'owner') {
+        throw new ForbiddenException(
+          'Forbidden: only workspace owners can modify or delete workspace settings',
+        );
+      }
+    }
+
+    for (const mut of dto.mutations) {
+      if (
+        mut.entityType === 'workspace' &&
+        mut.entityId &&
+        mut.entityId !== dto.workspaceId
+      ) {
+        throw new ForbiddenException(
+          'Forbidden: cannot mutate a different workspace',
         );
       }
     }

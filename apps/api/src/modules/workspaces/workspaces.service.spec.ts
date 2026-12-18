@@ -7,6 +7,7 @@ describe('WorkspacesService', () => {
   let service: WorkspacesService;
   let mockDb: any;
   let mockCollabGateway: any;
+  let mockJwtService: any;
 
   beforeEach(() => {
     mockDb = {
@@ -28,7 +29,16 @@ describe('WorkspacesService', () => {
       notifyMemberRemoved: vi.fn(),
     };
 
-    service = new WorkspacesService(mockDb, mockCollabGateway);
+    mockJwtService = {
+      signAsync: vi.fn().mockResolvedValue('signed_invite_token'),
+      verifyAsync: vi.fn().mockResolvedValue({
+        type: 'workspace-invite',
+        workspaceId: 'ws_1',
+        role: 'member',
+      }),
+    };
+
+    service = new WorkspacesService(mockDb, mockCollabGateway, mockJwtService);
   });
 
   describe('getMembers', () => {
@@ -172,6 +182,68 @@ describe('WorkspacesService', () => {
         'viewer',
       );
     });
+
+    it('throws ForbiddenException when trying to downgrade the workspace owner', async () => {
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([{ ownerId: 'user_1' }]);
+
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([
+        { id: 'user_1', email: 'owner@test.com' },
+      ]);
+
+      await expect(
+        service.addMember(
+          'ws_1',
+          { email: 'owner@test.com', role: 'viewer' },
+          'user_1',
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('createInvite', () => {
+    it('allows workspace owner to create a signed invite token', async () => {
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([{ id: 'ws_1', ownerId: 'user_1' }]);
+
+      const result = await service.createInvite('ws_1', 'user_1', 'viewer');
+
+      expect(result.inviteToken).toBe('signed_invite_token');
+      expect(result.role).toBe('viewer');
+      expect(mockJwtService.signAsync).toHaveBeenCalledWith(
+        {
+          type: 'workspace-invite',
+          workspaceId: 'ws_1',
+          role: 'viewer',
+        },
+        { expiresIn: '7d' },
+      );
+    });
+
+    it('throws ForbiddenException when non-owner tries to create an invite', async () => {
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([
+        { id: 'ws_1', ownerId: 'other_owner' },
+      ]);
+
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([{ role: 'member' }]);
+
+      await expect(
+        service.createInvite('ws_1', 'user_member', 'member'),
+      ).rejects.toThrow(ForbiddenException);
+    });
   });
 
   describe('removeMember', () => {
@@ -266,7 +338,66 @@ describe('WorkspacesService', () => {
       expect(result.workspaceName).toBe('My Team');
     });
 
-    it('creates membership and returns it if user is joining for first time', async () => {
+    it('throws ForbiddenException if non-member tries to join without an invite token', async () => {
+      // 1. Workspace lookup
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([
+        { id: 'ws_1', name: 'Private WS', ownerId: 'user_owner' },
+      ]);
+
+      // 2. User lookup
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([
+        { id: 'user_stranger', email: 'stranger@test.com' },
+      ]);
+
+      // 3. Existing check
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([]);
+
+      await expect(
+        service.joinWorkspace('ws_1', 'user_stranger'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('throws ForbiddenException if invite token is for a different workspace', async () => {
+      mockJwtService.verifyAsync.mockResolvedValueOnce({
+        type: 'workspace-invite',
+        workspaceId: 'ws_other',
+        role: 'member',
+      });
+
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([
+        { id: 'ws_1', name: 'Private WS', ownerId: 'user_owner' },
+      ]);
+
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([
+        { id: 'user_stranger', email: 'stranger@test.com' },
+      ]);
+
+      mockDb.select.mockReturnValueOnce(mockDb);
+      mockDb.from.mockReturnValueOnce(mockDb);
+      mockDb.where.mockReturnValueOnce(mockDb);
+      mockDb.limit.mockResolvedValueOnce([]);
+
+      await expect(
+        service.joinWorkspace('ws_1', 'user_stranger', 'wrong_ws_token'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('creates membership with invite role when joining with a valid invite token', async () => {
       // 1. Workspace lookup
       mockDb.select.mockReturnValueOnce(mockDb);
       mockDb.from.mockReturnValueOnce(mockDb);
@@ -293,7 +424,11 @@ describe('WorkspacesService', () => {
       mockDb.insert.mockReturnValue(mockDb);
       mockDb.values.mockResolvedValue({});
 
-      const result = await service.joinWorkspace('ws_1', 'user_2');
+      const result = await service.joinWorkspace(
+        'ws_1',
+        'user_2',
+        'signed_invite_token',
+      );
       expect(result.userId).toBe('user_2');
       expect(result.email).toBe('newbie@test.com');
       expect(result.role).toBe('member');

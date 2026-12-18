@@ -7,7 +7,7 @@ import {
 } from "@ui/dialog";
 import { workspaceMemberService as defaultMemberService } from "@yaad/core/services/workspace-member-service";
 import { useUserStore } from "@yaad/core/store/use-user-store";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ShareModalProps } from "./types";
@@ -35,10 +35,12 @@ export function ShareModal({
 }: ShareModalProps) {
   const { t } = useTranslation();
   const token = useUserStore((s) => s.token);
+  const currentUserId = useUserStore((s) => s.userId);
   const currentUserEmail = useUserStore((s) => s.email);
   const isAuthenticated = Boolean(token);
 
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [inviteToken, setInviteToken] = useState<string | null>(null);
 
   const { members, isLoading, addMember, removeMember, updateMemberRole } =
     useWorkspaceMembers({
@@ -48,13 +50,52 @@ export function ShareModal({
       isOpen: open,
     });
 
-  const currentMember = members.find((m) => m.email === currentUserEmail);
-  const canManageRoles = !currentMember || currentMember.role === "owner";
+  const currentMember = members.find(
+    (m) =>
+      (currentUserId && m.userId === currentUserId) ||
+      (currentUserEmail && m.email === currentUserEmail),
+  );
+  const canManageRoles = isAuthenticated && currentMember?.role === "owner";
 
-  const shareUrl =
+  useEffect(() => {
+    if (
+      !open ||
+      !isAuthenticated ||
+      !canManageRoles ||
+      !memberService.createInvite
+    ) {
+      setInviteToken(null);
+      return;
+    }
+
+    let isMounted = true;
+
+    memberService
+      .createInvite(workspaceId, "member")
+      .then((res) => {
+        if (isMounted) {
+          setInviteToken(res.inviteToken);
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setInviteToken(null);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [open, isAuthenticated, canManageRoles, workspaceId, memberService]);
+
+  const baseShareUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/workspace/${workspaceId}${pageId ? `/${pageId}` : ""}`
       : "";
+  const shareUrl =
+    baseShareUrl && inviteToken
+      ? `${baseShareUrl}?invite=${encodeURIComponent(inviteToken)}`
+      : baseShareUrl;
 
   return (
     <>
@@ -81,11 +122,13 @@ export function ShareModal({
               <GuestNotice onSignInClick={() => setIsAuthOpen(true)} />
             ) : (
               <>
-                <InviteMemberForm
-                  onInvite={async (email, role) => {
-                    await addMember(email, role);
-                  }}
-                />
+                {canManageRoles ? (
+                  <InviteMemberForm
+                    onInvite={async (email, role) => {
+                      await addMember(email, role);
+                    }}
+                  />
+                ) : null}
 
                 <MemberList
                   members={members}

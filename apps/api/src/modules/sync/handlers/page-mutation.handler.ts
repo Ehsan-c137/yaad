@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import type { SyncEntityType } from '../dto/sync.dto.js';
 import type {
@@ -52,6 +52,7 @@ export class PageMutationHandler implements MutationHandler {
             version,
             updatedAt: new Date(),
           },
+          setWhere: eq(pages.workspaceId, workspaceId),
         });
     } else if (mutation.operation === 'delete') {
       // Tombstone soft delete
@@ -63,7 +64,12 @@ export class PageMutationHandler implements MutationHandler {
           version,
           updatedAt: new Date(),
         })
-        .where(eq(pages.id, mutation.entityId));
+        .where(
+          and(
+            eq(pages.id, mutation.entityId),
+            eq(pages.workspaceId, workspaceId),
+          ),
+        );
     }
   }
 }

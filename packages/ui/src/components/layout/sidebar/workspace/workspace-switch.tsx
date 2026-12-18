@@ -126,7 +126,10 @@ export function WorkspaceSwitcher() {
                   key={ws.id}
                   ws={ws}
                   isActive={ws.id === activeWorkspaceId}
-                  canDelete={Object.keys(workspaces).length > 1}
+                  canDelete={
+                    Object.keys(workspaces).length > 1 &&
+                    (!ws.role || ws.role === "owner")
+                  }
                   onSelect={async () => {
                     await setActiveWorkspace(ws.id);
                     void navigate(`/${ROUTES.workspace}/${ws.id}`);

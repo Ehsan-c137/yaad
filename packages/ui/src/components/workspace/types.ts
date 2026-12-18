@@ -1,4 +1,4 @@
-import type { IWorkspaceMemberService } from "@yaad/core/services/workspace-member-service";
+import type { IworkspaceMemberService } from "@yaad/core/services/workspace-member-service";
 import type {
   WorkspaceMember,
   WorkspaceRole,
@@ -11,7 +11,7 @@ export interface ShareModalProps {
   workspaceName?: string;
   workspaceIcon?: string;
   pageId?: string;
-  memberService?: IWorkspaceMemberService;
+  memberService?: IworkspaceMemberService;
 }
 
 export interface ShareLinkBarProps {

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import * as Y from 'yjs';
 
@@ -29,7 +29,12 @@ export class CollabPersistenceService implements ICollabPersistence {
     const rows = await this.db
       .select({ updateData: documentCrdtUpdates.updateData })
       .from(documentCrdtUpdates)
-      .where(eq(documentCrdtUpdates.documentId, documentId))
+      .where(
+        and(
+          eq(documentCrdtUpdates.workspaceId, workspaceId),
+          eq(documentCrdtUpdates.documentId, documentId),
+        ),
+      )
       .orderBy(asc(documentCrdtUpdates.createdAt));
 
     return rows.map((row) => Buffer.from(row.updateData, 'base64'));
@@ -45,7 +50,12 @@ export class CollabPersistenceService implements ICollabPersistence {
     const [doc] = await this.db
       .select({ content: documents.content })
       .from(documents)
-      .where(eq(documents.id, documentId))
+      .where(
+        and(
+          eq(documents.workspaceId, workspaceId),
+          eq(documents.id, documentId),
+        ),
+      )
       .limit(1);
 
     return doc?.content ?? null;
@@ -166,6 +176,7 @@ export class CollabPersistenceService implements ICollabPersistence {
             icon: icon ?? null,
             updatedAt: new Date(updatedAt),
           },
+          setWhere: eq(pages.workspaceId, workspaceId),
         });
 
       await this.db
@@ -183,6 +194,7 @@ export class CollabPersistenceService implements ICollabPersistence {
             content: materializedJson,
             updatedAt: new Date(updatedAt),
           },
+          setWhere: eq(documents.workspaceId, workspaceId),
         });
 
       this.logger.debug(

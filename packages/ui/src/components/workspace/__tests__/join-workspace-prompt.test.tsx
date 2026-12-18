@@ -89,4 +89,41 @@ describe("JoinWorkspacePrompt", () => {
       useWorkspaceStore.getState().workspaces["ws_collab_999"],
     ).toBeDefined();
   });
+
+  it("forwards invite token from URL query string when joining", async () => {
+    useUserStore.getState().setAuth({
+      token: "jwt-token-join",
+      userId: "u_joiner",
+      email: "joiner@yaad.app",
+    });
+
+    window.history.pushState(
+      {},
+      "",
+      "/workspace/ws_collab_999?invite=invite_jwt_123",
+    );
+
+    vi.mocked(workspaceMemberService.joinWorkspace).mockResolvedValue({
+      id: "mem_new",
+      userId: "u_joiner",
+      email: "joiner@yaad.app",
+      role: "viewer",
+      createdAt: new Date(),
+      workspaceName: "Team Collaboration",
+    });
+
+    render(<JoinWorkspacePrompt workspaceId="ws_collab_999" />);
+
+    const joinButton = screen.getByRole("button", { name: /join workspace/i });
+    fireEvent.click(joinButton);
+
+    await waitFor(() => {
+      expect(workspaceMemberService.joinWorkspace).toHaveBeenCalledWith(
+        "ws_collab_999",
+        "invite_jwt_123",
+      );
+    });
+
+    window.history.pushState({}, "", "/");
+  });
 });

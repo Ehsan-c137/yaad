@@ -1,4 +1,4 @@
-import type { IWorkspaceMemberService } from "@yaad/core/services/workspace-member-service";
+import type { IworkspaceMemberService } from "@yaad/core/services/workspace-member-service";
 import type {
   WorkspaceMember,
   WorkspaceRole,
@@ -15,7 +15,7 @@ import {
 
 export interface UseWorkspaceMembersOptions {
   workspaceId: string;
-  memberService: IWorkspaceMemberService;
+  memberService: IworkspaceMemberService;
   isAuthenticated: boolean;
   isOpen: boolean;
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 
 import type { SyncEntityType } from '../dto/sync.dto.js';
@@ -16,7 +16,11 @@ export class WorkspaceMutationHandler implements MutationHandler {
   }
 
   async apply({ tx, mutation, workspaceId }: MutationContext): Promise<void> {
-    const targetWorkspaceId = mutation.entityId ?? workspaceId;
+    if (mutation.entityId && mutation.entityId !== workspaceId) {
+      throw new ForbiddenException(
+        'Cannot apply workspace mutation to a different workspace',
+      );
+    }
 
     if (mutation.operation === 'upsert') {
       const updateData: Record<string, any> = {
@@ -35,7 +39,7 @@ export class WorkspaceMutationHandler implements MutationHandler {
       await tx
         .update(workspaces)
         .set(updateData)
-        .where(eq(workspaces.id, targetWorkspaceId));
+        .where(eq(workspaces.id, workspaceId));
     } else if (mutation.operation === 'delete') {
       await tx
         .update(workspaces)
@@ -44,7 +48,7 @@ export class WorkspaceMutationHandler implements MutationHandler {
           deletedAt: new Date(),
           updatedAt: new Date(),
         })
-        .where(eq(workspaces.id, targetWorkspaceId));
+        .where(eq(workspaces.id, workspaceId));
     }
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import type { SyncEntityType } from '../dto/sync.dto.js';
 import type {
@@ -34,17 +34,22 @@ export class MarkdownNoteMutationHandler implements MutationHandler {
         .onConflictDoUpdate({
           target: markdownNotes.id,
           set: {
-            workspaceId,
             version,
             content: mutation.payload,
             updatedAt: new Date(),
           },
+          setWhere: eq(markdownNotes.workspaceId, workspaceId),
         });
     }
     if (mutation.operation === 'delete') {
       await tx
         .delete(markdownNotes)
-        .where(eq(markdownNotes.id, mutation.entityId));
+        .where(
+          and(
+            eq(markdownNotes.id, mutation.entityId),
+            eq(markdownNotes.workspaceId, workspaceId),
+          ),
+        );
     }
   }
 }

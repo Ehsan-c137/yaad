@@ -26,6 +26,7 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { Link } from "@/components/ui/link";
+import { useWorkspacePermissions } from "@/hooks/workspace/use-workspace-permissions";
 import { cn } from "@/lib/utils";
 
 interface TrashPageProps {
@@ -36,6 +37,7 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
   const { t } = useTranslation(["search", "common", "editor"]);
   const navigate = useNavigate();
   const workspace = useWorkspaceStore((s) => s.workspaces[workspaceId]);
+  const { isReadOnly } = useWorkspacePermissions(workspaceId);
   const pages = useSidebarStore((s) => s.pages);
   const restorePage = useSidebarStore((s) => s.restorePage);
   const permanentlyDeletePage = useSidebarStore((s) => s.permanentlyDeletePage);
@@ -64,6 +66,7 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
   }, [trashedPages, searchQuery, t]);
 
   const handleRestore = (page: SidebarPageItem) => {
+    if (isReadOnly) return;
     restorePage(page.id);
     const title = page.title || t("common:untitled");
     toast.success(t("editor:pageRestored"), {
@@ -78,7 +81,7 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
   };
 
   const handlePermanentDeleteConfirm = async () => {
-    if (!pageToDeletePermanently) return;
+    if (isReadOnly || !pageToDeletePermanently) return;
     const page = pageToDeletePermanently;
     setPageToDeletePermanently(null);
 
@@ -99,6 +102,7 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
   };
 
   const handleEmptyTrashConfirm = async () => {
+    if (isReadOnly) return;
     setIsEmptyTrashOpen(false);
     setIsActionLoading(true);
 
@@ -146,7 +150,7 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
           </div>
         </div>
 
-        {trashedPages.length > 0 && (
+        {!isReadOnly && trashedPages.length > 0 && (
           <Button
             variant="outline"
             size="sm"
@@ -246,37 +250,39 @@ export function TrashPage({ workspaceId }: TrashPageProps) {
                 </Link>
 
                 {/* Actions */}
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleRestore(page)}
-                    title={t("search:restorePage")}
-                    aria-label={`${t("search:restorePage")} ${page.title || t("common:untitled")}`}
-                    className="h-8 gap-1.5 rounded-lg text-xs text-foreground hover:bg-foreground/8 hover:text-foreground"
-                  >
-                    <RotateCcw className="size-3.5 text-(--accent-blue)" />
-                    <span className="hidden sm:inline">
-                      {t("common:restore")}
-                    </span>
-                  </Button>
+                {!isReadOnly && (
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleRestore(page)}
+                      title={t("search:restorePage")}
+                      aria-label={`${t("search:restorePage")} ${page.title || t("common:untitled")}`}
+                      className="h-8 gap-1.5 rounded-lg text-xs text-foreground hover:bg-foreground/8 hover:text-foreground"
+                    >
+                      <RotateCcw className="size-3.5 text-(--accent-blue)" />
+                      <span className="hidden sm:inline">
+                        {t("common:restore")}
+                      </span>
+                    </Button>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setPageToDeletePermanently(page)}
-                    title={t("editor:deletePermanently")}
-                    aria-label={`${t("editor:deletePermanently")} ${page.title || t("common:untitled")}`}
-                    className="h-8 gap-1.5 rounded-lg text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="size-3.5" />
-                    <span className="hidden sm:inline">
-                      {t("common:delete")}
-                    </span>
-                  </Button>
-                </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setPageToDeletePermanently(page)}
+                      title={t("editor:deletePermanently")}
+                      aria-label={`${t("editor:deletePermanently")} ${page.title || t("common:untitled")}`}
+                      className="h-8 gap-1.5 rounded-lg text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="size-3.5" />
+                      <span className="hidden sm:inline">
+                        {t("common:delete")}
+                      </span>
+                    </Button>
+                  </div>
+                )}
               </div>
             );
           })}
