@@ -2,6 +2,8 @@ import type { CollabClient } from "@yaad/core/lib/crdt/collab-client";
 import type { Y } from "@yaad/core/lib/crdt/yjs-converter";
 
 import { getDefaultWsUrl } from "@yaad/core/constants/endpoints";
+import { ROUTES } from "@yaad/core/constants/routes";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { workspaceService } from "@yaad/core/services/workspace-service";
 import { getDocumentStore } from "@yaad/core/store/document/use-document-store";
 import {
@@ -174,7 +176,9 @@ export function useCollab(
           client.disconnect();
 
           if (typeof window !== "undefined") {
-            window.location.replace("/workspace/ws_personal");
+            window.location.replace(
+              `/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`,
+            );
           }
         },
         onTreeUpdate: (tree: any) => {

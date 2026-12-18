@@ -1,3 +1,5 @@
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
+
 import { getDefaultApiBaseUrl } from "../constants/endpoints.js";
 import { toTimestampMs } from "../lib/date-formatter";
 import { useUserStore } from "../store/use-user-store";
@@ -188,7 +190,7 @@ export class AuthService implements IauthService {
             const store = useWorkspaceStore.getState();
             const existing =
               store.workspaces[ws.id] ?? existingLocalMap.get(ws.id);
-            const fallbackIcon = ws.id === "ws_personal" ? "🏠" : "💼";
+            const fallbackIcon = ws.id === DEFAULT_WORKSPACE ? "🏠" : "💼";
             const now = Date.now();
 
             await store.registerWorkspace({
@@ -222,8 +224,8 @@ export class AuthService implements IauthService {
           currentActive &&
           wsList.some((w: { id: string }) => w.id === currentActive)
             ? currentActive
-            : wsList.some((w: { id: string }) => w.id === "ws_personal")
-              ? "ws_personal"
+            : wsList.some((w: { id: string }) => w.id === DEFAULT_WORKSPACE)
+              ? DEFAULT_WORKSPACE
               : (data.defaultWorkspaceId ?? wsList[0].id);
         await useWorkspaceStore.getState().setActiveWorkspace(targetWs);
 

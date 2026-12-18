@@ -1,6 +1,7 @@
 import type { DocumentBlock, DocumentJSON } from "@yaad/core/types/document";
 import type { WorkspacePageMeta } from "@yaad/core/types/workspace";
 
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { generateBlockId } from "@yaad/core/lib/id";
 import { documentService } from "@yaad/core/services/document-service";
 import { workspaceService } from "@yaad/core/services/workspace-service";
@@ -58,7 +59,7 @@ export function persistWorkspaceTree(
     }
   }
   if (!wsId) {
-    wsId = "ws_personal";
+    wsId = DEFAULT_WORKSPACE;
   }
 
   const existingTimer = saveTreeTimersMap.get(wsId);

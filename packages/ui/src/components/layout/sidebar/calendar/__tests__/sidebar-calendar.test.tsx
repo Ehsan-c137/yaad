@@ -1,4 +1,6 @@
 import { render, screen } from "@testing-library/react";
+import { ROUTES } from "@yaad/core/constants/routes";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
@@ -7,7 +9,9 @@ import { SidebarCalendar } from "../sidebar-calendar";
 describe("SidebarCalendar", () => {
   it("renders calendar navigation tabs and My calendars section", () => {
     render(
-      <MemoryRouter initialEntries={["/workspace/ws_personal/calendar"]}>
+      <MemoryRouter
+        initialEntries={[`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}/calendar`]}
+      >
         <SidebarCalendar />
       </MemoryRouter>,
     );

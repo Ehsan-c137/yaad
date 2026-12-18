@@ -1,6 +1,7 @@
 import type { IWorkspaceMemberService } from "@yaad/core/services/workspace-member-service";
 
 import { renderHook, waitFor } from "@testing-library/react";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -27,13 +28,15 @@ describe("useWorkspacePermissions (Unit Test)", () => {
     expect(result.current.isLoading).toBe(false);
   });
 
-  it("defaults to owner permissions for personal workspace ws_personal even if authenticated", () => {
+  it(`defaults to owner permissions for personal workspace ${DEFAULT_WORKSPACE} even if authenticated`, () => {
     useUserStore.setState({
       userId: "user_123",
       token: "jwt_token",
     });
 
-    const { result } = renderHook(() => useWorkspacePermissions("ws_personal"));
+    const { result } = renderHook(() =>
+      useWorkspacePermissions(DEFAULT_WORKSPACE),
+    );
 
     expect(result.current.role).toBe("owner");
     expect(result.current.isReadOnly).toBe(false);

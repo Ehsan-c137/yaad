@@ -4,6 +4,7 @@ import type {
   WorkspaceRole,
 } from "@yaad/core/types/workspace";
 
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { evaluateWorkspacePermissions } from "@yaad/core/lib/workspace/workspace-permissions";
 import { workspaceMemberService } from "@yaad/core/services/workspace-member-service";
 import { useUserStore } from "@yaad/core/store/use-user-store";
@@ -69,7 +70,7 @@ export function useWorkspacePermissions(
   useEffect(() => {
     if (
       !workspaceId ||
-      workspaceId === "ws_personal" ||
+      workspaceId === DEFAULT_WORKSPACE ||
       !token ||
       !currentUserId
     ) {

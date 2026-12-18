@@ -1,3 +1,4 @@
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -125,15 +126,15 @@ describe("AuthService", () => {
 
     useWorkspaceStore.setState({
       workspaces: {
-        ws_personal: {
-          id: "ws_personal",
+        [DEFAULT_WORKSPACE]: {
+          id: DEFAULT_WORKSPACE,
           name: "Personal Workspace",
           icon: "🏠",
           createdAt: existingCreatedAt,
           updatedAt: existingUpdatedAt,
         },
       },
-      activeWorkspaceId: "ws_personal",
+      activeWorkspaceId: DEFAULT_WORKSPACE,
     });
 
     const registerSpy = vi
@@ -154,10 +155,10 @@ describe("AuthService", () => {
           Promise.resolve({
             user: { id: "user_1", email: "user@yaad.app" },
             accessToken: "jwt_123",
-            defaultWorkspaceId: "ws_personal",
+            defaultWorkspaceId: DEFAULT_WORKSPACE,
             workspaces: [
               {
-                id: "ws_personal",
+                id: DEFAULT_WORKSPACE,
                 name: "Personal Workspace",
                 role: "owner",
               },
@@ -169,7 +170,7 @@ describe("AuthService", () => {
     await authService.login("user@yaad.app", "password123");
 
     expect(registerSpy).toHaveBeenCalledWith({
-      id: "ws_personal",
+      id: DEFAULT_WORKSPACE,
       name: "Personal Workspace",
       icon: "🏠",
       createdAt: existingCreatedAt,

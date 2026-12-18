@@ -1,3 +1,5 @@
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
+
 import type { StorageAdapter } from "../storage/types";
 import type { OutboxQueue } from "./outbox-queue";
 import type { SyncEntityType, SyncOperation } from "./types";
@@ -43,6 +45,26 @@ export function createSyncOutboxAdapter(
       return await fn();
     } finally {
       remoteContextDepth = Math.max(0, remoteContextDepth - 1);
+    }
+  };
+
+  const resolveActiveWorkspaceId = async (
+    preferred?: string,
+  ): Promise<string> => {
+    if (preferred) return preferred;
+
+    try {
+      const { useWorkspaceStore } =
+        await import("../../store/use-workspace-store");
+      return (
+        useWorkspaceStore.getState().activeWorkspaceId ?? DEFAULT_WORKSPACE
+      );
+    } catch (error) {
+      console.warn(
+        "[SyncOutboxAdapter] Could not resolve the active workspace:",
+        error,
+      );
+      return DEFAULT_WORKSPACE;
     }
   };
 
@@ -103,18 +125,7 @@ export function createSyncOutboxAdapter(
 
     saveDocument: async (doc: any) => {
       await inner.saveDocument(doc);
-      let wsId = "ws_personal";
-
-      try {
-        const { useWorkspaceStore } =
-          await import("../../store/use-workspace-store");
-        wsId = useWorkspaceStore.getState().activeWorkspaceId ?? "ws_personal";
-      } catch (error) {
-        console.warn(
-          "[SyncOutboxAdapter] Could not resolve the active workspace:",
-          error,
-        );
-      }
+      const wsId = await resolveActiveWorkspaceId();
 
       await enqueue({
         workspaceId: wsId,
@@ -127,18 +138,7 @@ export function createSyncOutboxAdapter(
 
     deleteDocument: async (id: string) => {
       await inner.deleteDocument(id);
-      let wsId = "ws_personal";
-
-      try {
-        const { useWorkspaceStore } =
-          await import("../../store/use-workspace-store");
-        wsId = useWorkspaceStore.getState().activeWorkspaceId ?? "ws_personal";
-      } catch (error) {
-        console.warn(
-          "[SyncOutboxAdapter] Could not resolve the active workspace:",
-          error,
-        );
-      }
+      const wsId = await resolveActiveWorkspaceId();
 
       await enqueue({
         workspaceId: wsId,
@@ -154,18 +154,7 @@ export function createSyncOutboxAdapter(
         await inner.saveCalendarEvent(event);
       }
 
-      let wsId = event.workspaceId ?? "ws_personal";
-
-      if (!event.workspaceId) {
-        try {
-          const { useWorkspaceStore } =
-            await import("../../store/use-workspace-store");
-          wsId =
-            useWorkspaceStore.getState().activeWorkspaceId ?? "ws_personal";
-        } catch {
-          wsId = "ws_personal";
-        }
-      }
+      const wsId = await resolveActiveWorkspaceId(event.workspaceId);
 
       await enqueue({
         workspaceId: wsId,
@@ -181,15 +170,7 @@ export function createSyncOutboxAdapter(
         await inner.deleteCalendarEvent(id);
       }
 
-      let wsId = "ws_personal";
-
-      try {
-        const { useWorkspaceStore } =
-          await import("../../store/use-workspace-store");
-        wsId = useWorkspaceStore.getState().activeWorkspaceId ?? "ws_personal";
-      } catch {
-        wsId = "ws_personal";
-      }
+      const wsId = await resolveActiveWorkspaceId();
 
       await enqueue({
         workspaceId: wsId,
@@ -205,18 +186,7 @@ export function createSyncOutboxAdapter(
         await inner.saveCalendarCategory(category);
       }
 
-      let wsId = category.workspaceId ?? "ws_personal";
-
-      if (!category.workspaceId) {
-        try {
-          const { useWorkspaceStore } =
-            await import("../../store/use-workspace-store");
-          wsId =
-            useWorkspaceStore.getState().activeWorkspaceId ?? "ws_personal";
-        } catch {
-          wsId = "ws_personal";
-        }
-      }
+      const wsId = await resolveActiveWorkspaceId(category.workspaceId);
 
       await enqueue({
         workspaceId: wsId,
@@ -232,15 +202,7 @@ export function createSyncOutboxAdapter(
         await inner.deleteCalendarCategory(id);
       }
 
-      let wsId = "ws_personal";
-
-      try {
-        const { useWorkspaceStore } =
-          await import("../../store/use-workspace-store");
-        wsId = useWorkspaceStore.getState().activeWorkspaceId ?? "ws_personal";
-      } catch {
-        wsId = "ws_personal";
-      }
+      const wsId = await resolveActiveWorkspaceId();
 
       await enqueue({
         workspaceId: wsId,

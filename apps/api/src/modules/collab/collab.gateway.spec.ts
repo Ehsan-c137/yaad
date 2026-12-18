@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { DEFAULT_WORKSPACE } from '@yaad/core/constants/workspace.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CollabConnectionRegistry } from './collab-connection.registry.js';
@@ -199,7 +200,7 @@ describe('CollabGateway', () => {
     expect(mockRoomManager.applyUpdate).not.toHaveBeenCalled();
   });
 
-  it('rejects unauthenticated join-room even for ws_personal when authService is present', async () => {
+  it(`rejects unauthenticated join-room even for ${DEFAULT_WORKSPACE} when authService is present`, async () => {
     const mockAuthService: any = {
       verifyToken: vi.fn(),
       isUserMemberOfWorkspace: vi.fn(),
@@ -211,7 +212,7 @@ describe('CollabGateway', () => {
     secureGateway.handleConnection(mockSocket);
 
     await secureGateway.handleJoinRoom(mockSocket, {
-      workspaceId: 'ws_personal',
+      workspaceId: DEFAULT_WORKSPACE,
       documentId: 'doc_1',
     });
 

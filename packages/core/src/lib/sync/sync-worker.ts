@@ -1,3 +1,5 @@
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
+
 import type { SyncService } from "../../services/sync-service";
 import type { StorageAdapter } from "../storage/types";
 import type { OutboxQueue } from "./outbox-queue";
@@ -180,9 +182,9 @@ export class SyncWorker implements ISyncWorker {
         const { useWorkspaceStore } =
           await import("../../store/use-workspace-store");
         targetWorkspaceId =
-          useWorkspaceStore.getState().activeWorkspaceId ?? "ws_personal";
+          useWorkspaceStore.getState().activeWorkspaceId ?? DEFAULT_WORKSPACE;
       } catch {
-        targetWorkspaceId = "ws_personal";
+        targetWorkspaceId = DEFAULT_WORKSPACE;
       }
     }
 

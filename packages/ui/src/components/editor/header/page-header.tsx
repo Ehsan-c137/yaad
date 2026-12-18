@@ -6,6 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "@ui/dropdown-menu";
 import { ROUTES } from "@yaad/core/constants/routes";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
@@ -54,7 +55,7 @@ export function PageHeader({
 } = {}) {
   const { t } = useTranslation(["common", "editor"]);
   const { isReadOnly } = useEditorPermissions();
-  const { workspaceId = "ws_personal", pageId: routePageId } = useParams<{
+  const { workspaceId = DEFAULT_WORKSPACE, pageId: routePageId } = useParams<{
     workspaceId: string;
     pageId: string;
   }>();

@@ -1,5 +1,6 @@
 import type { Workspace } from "@yaad/core/types/workspace";
 
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { generateWorkspaceId } from "@yaad/core/lib/id";
 import { workspaceService } from "@yaad/core/services/workspace-service";
 import { create } from "zustand";
@@ -53,7 +54,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         // If no workspace exists locally, seed a default one
         if (list.length === 0) {
           const defaultWs: Workspace = {
-            id: "ws_personal",
+            id: DEFAULT_WORKSPACE,
             name: "Personal Workspace",
             icon: "🏠",
             createdAt: Date.now(),

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import type { Workspace } from "@yaad/core/types/workspace";
 
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { workspaceService } from "@yaad/core/services/workspace-service";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -64,7 +65,7 @@ describe("useWorkspaceStore (Unit Test)", () => {
 
       expect(mockedWorkspaceService.saveWorkspace).toHaveBeenCalledWith(
         expect.objectContaining({
-          id: "ws_personal",
+          id: DEFAULT_WORKSPACE,
           name: "Personal Workspace",
           icon: "🏠",
         }),
@@ -73,15 +74,15 @@ describe("useWorkspaceStore (Unit Test)", () => {
       const saved = mockedWorkspaceService.saveWorkspace.mock.calls[0]?.[0];
 
       expect(saved).toMatchObject({
-        id: "ws_personal",
+        id: DEFAULT_WORKSPACE,
         name: "Personal Workspace",
         icon: "🏠",
       });
       expect(useWorkspaceStore.getState().activeWorkspaceId).toBe(
-        "ws_personal",
+        DEFAULT_WORKSPACE,
       );
       expect(mockedWorkspaceService.getWorkspaceTree).toHaveBeenCalledWith(
-        "ws_personal",
+        DEFAULT_WORKSPACE,
       );
     });
 

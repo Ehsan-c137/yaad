@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import { DEFAULT_WORKSPACE } from '@yaad/core/constants/workspace.js';
 import bcrypt from 'bcryptjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -236,7 +237,7 @@ describe('AuthService', () => {
       expect(isMember).toBe(false);
     });
 
-    it('does not auto-provision or grant access to ws_personal for non-members', async () => {
+    it(`does not auto-provision or grant access to ${DEFAULT_WORKSPACE} for non-members`, async () => {
       mockDb.select.mockReturnValue({
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({
@@ -247,7 +248,7 @@ describe('AuthService', () => {
 
       const isMember = await service.isUserMemberOfWorkspace(
         'u1',
-        'ws_personal',
+        DEFAULT_WORKSPACE,
       );
       expect(isMember).toBe(false);
       expect(mockDb.insert).not.toHaveBeenCalled();

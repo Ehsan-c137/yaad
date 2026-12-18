@@ -1,4 +1,6 @@
 import { WorkspaceLayoutSkeleton } from "@ui/skeleton";
+import { ROUTES } from "@yaad/core/constants/routes";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -86,7 +88,9 @@ function RootRedirect() {
   }, [isStandalone]);
 
   if (isStandalone) {
-    return <Navigate to="/workspace/ws_personal" replace />;
+    return (
+      <Navigate to={`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`} replace />
+    );
   }
 
   return null;

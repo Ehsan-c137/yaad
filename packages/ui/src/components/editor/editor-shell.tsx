@@ -1,3 +1,4 @@
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
@@ -22,7 +23,9 @@ interface EditorShellProps {
 }
 
 export function EditorShell({ pageId, sidePeekActions }: EditorShellProps) {
-  const { workspaceId = "ws_personal" } = useParams<{ workspaceId: string }>();
+  const { workspaceId = DEFAULT_WORKSPACE } = useParams<{
+    workspaceId: string;
+  }>();
   const loadDocument = useDocumentStore((state) => state.loadDocument, pageId);
   const isDeleted = useSidebarStore((s) => s.pages[pageId]?.isDeleted);
   const hasHydrated = useDocumentStore((state) => state._hasHydrated, pageId);

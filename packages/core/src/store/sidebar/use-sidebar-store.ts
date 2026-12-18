@@ -1,3 +1,4 @@
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -35,7 +36,7 @@ if (typeof window !== "undefined") {
     try {
       const { useWorkspaceStore } = await import("../use-workspace-store");
       const activeWs = useWorkspaceStore.getState().activeWorkspaceId;
-      const target = workspaceId || activeWs || "ws_personal";
+      const target = workspaceId || activeWs || DEFAULT_WORKSPACE;
 
       if (!workspaceId || !activeWs || workspaceId === activeWs) {
         await useSidebarStore.getState().loadWorkspacePages(target);
@@ -43,7 +44,7 @@ if (typeof window !== "undefined") {
     } catch {
       await useSidebarStore
         .getState()
-        .loadWorkspacePages(workspaceId || "ws_personal");
+        .loadWorkspacePages(workspaceId || DEFAULT_WORKSPACE);
     }
   };
 

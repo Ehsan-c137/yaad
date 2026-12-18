@@ -1,3 +1,4 @@
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { useUserStore } from "@yaad/core/store/use-user-store";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -294,7 +295,7 @@ describe("SyncWorker (Background Sync Engine)", () => {
       })
       .mockResolvedValueOnce({ changes: [], latestVersion: 2 });
 
-    const firstSync = worker.syncNow("ws_personal");
+    const firstSync = worker.syncNow(DEFAULT_WORKSPACE);
     // Wait a microtask so firstSync is inside pullRemoteChanges
     await Promise.resolve();
     await Promise.resolve();
@@ -305,7 +306,11 @@ describe("SyncWorker (Background Sync Engine)", () => {
     await Promise.all([firstSync, secondSync]);
 
     expect(mockSyncClient.pull).toHaveBeenCalledTimes(2);
-    expect(mockSyncClient.pull).toHaveBeenNthCalledWith(1, "ws_personal", 0);
+    expect(mockSyncClient.pull).toHaveBeenNthCalledWith(
+      1,
+      DEFAULT_WORKSPACE,
+      0,
+    );
     expect(mockSyncClient.pull).toHaveBeenNthCalledWith(2, "ws_remote", 0);
   });
 });

@@ -1,6 +1,9 @@
 /* eslint-disable react-refresh/only-export-components, @typescript-eslint/no-unnecessary-condition, @typescript-eslint/prefer-nullish-coalescing */
 import type { SVGProps } from "react";
 
+import { ROUTES } from "@yaad/core/constants/routes";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
+
 export type PlatformType = "linux" | "macos" | "web" | "windows";
 
 let cachedWorkspaceId: string | null | undefined;
@@ -238,7 +241,7 @@ export const PLATFORMS_DATA: Record<PlatformType, PlatformConfig> = {
         filename: "Local-First IndexedDB",
         arch: "Web",
         type: "Instant Access",
-        href: "/workspace/ws_personal",
+        href: `/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`,
         size: "Instant",
       },
     ],

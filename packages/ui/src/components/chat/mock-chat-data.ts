@@ -1,5 +1,8 @@
 import type { ChatConversation, ChatMessage } from "@yaad/core/types/chat";
 
+import { ROUTES } from "@yaad/core/constants/routes";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
+
 export const MOCK_CONVERSATION_ID = "conv_mock_direct";
 export const MOCK_USER_ID = "user_mock_self";
 const MOCK_PEER_SARA = "user_mock_sara";
@@ -57,7 +60,7 @@ export function createMockMessages(
       offsetMs: -540_000,
       senderId: currentUserId,
       senderEmail: "you@yaad.app",
-      text: "https://yaad-app-27fl.onrender.com/workspace/ws_personal",
+      text: `https://yaad-app-27fl.onrender.com/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`,
     },
     {
       offsetMs: -360_000,
@@ -219,7 +222,7 @@ export function createMockChatData(currentUserId: string): {
     {
       id: workspaceConvId,
       type: "workspace",
-      workspaceId: "ws_personal",
+      workspaceId: DEFAULT_WORKSPACE,
       title: "General",
       lastMessageAt: workspaceTs,
       createdAt: workspaceMessages[0]?.createdAt ?? workspaceTs,

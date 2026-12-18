@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { ROUTES } from "@yaad/core/constants/routes";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { useSidebarStore } from "@yaad/core/store/use-sidebar-store";
 import { useWorkspaceStore } from "@yaad/core/store/use-workspace-store";
 import { MemoryRouter } from "react-router";
@@ -17,13 +19,15 @@ describe("SidebarNav", () => {
     vi.mocked(useMediaQuery).mockReturnValue(false);
     useSidebarStore.setState({ isSidebarOpen: true });
     useWorkspaceStore.setState({
-      activeWorkspaceId: "ws_personal",
+      activeWorkspaceId: DEFAULT_WORKSPACE,
     });
   });
 
   it("renders pages, graph, trash, calendar and search icons", () => {
     render(
-      <MemoryRouter initialEntries={["/workspace/ws_personal"]}>
+      <MemoryRouter
+        initialEntries={[`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`]}
+      >
         <SidebarNav />
       </MemoryRouter>,
     );
@@ -38,26 +42,28 @@ describe("SidebarNav", () => {
 
   it("sets correct hrefs for active workspace", () => {
     render(
-      <MemoryRouter initialEntries={["/workspace/ws_personal"]}>
+      <MemoryRouter
+        initialEntries={[`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`]}
+      >
         <SidebarNav />
       </MemoryRouter>,
     );
 
     expect(
       screen.getByRole("link", { name: /pages/i }).getAttribute("href"),
-    ).toBe("/workspace/ws_personal");
+    ).toBe(`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`);
     expect(
       screen.getByRole("link", { name: /graph/i }).getAttribute("href"),
-    ).toBe("/workspace/ws_personal/graph");
+    ).toBe(`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}/graph`);
     expect(
       screen.getByRole("link", { name: /trash/i }).getAttribute("href"),
-    ).toBe("/workspace/ws_personal/trash");
+    ).toBe(`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}/trash`);
     expect(
       screen.getByRole("link", { name: /calendar/i }).getAttribute("href"),
-    ).toBe("/workspace/ws_personal/calendar");
+    ).toBe(`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}/calendar`);
     expect(
       screen.getByRole("link", { name: /chat/i }).getAttribute("href"),
-    ).toBe("/workspace/ws_personal/chat");
+    ).toBe(`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}/chat`);
   });
 
   it("does not render when there is no active workspace", () => {
@@ -77,7 +83,9 @@ describe("SidebarNav", () => {
     useSidebarStore.setState({ isSidebarOpen: true });
 
     render(
-      <MemoryRouter initialEntries={["/workspace/ws_personal"]}>
+      <MemoryRouter
+        initialEntries={[`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`]}
+      >
         <SidebarNav />
       </MemoryRouter>,
     );
@@ -95,7 +103,9 @@ describe("SidebarNav", () => {
     useSidebarStore.setState({ isSidebarOpen: true });
 
     render(
-      <MemoryRouter initialEntries={["/workspace/ws_personal"]}>
+      <MemoryRouter
+        initialEntries={[`/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`]}
+      >
         <SidebarNav />
       </MemoryRouter>,
     );

@@ -1,3 +1,5 @@
+import { ROUTES } from "@yaad/core/constants/routes";
+import { DEFAULT_WORKSPACE } from "@yaad/core/constants/workspace";
 import { Download, Globe, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -11,7 +13,9 @@ import {
 
 export function LandingDownloads() {
   const { t } = useTranslation("landing");
-  const targetWorkspaceHref = getStoredWorkspaceHref("/workspace/ws_personal");
+  const targetWorkspaceHref = getStoredWorkspaceHref(
+    `/${ROUTES.workspace}/${DEFAULT_WORKSPACE}`,
+  );
 
   const platforms = [
     {
